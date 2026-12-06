@@ -58,7 +58,10 @@
       <Rectangle Width="1" Height="18" Fill="{DynamicResource Line}"/>
       <Button Name="Open" Style="{StaticResource Segment}" Tag="0" AutomationProperties.Name="Open preset"><StackPanel Orientation="Horizontal"><Path Data="M1.5,3.5 L6,3.5 7.5,5.5 14.5,5.5 14.5,13 1.5,13 Z" Stroke="{DynamicResource Ink}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Margin="0,0,7,0"/><TextBlock Text="Open"/></StackPanel></Button>
       <Rectangle Width="1" Height="18" Fill="{DynamicResource Line}"/>
-      <Button Name="Save" Style="{StaticResource Segment}" Tag="0,17,17,0" AutomationProperties.Name="Save preset"><StackPanel Orientation="Horizontal"><Path Data="M8,1.5 L8,9.5 M4.5,6 L8,9.5 11.5,6 M2,10.5 L2,14 14,14 14,10.5" Stroke="{DynamicResource Ink}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Margin="0,0,7,0"/><TextBlock Text="Save"/></StackPanel></Button>
+      <Button Name="Save" Style="{StaticResource Segment}" Tag="0" AutomationProperties.Name="Save preset" ToolTip="Save to My Presets (Ctrl+S)"><StackPanel Orientation="Horizontal"><Path Data="M8,1.5 L8,9.5 M4.5,6 L8,9.5 11.5,6 M2,10.5 L2,14 14,14 14,10.5" Stroke="{DynamicResource Ink}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Margin="0,0,7,0"/><TextBlock Text="Save"/></StackPanel></Button>
+      <Rectangle Width="1" Height="18" Fill="{DynamicResource Line}"/>
+      <!-- Save as New and Export, behind a small arrow next to Save. -->
+      <Button Name="SaveMore" Style="{StaticResource Segment}" Tag="0,17,17,0" Padding="9,0,11,0" AutomationProperties.Name="More ways to save" ToolTip="More ways to save"><Path Data="M1,1 L5,5 9,1" Stroke="{DynamicResource Ink}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="6"/></Button>
      </StackPanel></Border>
    </Grid>
    <!-- Signal path: IN, modules, OUT -->

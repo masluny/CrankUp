@@ -65,10 +65,24 @@ class ModelTests {
                 Check(!Legacy.Migrate(oldDir,newDir)&&File.ReadAllText(Path.Combine(newDir,"device.xml")).Contains("light"),"migration overwrote newer settings");
                 Check(!Legacy.Migrate(Path.Combine(temp,"missing"),Path.Combine(temp+"-none")),"migration without old settings");
             }finally{foreach(string d in new[]{oldDir,newDir})if(Directory.Exists(d))Directory.Delete(d,true);}
+            // My Presets: unique names ignoring case, replace on save, rename, duplicate, import and the Recycle Bin.
+            var shelf=new PresetLibrary(Path.Combine(temp,"Presets"));
+            shelf.Save(Rig.Factory(0),"  Test Lead ");shelf.Save(Rig.Factory(1),"test lead");
+            Check(shelf.Items.Count==1&&shelf.Items[0].Kinds.SequenceEqual(Rig.Factory(1).Pedals.Select(p=>p.Kind)),"saving a taken name replaces that preset");
+            shelf.Save(Rig.Factory(2),"Second");
+            Check(shelf.Items.Select(p=>p.Name).SequenceEqual(new[]{"Second","test lead"}),"presets sorted by name");
+            bool refused=false;try{shelf.Rename(shelf.Named("Second"),"TEST LEAD");}catch(InvalidDataException){refused=true;}Check(refused,"rename refuses a taken name");
+            string moved=shelf.Rename(shelf.Named("Second"),"Solo / Verse");
+            Check(PresetLibrary.Same(shelf.Named("Solo / Verse").Location,moved)&&Path.GetFileName(moved)=="Solo - Verse.crankup"&&shelf.Items.Count==2,"rename with a slash");
+            shelf.Duplicate(shelf.Named("Solo / Verse"));Check(shelf.Named("Solo / Verse copy")!=null,"duplicate");
+            string outside=Path.Combine(temp,"outside.crankup");var lead=Rig.Factory(3);lead.Name="Test Lead";lead.Write(outside);
+            shelf.Add(new[]{outside});Check(shelf.Named("Test Lead 2")!=null&&shelf.Items.Count==4,"import numbers a taken name");
+            string device=shelf.Save(Rig.Factory(0),"CON");Check(Path.GetFileName(device)=="CON-.crankup","reserved file name");
+            shelf.Delete(shelf.Named("CON"));Check(!File.Exists(device)&&shelf.Named("CON")==null&&shelf.Items.Count==4,"delete to the Recycle Bin");
             File.WriteAllBytes(wav,new byte[]{1,2,3,4,5,6});rejected=false;
             try{Impulse.Wav(wav);}catch(InvalidDataException){rejected=true;}Check(rejected,"invalid WAV accepted");
-            Console.WriteLine("Preset round-trip (incl. embedded IR, duplicate and bypass), atomic overwrite, Copperline presets and settings migration, WAV PCM24 import and invalid file checks passed.");return 0;
+            Console.WriteLine("Preset round-trip (incl. embedded IR, duplicate and bypass), atomic overwrite, My Presets, Copperline presets and settings migration, WAV PCM24 import and invalid file checks passed.");return 0;
         }catch(Exception e){Console.Error.WriteLine(e);return 1;}
-        finally{foreach(string f in Directory.GetFiles(temp))File.Delete(f);Directory.Delete(temp);}
+        finally{Directory.Delete(temp,true);}
     }
 }

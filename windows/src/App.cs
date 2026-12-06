@@ -38,6 +38,9 @@ class App {
     readonly Dictionary<int,Impulse> uploaded=new Dictionary<int,Impulse>();
     readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CrankUp");
     readonly string legacyFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Copperline");
+    // My Presets, and the file the current sound came from: Save writes back to it.
+    readonly PresetLibrary library; string linked;
+    Action<Window> promptHook;   // UI tests answer the next name prompt
     static readonly string[] rowNames={"Up","Down","Copy","Remove"};
     double holdIn=-60,holdOut=-60; DateTime lastReset=DateTime.MinValue;
     ListBox chain; Slider master;
@@ -127,6 +130,8 @@ class App {
     }
     public App(bool test) {
         testing=test;
+        // UI tests use a scratch folder, so they never touch the user's presets.
+        library=new PresetLibrary(testing?Path.Combine(Path.GetTempPath(),"crankup-ui-"+Guid.NewGuid().ToString("N")):Path.Combine(folder,"Presets"));
         win=ReadView<Window>("Main");Chrome(win);
         win.Height=Math.Min(win.Height,SystemParameters.WorkArea.Height);
         win.Width=Math.Min(win.Width,SystemParameters.WorkArea.Width);
@@ -148,6 +153,7 @@ class App {
                 shareEndpoint=(string)x.Attribute("shareEndpoint")??shareEndpoint;
                 shareLabel=(string)x.Attribute("shareLabel")??shareLabel;
                 parallelMonitor=(bool?)x.Attribute("parallelMonitor")??true;
+                var savedPreset=library.At((string)x.Attribute("preset"));if(savedPreset!=null)linked=savedPreset.Location;
                 string savedTheme=(string)x.Attribute("theme");if(savedTheme=="light"||savedTheme=="dark"||savedTheme=="system")theme=savedTheme;
                 int savedBuffer=(int?)x.Attribute("buffer")??32;
                 if(Array.IndexOf(bufferSizes,savedBuffer)>=0)requestedFrames=savedBuffer;
@@ -166,7 +172,13 @@ class App {
         UserPreferenceChangedEventHandler follow=(s,e)=>{if(theme=="system")win.Dispatcher.BeginInvoke(new Action(ApplyTheme));};
         SystemEvents.UserPreferenceChanged+=follow;win.Closed+=delegate{SystemEvents.UserPreferenceChanged-=follow;};
         ApplyTheme();
-        Click("Presets",PresetMenu);Click("Open",OpenFile);Click("Save",Save);Click("OnOff",TogglePedal);Click("Device",DeviceDialog);
+        Click("Presets",PresetMenu);Click("Open",OpenFile);Click("Save",Save);Click("SaveMore",SaveMenu);
+        win.PreviewKeyDown+=(s,e)=>{
+            var keys=Keyboard.Modifiers;
+            if(e.Key==Key.S&&keys==ModifierKeys.Control){Guard(Save);e.Handled=true;}
+            else if(e.Key==Key.S&&keys==(ModifierKeys.Control|ModifierKeys.Shift)){Guard(SaveAsNew);e.Handled=true;}
+            else if(e.Key==Key.O&&keys==ModifierKeys.Control){Guard(OpenFile);e.Handled=true;}
+        };Click("OnOff",TogglePedal);Click("Device",DeviceDialog);
         Click("Play",()=>{if(playing)Stop();else Start();});
         var share=Get<ToggleButton>("Share");
         share.Click+=delegate{Guard(()=>{
@@ -184,7 +196,7 @@ class App {
                 new XElement("device",new XAttribute("driver",clsid??""),new XAttribute("input",channel),new XAttribute("outputPair",outputPair),
                     new XAttribute("endpoint",endpoint),new XAttribute("outputLabel",outputLabel),
                     new XAttribute("shareEndpoint",shareEndpoint),new XAttribute("shareLabel",shareLabel),
-                    new XAttribute("parallelMonitor",parallelMonitor),new XAttribute("buffer",requestedFrames),new XAttribute("theme",theme)).Save(Path.Combine(folder,"device.xml"));
+                    new XAttribute("parallelMonitor",parallelMonitor),new XAttribute("buffer",requestedFrames),new XAttribute("theme",theme),new XAttribute("preset",linked??"")).Save(Path.Combine(folder,"device.xml"));
             }catch(Exception e){MessageBox.Show(win,e.Message,"Saving session",MessageBoxButton.OK,MessageBoxImage.Information);}};
         Redraw(rig.Pedals.Count>1?1:0);UpdateBypass();Offline(recovery);timer.Start();
     }
@@ -194,6 +206,8 @@ class App {
     void Title(){
         var title=Get<TextBlock>("RigName");title.Text=rig.Name;title.ToolTip=rig.Name;
         Get<Ellipse>("DirtyDot").Visibility=dirty?Visibility.Visible:Visibility.Collapsed;
+        var item=library.At(linked);
+        Get<Button>("Save").ToolTip=item!=null?"Save the changes to “"+item.Name+"” in My Presets (Ctrl+S)":"Save to My Presets (Ctrl+S)";
     }
     void Publish(){
         var active=new HashSet<int>();var specs=new Native.Spec[rig.Pedals.Count];
@@ -322,50 +336,203 @@ class App {
         }
         OpenMenu("Add",menu);
     }
-    void SetRig(Rig next){rig=next;dirty=false;bypass=false;UpdateBypass();Redraw(0);}
+    void SetRig(Rig next){SetRig(next,null);}
+    // `from` is the My Presets file the sound came from, which Save then updates.
+    void SetRig(Rig next,string from){rig=next;linked=from;dirty=false;bypass=false;UpdateBypass();Redraw(0);}
+    string LinkFor(string file){var item=library.At(file);return item==null?null:item.Location;}
     Window Dialog(string name){
         var dialog=ReadView<Window>(name);dialog.Owner=win;Chrome(dialog);
         dialog.Width=Math.Min(dialog.Width,SystemParameters.WorkArea.Width-16);
         dialog.Height=Math.Min(dialog.Height,SystemParameters.WorkArea.Height-16);
         return dialog;
     }
-    void PresetMenu(){PresetMenu(null);}
-    void PresetMenu(Action<Window> onShown){
-        var dialog=Dialog("PresetPicker");var banks=(ListBox)dialog.FindName("Banks");var tones=(ListBox)dialog.FindName("Tones");
-        var header=(TextBlock)dialog.FindName("BankName");var use=(Button)dialog.FindName("UsePreset");
-        string[] labels=FactoryPresets.Banks;
-        int[][] entries=FactoryPresets.BankEntries();
-        int current=Array.IndexOf(Rig.Names,rig.Name);int selected=-1;string file=null;
-        banks.ItemsSource=labels;
-        banks.SelectionChanged+=delegate{
-            int b=banks.SelectedIndex;if(b<0)return;header.Text=labels[b].ToUpperInvariant();
-            tones.Items.Clear();
-            foreach(int k in entries[b]){
-                var row=new StackPanel{Margin=new Thickness(2,4,2,4)};var title=Label(Rig.Names[k],14.5,"Ink");title.FontWeight=FontWeights.SemiBold;title.TextWrapping=TextWrapping.Wrap;row.Children.Add(title);
-                var hint=Label(Rig.Hints[k],12,"Ink2");hint.TextWrapping=TextWrapping.Wrap;hint.Margin=new Thickness(0,4,0,0);hint.LineHeight=18;row.Children.Add(hint);
-                var dots=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,8,0,0)};
-                foreach(var pedal in FactoryPresets.All[k].Kinds()){var chip=Swatch(EffectType.All[pedal],18);chip.Margin=new Thickness(0,0,4,0);dots.Children.Add(chip);}
-                if(dots.Children.Count>0)row.Children.Add(dots);
-                var item=new ListBoxItem{Content=row,Tag=k};System.Windows.Automation.AutomationProperties.SetName(item,Rig.Names[k]);tones.Items.Add(item);
-            }
-            tones.SelectedIndex=Math.Max(0,Array.IndexOf(entries[b],current));tones.ScrollIntoView(tones.SelectedItem);
-        };
-        Action choose=()=>{var item=tones.SelectedItem as ListBoxItem;if(item==null)return;selected=(int)item.Tag;dialog.DialogResult=true;};
-        use.Click+=delegate{choose();};
-        tones.MouseDoubleClick+=(s,e)=>{if(ItemsControl.ContainerFromElement(tones,e.OriginalSource as DependencyObject) is ListBoxItem){choose();e.Handled=true;}};
-        ((Button)dialog.FindName("OpenFile")).Click+=delegate{
-            var open=new OpenFileDialog{Filter=Legacy.OpenFilter};
-            if(open.ShowDialog(dialog)==true){file=open.FileName;dialog.DialogResult=true;}
-        };
-        banks.SelectedIndex=Math.Max(0,Array.FindIndex(entries,a=>Array.IndexOf(a,current)>=0));
-        if(onShown!=null)dialog.ContentRendered+=delegate{onShown(dialog);};
-        if(dialog.ShowDialog()==true)Replace(()=>file!=null?Rig.Read(file):Rig.Factory(selected));
+    // The preset browser: My Presets, All and the factory banks as chips across the top, effect chips
+    // that filter the list (a preset must use every selected effect) and the presets in a grid.
+    sealed class Entry{public string Key,Name,Detail,Caption,Location;public int Factory=-1;public int[] Kinds;}
+    List<Entry> Entries(string source){
+        var mine=library.Items.Select(p=>new Entry{Key="u:"+p.Location,Name=p.Name,Location=p.Location,Kinds=p.Kinds,Caption="My preset",
+            Detail="Saved "+p.Modified.ToString("d MMM yyyy",System.Globalization.CultureInfo.InvariantCulture)}).ToList();
+        if(source=="mine")return mine;
+        var factory=FactoryPresets.Banks.SelectMany(bank=>Enumerable.Range(0,Rig.Names.Length).Where(i=>FactoryPresets.All[i].Bank==bank)
+            .Select(i=>new Entry{Key="f:"+i,Name=Rig.Names[i],Detail=Rig.Hints[i],Caption=bank,Factory=i,Kinds=FactoryPresets.All[i].Kinds()})).ToList();
+        if(source=="all"){mine.AddRange(factory);return mine;}
+        return factory.Where(e=>e.Caption==source).ToList();
     }
-    void OpenFile(){var open=new OpenFileDialog{Filter=Legacy.OpenFilter};if(open.ShowDialog(win)==true){string file=open.FileName;Replace(()=>Rig.Read(file));}}
-    void Replace(Func<Rig> next){if(dirty && MessageBox.Show(win,"Discard the changes to the current preset?","Change preset",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;SetRig(next());}
-    void Save(){var d=new SaveFileDialog{Filter=Legacy.Filter,DefaultExt=".crankup",FileName=string.Concat(rig.Name.Split(Path.GetInvalidFileNameChars()))};
-        if(d.ShowDialog(win)!=true)return;string old=rig.Name;rig.Name=Path.GetFileNameWithoutExtension(d.FileName);
-        try{rig.Write(d.FileName);}catch{rig.Name=old;throw;}dirty=false;Title();}
+    static List<Entry> Matching(List<Entry> list,HashSet<int> kinds){return list.Where(e=>kinds.All(k=>e.Kinds.Contains(k))).ToList();}
+    ToggleButton Chip(string title,string count,bool on){
+        var content=new StackPanel{Orientation=Orientation.Horizontal};
+        content.Children.Add(new TextBlock{Text=title,FontSize=13});
+        var number=new TextBlock{Text=count,FontFamily=Mono,FontSize=11,FontWeight=FontWeights.SemiBold,Margin=new Thickness(7,1,0,0)};
+        if(on)number.Opacity=.75;else number.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
+        content.Children.Add(number);
+        var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip")};
+        System.Windows.Automation.AutomationProperties.SetName(chip,title);
+        return chip;
+    }
+    ListBoxItem Card(Entry e,bool caption){
+        var body=new StackPanel();
+        if(caption){var c=Caps(e.Caption,"Accent",10);c.Margin=new Thickness(0,0,0,4);c.HorizontalAlignment=HorizontalAlignment.Left;body.Children.Add(c);}
+        var title=Label(e.Name,14.5,"Ink");title.FontWeight=FontWeights.SemiBold;title.TextTrimming=TextTrimming.CharacterEllipsis;body.Children.Add(title);
+        var detail=Label(e.Detail,12,"Ink2");detail.TextWrapping=TextWrapping.Wrap;detail.TextTrimming=TextTrimming.CharacterEllipsis;
+        detail.LineHeight=18;detail.MaxHeight=54;detail.Margin=new Thickness(0,5,0,0);body.Children.Add(detail);
+        var dots=new WrapPanel{Margin=new Thickness(0,8,0,0)};
+        foreach(int k in e.Kinds){var chip=Swatch(EffectType.All[k],18);chip.Margin=new Thickness(0,0,4,4);dots.Children.Add(chip);}
+        if(dots.Children.Count>0)body.Children.Add(dots);
+        var item=new ListBoxItem{Content=body,Tag=e};
+        System.Windows.Automation.AutomationProperties.SetName(item,e.Name);
+        return item;
+    }
+    void PresetMenu(){PresetMenu(null,null);}
+    void PresetMenu(string start,Action<Window> onShown){
+        var dialog=Dialog("PresetPicker");
+        var sources=(WrapPanel)dialog.FindName("Sources");var effects=(WrapPanel)dialog.FindName("Effects");var tones=(ListBox)dialog.FindName("Tones");
+        var empty=(StackPanel)dialog.FindName("Empty");var emptyText=(TextBlock)dialog.FindName("EmptyText");var use=(Button)dialog.FindName("UsePreset");
+        Func<string,Button> button=n=>(Button)dialog.FindName(n);
+        var kinds=new HashSet<int>();string picked=null;Entry chosen=null;
+        // The browser opens where the loaded sound lives.
+        string source="all";var current=library.At(linked);int factory=Array.IndexOf(Rig.Names,rig.Name);
+        if(start!=null)source=start;
+        else if(current!=null){source="mine";picked="u:"+current.Location;}
+        else if(factory>=0){source=FactoryPresets.All[factory].Bank;picked="f:"+factory;}
+        Action<Action> guard=a=>{try{a();}catch(Exception ex){if(testing)throw;MessageBox.Show(dialog,ex.Message,"CrankUp",MessageBoxButton.OK,MessageBoxImage.Information);}};
+        Func<UserPreset> pickedUser=()=>{var item=tones.SelectedItem as ListBoxItem;var e=item==null?null:(Entry)item.Tag;return e==null||e.Location==null?null:library.At(e.Location);};
+        Action actions=()=>{
+            var show=pickedUser()!=null?Visibility.Visible:Visibility.Collapsed;
+            foreach(string n in new[]{"Rename","Copy","Export","Delete"})button(n).Visibility=show;
+            use.IsEnabled=tones.SelectedItem!=null;
+        };
+        Action refresh=null;
+        Action<UserPreset> rename=u=>guard(()=>{
+            string name=AskName(dialog,"Rename Preset","Rename",u.Name,false,n=>{var o=library.Named(n);return o!=null&&!PresetLibrary.Same(o.Location,u.Location);});
+            if(name==null)return;
+            bool wasLinked=PresetLibrary.Same(linked,u.Location);string moved=library.Rename(u,name);
+            if(wasLinked){linked=moved;rig.Name=name;Title();}
+            picked="u:"+moved;refresh();
+        });
+        Action<UserPreset> duplicate=u=>guard(()=>{picked="u:"+library.Duplicate(u);refresh();});
+        Action<UserPreset> export=u=>guard(()=>{
+            var d=new SaveFileDialog{Filter=Legacy.Filter,DefaultExt=".crankup",FileName=string.Concat(u.Name.Split(Path.GetInvalidFileNameChars()))};
+            if(d.ShowDialog(dialog)==true)Rig.Read(u.Location).Write(d.FileName);
+        });
+        Action<UserPreset> remove=u=>guard(()=>{
+            if(MessageBox.Show(dialog,"Move “"+u.Name+"” to the Recycle Bin?","Delete preset",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+            bool wasLinked=PresetLibrary.Same(linked,u.Location);library.Delete(u);if(wasLinked){linked=null;Title();}
+            picked=null;refresh();
+        });
+        Action choose=()=>{var item=tones.SelectedItem as ListBoxItem;if(item==null)return;chosen=(Entry)item.Tag;dialog.DialogResult=true;};
+        refresh=()=>{
+            ((TextBlock)dialog.FindName("Summary")).Text=(Rig.Names.Length-1)+" FACTORY TONES · "+library.Items.Count+" OF MY OWN";
+            sources.Children.Clear();
+            var names=new List<KeyValuePair<string,string>>{new KeyValuePair<string,string>("mine","My Presets"),new KeyValuePair<string,string>("all","All")};
+            names.AddRange(FactoryPresets.Banks.Select(b=>new KeyValuePair<string,string>(b,b)));
+            foreach(var pair in names){
+                string key=pair.Key;var chip=Chip(pair.Value,Matching(Entries(key),kinds).Count.ToString(),source==key);
+                chip.Click+=delegate{source=key;refresh();};sources.Children.Add(chip);
+            }
+            effects.Children.Clear();
+            var here=Entries(source);
+            foreach(int k in EffectType.MenuOrder){
+                int kind=k;bool on=kinds.Contains(kind);string name=EffectType.All[kind].Name;
+                bool possible=on||Matching(here,new HashSet<int>(kinds){kind}).Count>0;
+                var content=new StackPanel{Orientation=Orientation.Horizontal};
+                var swatch=Swatch(EffectType.All[kind],16);swatch.ToolTip=null;swatch.Margin=new Thickness(0,0,6,0);content.Children.Add(swatch);
+                content.Children.Add(new TextBlock{Text=name,FontSize=12,FontWeight=FontWeights.Medium});
+                var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(0,0,5,5),Padding=new Thickness(10,0,12,0)};
+                chip.ToolTip=on?"Show presets with or without "+name:"Show only presets that use "+name;
+                System.Windows.Automation.AutomationProperties.SetName(chip,name);
+                chip.Click+=delegate{if(on)kinds.Remove(kind);else kinds.Add(kind);refresh();};
+                effects.Children.Add(chip);
+            }
+            if(kinds.Count>0){var clear=new Button{Content="Clear",Style=(Style)win.FindResource("Tool"),VerticalAlignment=VerticalAlignment.Top};
+                clear.Click+=delegate{kinds.Clear();refresh();};effects.Children.Add(clear);}
+            var list=Matching(here,kinds);
+            tones.Items.Clear();
+            foreach(var e in list){
+                var item=Card(e,source=="all");var u=e.Location==null?null:library.At(e.Location);
+                var menu=new ContextMenu();
+                var load=new MenuItem{Header="Load"};load.Click+=delegate{item.IsSelected=true;choose();};menu.Items.Add(load);
+                if(u!=null){
+                    var a=new MenuItem{Header="Rename…"};a.Click+=delegate{rename(u);};menu.Items.Add(a);
+                    var b=new MenuItem{Header="Duplicate"};b.Click+=delegate{duplicate(u);};menu.Items.Add(b);
+                    var c=new MenuItem{Header="Export to File…"};c.Click+=delegate{export(u);};menu.Items.Add(c);
+                    var d=new MenuItem{Header="Show in Explorer"};d.Click+=delegate{guard(()=>System.Diagnostics.Process.Start("explorer.exe","/select,\""+u.Location+"\""));};menu.Items.Add(d);
+                    menu.Items.Add(new Separator());
+                    var f=new MenuItem{Header="Delete…"};f.Click+=delegate{remove(u);};menu.Items.Add(f);
+                }
+                item.ContextMenu=menu;tones.Items.Add(item);
+            }
+            var again=tones.Items.Cast<ListBoxItem>().FirstOrDefault(i=>((Entry)i.Tag).Key==picked);
+            if(again==null&&tones.Items.Count>0&&(picked==null||start!=null))again=(ListBoxItem)tones.Items[0];
+            tones.SelectedItem=again;if(again!=null)tones.ScrollIntoView(again);
+            empty.Visibility=list.Count==0?Visibility.Visible:Visibility.Collapsed;
+            button("ClearEffects").Visibility=kinds.Count>0?Visibility.Visible:Visibility.Collapsed;
+            emptyText.Text=source=="mine"&&library.Items.Count==0?"No presets of your own yet. Shape a sound and press Save, or import .crankup files."
+                :"No preset here uses "+string.Join(" and ",kinds.Select(k=>EffectType.All[k].Name))+".";
+            actions();
+        };
+        tones.SelectionChanged+=delegate{var item=tones.SelectedItem as ListBoxItem;if(item!=null)picked=((Entry)item.Tag).Key;actions();};
+        tones.MouseDoubleClick+=(s,e)=>{if(ItemsControl.ContainerFromElement(tones,e.OriginalSource as DependencyObject) is ListBoxItem){choose();e.Handled=true;}};
+        use.Click+=delegate{choose();};
+        button("ClearEffects").Click+=delegate{kinds.Clear();refresh();};
+        button("Rename").Click+=delegate{var u=pickedUser();if(u!=null)rename(u);};
+        button("Copy").Click+=delegate{var u=pickedUser();if(u!=null)duplicate(u);};
+        button("Export").Click+=delegate{var u=pickedUser();if(u!=null)export(u);};
+        button("Delete").Click+=delegate{var u=pickedUser();if(u!=null)remove(u);};
+        button("Import").Click+=delegate{guard(()=>{
+            var open=new OpenFileDialog{Filter=Legacy.OpenFilter,Multiselect=true,Title="Add presets to My Presets"};
+            if(open.ShowDialog(dialog)!=true)return;
+            var added=library.Add(open.FileNames);if(added.Count>0){source="mine";picked="u:"+added[0];}refresh();
+        });};
+        refresh();start=null;
+        if(onShown!=null)dialog.ContentRendered+=delegate{onShown(dialog);};
+        if(dialog.ShowDialog()==true&&chosen!=null){
+            var e=chosen;
+            if(e.Location!=null)Replace(()=>Rig.Read(e.Location),e.Location);else Replace(()=>Rig.Factory(e.Factory));
+        }
+    }
+    void OpenFile(){var open=new OpenFileDialog{Filter=Legacy.OpenFilter};if(open.ShowDialog(win)==true){string file=open.FileName;Replace(()=>Rig.Read(file),LinkFor(file));}}
+    void Replace(Func<Rig> next){Replace(next,null);}
+    void Replace(Func<Rig> next,string from){if(dirty && MessageBox.Show(win,"Discard the changes to the current preset?","Change preset",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;SetRig(next(),from);}
+    // Save: a sound from My Presets is updated in place; any other sound is first given a name.
+    void Save(){
+        var item=library.At(linked);
+        if(item==null){SaveAsNew();return;}
+        library.Update(item,rig);rig.Name=item.Name;dirty=false;Title();
+    }
+    void SaveAsNew(){
+        string name=AskName(win,"Save to My Presets","Save",library.Free(rig.Name),true,n=>library.Named(n)!=null);
+        if(name==null)return;
+        linked=library.Save(rig,name);rig.Name=name;dirty=false;Title();
+    }
+    // Writes the current sound to a file anywhere, for sharing or backup. My Presets is not touched.
+    void Export(){
+        var d=new SaveFileDialog{Filter=Legacy.Filter,DefaultExt=".crankup",FileName=string.Concat(rig.Name.Split(Path.GetInvalidFileNameChars())),Title="Export the preset to a file"};
+        if(d.ShowDialog(win)==true)rig.Write(d.FileName);
+    }
+    void SaveMenu(){
+        var menu=new ContextMenu();
+        var again=new MenuItem{Header="Save as New Preset…"};again.Click+=delegate{Guard(SaveAsNew);};menu.Items.Add(again);
+        var export=new MenuItem{Header="Export to File…"};export.Click+=delegate{Guard(Export);};menu.Items.Add(export);
+        OpenMenu("SaveMore",menu);
+    }
+    // Asks for a preset name; `taken` flags a name another preset already uses.
+    string AskName(Window owner,string title,string action,string initial,bool replaces,Func<string,bool> taken){
+        var dialog=ReadView<Window>("NamePrompt");dialog.Owner=owner;Chrome(dialog);dialog.Title=title+" · CrankUp";
+        ((TextBlock)dialog.FindName("PromptTitle")).Text=title;
+        var box=(TextBox)dialog.FindName("NameBox");var warning=(TextBlock)dialog.FindName("Warning");var ok=(Button)dialog.FindName("Confirm");
+        Action update=()=>{
+            string clean=PresetLibrary.Clean(box.Text);bool clash=clean.Length>0&&taken(clean);
+            warning.Text=clash?(replaces?"A preset with this name exists. Saving replaces it.":"A preset with this name already exists."):"";
+            warning.SetResourceReference(TextBlock.ForegroundProperty,replaces?"Ink2":"Clip");
+            ok.Content=clash&&replaces?"Replace":action;ok.IsEnabled=clean.Length>0&&(!clash||replaces);
+        };
+        box.TextChanged+=delegate{update();};box.Text=initial;update();
+        ok.Click+=delegate{dialog.DialogResult=true;};
+        dialog.Loaded+=delegate{box.Focus();box.SelectAll();};
+        var hook=promptHook;promptHook=null;
+        if(hook!=null)dialog.ContentRendered+=delegate{hook(dialog);};
+        return dialog.ShowDialog()==true?PresetLibrary.Clean(box.Text):null;
+    }
     void UpdateBypass(){var button=Get<Button>("Bypass");button.Content=bypass?"Bypass On":"Bypass";if(bypass)button.Style=(Style)win.FindResource("InkButton");else button.ClearValue(FrameworkElement.StyleProperty);}
     void ShowSharing(){
         var button=Get<ToggleButton>("Share");bool automatic=endpoint.Length>0;
@@ -548,7 +715,7 @@ class App {
     }
     void OpenPath(string path){
         if(win.WindowState==WindowState.Minimized)win.WindowState=WindowState.Normal;
-        win.Activate();Guard(()=>Replace(()=>Rig.Read(path)));
+        win.Activate();Guard(()=>Replace(()=>Rig.Read(path),LinkFor(path)));
     }
     public void Run(string preset){Listen();if(preset!=null)win.ContentRendered+=delegate{OpenPath(preset);};Application.Current.Run(win);}
     // scale 0 uses the screen DPI; 2 renders at 192 DPI for documentation images.
@@ -615,18 +782,46 @@ class App {
         knob.RaiseEvent(key);if(Math.Abs(knob.Value-14.5)>.001)throw new Exception("Keyboard adjustment");
         Press(Get<Button>("Bypass"));if(!bypass)throw new Exception("Bypass action");Press(Get<Button>("Bypass"));
         SetRig(Rig.Factory(0));
-        PresetMenu(dialog=>{
-            var banks=(ListBox)dialog.FindName("Banks");var tones=(ListBox)dialog.FindName("Tones");
-            var expected=FactoryPresets.BankEntries();
-            for(int b=0;b<banks.Items.Count;b++){
-                banks.SelectedIndex=b;
-                if(!tones.Items.Cast<ListBoxItem>().Select(item=>(int)item.Tag).SequenceEqual(expected[b]))
-                    throw new Exception("Incorrect entries in factory bank");
+        // Preset browser: every bank lists its factory tones, and an effect filter keeps exactly the tones that use it.
+        var bankEntries=FactoryPresets.BankEntries();
+        Func<Window,string,ToggleButton> chipIn=(dialog,name)=>((WrapPanel)dialog.FindName("Sources")).Children.OfType<ToggleButton>()
+            .Concat(((WrapPanel)dialog.FindName("Effects")).Children.OfType<ToggleButton>()).First(c=>System.Windows.Automation.AutomationProperties.GetName(c)==name);
+        Action<ToggleButton> pressChip=c=>c.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,c));
+        Func<Window,int[]> listed=dialog=>((ListBox)dialog.FindName("Tones")).Items.Cast<ListBoxItem>().Select(i=>((Entry)i.Tag).Factory).ToArray();
+        PresetMenu(null,dialog=>{
+            var tones=(ListBox)dialog.FindName("Tones");
+            if(((WrapPanel)dialog.FindName("Sources")).Children.Count!=FactoryPresets.Banks.Length+2)throw new Exception("Preset categories");
+            for(int b=0;b<FactoryPresets.Banks.Length;b++){
+                pressChip(chipIn(dialog,FactoryPresets.Banks[b]));
+                if(!listed(dialog).SequenceEqual(bankEntries[b]))throw new Exception("Incorrect entries in factory bank");
             }
-            banks.SelectedIndex=1;tones.SelectedIndex=1;dialog.UpdateLayout();Picture(dialog,screenshot+".presets.png");
-            if(tones.Items.Count!=FactoryPresets.BankEntries()[1].Length)throw new Exception("Preset bank");
+            pressChip(chipIn(dialog,"All"));pressChip(chipIn(dialog,EffectType.All[17].Name));
+            var wanted=FactoryPresets.Banks.SelectMany(bank=>Enumerable.Range(0,Rig.Names.Length).Where(i=>FactoryPresets.All[i].Bank==bank&&FactoryPresets.All[i].Kinds().Contains(17))).ToArray();
+            if(wanted.Length<2||!listed(dialog).SequenceEqual(wanted))throw new Exception("Effect filter");
+            dialog.UpdateLayout();Picture(dialog,screenshot+".presets-filter.png");
+            pressChip(chipIn(dialog,EffectType.All[17].Name));
+            pressChip(chipIn(dialog,FactoryPresets.Banks[1]));tones.SelectedIndex=1;dialog.UpdateLayout();Picture(dialog,screenshot+".presets.png");
+            if(tones.Items.Count!=bankEntries[1].Length)throw new Exception("Preset bank");
             Press((Button)dialog.FindName("UsePreset"));});
-        if(rig.Name!=Rig.Names[10])throw new Exception("Preset picker selection");
+        if(rig.Name!=Rig.Names[bankEntries[1][1]])throw new Exception("Preset picker selection");
+        // My Presets: Save names a factory tone and then updates it; the browser renames and loads it.
+        Action<string> answer=name=>promptHook=d=>{((TextBox)d.FindName("NameBox")).Text=name;Press((Button)d.FindName("Confirm"));};
+        SetRig(Rig.Factory(Array.IndexOf(Rig.Names,"Twin Lead Thirds")));answer("Smoke Lead");Save();
+        var stored=library.At(linked);
+        if(stored==null||stored.Name!="Smoke Lead"||dirty||rig.Name!="Smoke Lead")throw new Exception("Save to My Presets");
+        rig.Pedals[0].Values[0]=rig.Pedals[0].Values[0]==70?71:70;dirty=true;Save();
+        if(Rig.Read(stored.Location).Pedals[0].Values[0]!=rig.Pedals[0].Values[0]||dirty)throw new Exception("Save updates the linked preset");
+        SetRig(Rig.Factory(1));answer("Practice Clean");Save();
+        PresetMenu("mine",dialog=>{
+            var tones=(ListBox)dialog.FindName("Tones");
+            if(tones.Items.Count!=2||((Entry)((ListBoxItem)tones.SelectedItem).Tag).Name!="Practice Clean")throw new Exception("My Presets list");
+            if(((Button)dialog.FindName("Rename")).Visibility!=Visibility.Visible)throw new Exception("My Presets actions");
+            answer("Practice Clean Two");Press((Button)dialog.FindName("Rename"));
+            if(library.Named("Practice Clean Two")==null||rig.Name!="Practice Clean Two"||library.At(linked)==null)throw new Exception("Renaming the loaded preset");
+            dialog.UpdateLayout();Picture(dialog,screenshot+".presets-mine.png");
+            theme="dark";ApplyTheme();dialog.UpdateLayout();Picture(dialog,screenshot+".presets-mine-dark.png");theme="light";ApplyTheme();
+            tones.SelectedIndex=1;Press((Button)dialog.FindName("UsePreset"));});
+        if(rig.Name!="Smoke Lead"||library.At(linked)==null||library.At(linked).Name!="Smoke Lead")throw new Exception("Loading from My Presets links the preset");
         DeviceDialog(dialog=>{
             var outputs=(ComboBox)dialog.FindName("Output");var inputs=(ComboBox)dialog.FindName("Input");
             if(outputs.Items.Count<2)throw new Exception("Output picker");
@@ -695,6 +890,7 @@ class App {
         theme="dark";ApplyTheme();Settle();TitleFits();Picture(win,screenshot+".showcase-dark.png",2);
         theme="light";ApplyTheme();
         win.Close();
+        try{Directory.Delete(library.Folder,true);}catch(Exception){}
     }
     [STAThread] public static int Main(string[] args){
         bool smoke=args.Length==2&&args[0]=="--ui-test";

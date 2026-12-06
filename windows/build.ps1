@@ -20,8 +20,8 @@ try {
     if ($LASTEXITCODE) { throw 'C++ DSP build failed.' }
     $sdk = Join-Path $programs86 'Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8'
     $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-    $refs = @('WindowsBase','PresentationCore','PresentationFramework','System.Xaml','System.Xml.Linq','System.Xml','System.Core','System','mscorlib') | ForEach-Object { '/reference:'+(Join-Path $sdk ($_+'.dll')) }
-    $views = @('Main','Theme','AudioSettings','PresetPicker') | ForEach-Object { '/resource:..\src\'+$_+'.xaml,CrankUp.'+$_+'.xaml' }
+    $refs = @('WindowsBase','PresentationCore','PresentationFramework','System.Xaml','System.Xml.Linq','System.Xml','System.Core','System','Microsoft.VisualBasic','mscorlib') | ForEach-Object { '/reference:'+(Join-Path $sdk ($_+'.dll')) }
+    $views = @('Main','Theme','AudioSettings','PresetPicker','NamePrompt') | ForEach-Object { '/resource:..\src\'+$_+'.xaml,CrankUp.'+$_+'.xaml' }
     $catalog = '/resource:..\..\shared\catalog.xml,CrankUp.catalog.xml'
     $modelSources=@('..\src\Model.cs','..\src\FactoryPresets.cs')
     & $csc /nologo /noconfig /nostdlib+ /optimize+ /platform:x64 /target:winexe /codepage:65001 /out:CrankUp.exe /win32icon:..\src\CrankUp.ico /win32manifest:..\src\app.manifest @views $catalog @refs @modelSources '..\src\App.cs' '..\src\DialControl.cs'

@@ -117,6 +117,83 @@ public static class Legacy {
         return true;
     }
 }
+/// One of the user's own presets: a .crankup file in the My Presets folder.
+public class UserPreset {
+    public string Location,Name; public int[] Kinds; public DateTime Modified;
+}
+/// My Presets: the user's .crankup files in %LOCALAPPDATA%\CrankUp\Presets, sorted by name.
+/// Names are unique (ignoring case) and every change is written at once.
+/// The macOS app follows the same rules (macos/Sources/CrankUp/Library.swift).
+public class PresetLibrary {
+    public readonly string Folder;
+    public List<UserPreset> Items=new List<UserPreset>();
+    static readonly string[] reserved={"CON","PRN","AUX","NUL","COM1","COM2","COM3","COM4","COM5","COM6","COM7","COM8","COM9","LPT1","LPT2","LPT3","LPT4","LPT5","LPT6","LPT7","LPT8","LPT9"};
+    public PresetLibrary(string folder){Folder=folder;Reload();}
+    public void Reload(){
+        var list=new List<UserPreset>();
+        if(Directory.Exists(Folder))
+            foreach(string file in Directory.GetFiles(Folder,"*.crankup")){
+                // A damaged file stays on disk but is not listed.
+                try{var rig=Rig.Read(file);list.Add(new UserPreset{Location=file,Name=rig.Name,Kinds=rig.Pedals.Select(p=>p.Kind).ToArray(),Modified=File.GetLastWriteTime(file)});}
+                catch(Exception){}
+            }
+        Items=list.OrderBy(p=>p.Name,StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+    public static string Clean(string name){name=(name??"").Trim();return name.Length>100?name.Substring(0,100).TrimEnd():name;}
+    public UserPreset Named(string name){return Items.FirstOrDefault(p=>string.Equals(p.Name,Clean(name),StringComparison.CurrentCultureIgnoreCase));}
+    public UserPreset At(string location){return location==null?null:Items.FirstOrDefault(p=>Same(p.Location,location));}
+    public static bool Same(string a,string b){
+        return a!=null&&b!=null&&string.Equals(Path.GetFullPath(a),Path.GetFullPath(b),StringComparison.OrdinalIgnoreCase);
+    }
+    // A file for the name that no other preset uses. Characters a file name cannot hold become dashes.
+    string FileFor(string name,string keeping){
+        var invalid=Path.GetInvalidFileNameChars();
+        string stem=new string(name.Select(c=>invalid.Contains(c)?'-':c).ToArray()).TrimEnd('.',' ');
+        if(stem.Length==0)stem="Preset";
+        if(reserved.Contains(stem.ToUpperInvariant()))stem+="-";
+        string candidate=Path.Combine(Folder,stem+".crankup");
+        for(int n=2;File.Exists(candidate)&&!Same(candidate,keeping);n++)candidate=Path.Combine(Folder,stem+" "+n+".crankup");
+        return candidate;
+    }
+    static void Write(Rig rig,string name,string location){new Rig{Name=name,Master=rig.Master,Pedals=rig.Pedals}.Write(location);}
+    /// Saves the rig as the name. A preset that already has the name is replaced.
+    public string Save(Rig rig,string name){
+        name=Clean(name);if(name.Length==0)throw new InvalidDataException("Give the preset a name.");
+        Directory.CreateDirectory(Folder);
+        var existing=Named(name);string location=existing!=null?existing.Location:FileFor(name,null);
+        Write(rig,name,location);Reload();return location;
+    }
+    /// Writes the rig over an existing preset and keeps the preset's name.
+    public void Update(UserPreset item,Rig rig){Write(rig,item.Name,item.Location);Reload();}
+    public string Rename(UserPreset item,string name){
+        name=Clean(name);if(name.Length==0)throw new InvalidDataException("Give the preset a name.");
+        var other=Named(name);
+        if(other!=null&&!Same(other.Location,item.Location))throw new InvalidDataException("A preset named “"+name+"” already exists.");
+        var rig=Rig.Read(item.Location);string location=FileFor(name,item.Location);
+        Write(rig,name,location);
+        if(!Same(location,item.Location))File.Delete(item.Location);
+        Reload();return location;
+    }
+    public string Duplicate(UserPreset item){return Save(Rig.Read(item.Location),Free(item.Name+" copy"));}
+    /// Moves the preset to the Recycle Bin, so a mistake can be undone.
+    public void Delete(UserPreset item){
+        Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(item.Location,Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+            Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+        Reload();
+    }
+    /// Copies preset files into My Presets. A name that is taken gets a number.
+    public List<string> Add(IEnumerable<string> files){
+        var added=new List<string>();
+        foreach(string file in files){var rig=Rig.Read(file);added.Add(Save(rig,Free(rig.Name)));}
+        return added;
+    }
+    /// The name, or "name 2", "name 3" … whichever no preset uses yet.
+    public string Free(string name){
+        string stem=Clean(name);if(stem.Length==0)stem="My Preset";
+        string candidate=stem;for(int n=2;Named(candidate)!=null;n++)candidate=stem+" "+n;
+        return candidate;
+    }
+}
 public class Rig {
     public string Name;public double Master=-6;public List<Pedal> Pedals=new List<Pedal>();
     public static readonly string[] Names=FactoryPresets.All.Select(t=>t.Name).ToArray();
