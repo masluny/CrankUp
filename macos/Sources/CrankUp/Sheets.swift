@@ -350,6 +350,8 @@ struct PresetBrowser: View {
     private func start() {
         guard !started else { return }
         started = true
+        // Presets copied into the folder from outside (Finder, another Mac) show up without a restart.
+        if !snapshot { studio.library.reload() }
         let catalog = Catalog.shared
         kinds = initialKinds
         if let first = initial {

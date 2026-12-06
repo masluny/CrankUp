@@ -23,8 +23,8 @@ using Path=System.IO.Path;
 [assembly: AssemblyTitle("CrankUp")]
 [assembly: AssemblyDescription("Guitar effects processor for Windows x64 (ASIO)")]
 [assembly: AssemblyProduct("CrankUp Guitar Effects")]
-[assembly: AssemblyVersion("2.8.1.0")]
-[assembly: AssemblyFileVersion("2.8.1.0")]
+[assembly: AssemblyVersion("2.8.2.0")]
+[assembly: AssemblyFileVersion("2.8.2.0")]
 
 namespace CrankUp {
 class App {
@@ -392,6 +392,7 @@ class App {
     }
     void PresetMenu(){PresetMenu(null,null);}
     void PresetMenu(string start,Action<Window> onShown){
+        library.Reload();   // presets copied into the folder from outside show up without a restart
         var dialog=Dialog("PresetPicker");
         var sources=(Panel)dialog.FindName("Sources");var effects=(Panel)dialog.FindName("Effects");var tones=(ListBox)dialog.FindName("Tones");
         var empty=(StackPanel)dialog.FindName("Empty");var emptyText=(TextBlock)dialog.FindName("EmptyText");var use=(Button)dialog.FindName("UsePreset");

@@ -42,7 +42,7 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 
 ## Presets and impulses
 
-**The preset browser.** Categories run across the top: **My Presets**, **All** and the factory banks, each with the number of presets it holds. Under them, the effect chips filter the list: pick one or more, and only presets that use every chosen effect stay. The counts follow the filter, and effects that no preset in the category uses are dimmed. Double-click a preset to load it.
+**The preset browser.** The categories sit in a board across the top: **My Presets**, **All** and the factory banks, each with the number of presets it holds. Under **Filter by effect**, the effect chips narrow the list: pick one or more, and only presets that use every chosen effect stay. The counts follow the filter, and effects that no preset in the category uses are dimmed. Double-click a preset to load it. **Empty Chain** in the footer starts from a chain with no effects.
 
 **My Presets** keeps your own sounds, on macOS in `~/Library/Application Support/CrankUp/Presets` and on Windows in `%LOCALAPPDATA%\CrankUp\Presets`.
 - **Save** (⌘S on macOS, Ctrl+S on Windows) asks for a name the first time. After that, Save writes your changes back to the same preset. To edit a preset, load it, change it and press Save.

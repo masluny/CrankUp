@@ -6,6 +6,10 @@ A guitar effects processor for **Windows** (ASIO) and **macOS** (CoreAudio). Bot
 
 **macOS 14 or later (Apple Silicon and Intel).** Open `CrankUp-…-macOS.dmg` and drag CrankUp into Applications. The app is not notarised by Apple, so macOS blocks the first launch. When it does, open **System Settings → Privacy & Security** and click **Open Anyway**. Allow access to audio input when you first start monitoring.
 
+### What's new in 2.8.2
+
+- **Tidier preset browser:** categories in an even segmented board, effect filters in an even grid under their own heading, and the empty chain as a footer button.
+
 ### What's new in 2.8.1
 
 - **Your audio interface stays chosen.** Opening CrankUp with the interface unplugged no longer overwrites your device setting with the built-in microphone and speakers. A stand-in plays for that session only, and the window tells you.
@@ -23,6 +27,6 @@ A guitar effects processor for **Windows** (ASIO) and **macOS** (CoreAudio). Bot
 - **2.6:** the cable-and-jack logo.
 - **2.5:** sea-green labels and readouts, larger caps labels, clearer tiles and a tidier Settings sheet.
 
-Still in 2.8.1: the cable logo and preset icons, Settings with System, Light and Dark, effect descriptions behind **ⓘ**, and 18 effects that run inside the audio driver callback.
+Still in 2.8.2: the cable logo and preset icons, Settings with System, Light and Dark, effect descriptions behind **ⓘ**, and 18 effects that run inside the audio driver callback.
 
 Coming from Copperline (2.2 or earlier)? The Windows installer replaces it, and on first launch CrankUp brings over your last chain, audio devices and appearance. Older `.copper` presets still open.

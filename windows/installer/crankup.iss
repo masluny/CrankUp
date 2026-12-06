@@ -1,7 +1,7 @@
 ; CrankUp installer for Windows 10/11 x64 (Inno Setup 6).
-; Built by GitHub Actions: ISCC /DAppVersion=2.8.1 windows\installer\crankup.iss
+; Built by GitHub Actions: ISCC /DAppVersion=2.8.2 windows\installer\crankup.iss
 #ifndef AppVersion
-  #define AppVersion "2.8.1"
+  #define AppVersion "2.8.2"
 #endif
 
 [Setup]

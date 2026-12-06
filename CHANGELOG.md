@@ -2,6 +2,11 @@
 
 Versions up to 2.2.0 were released as Copperline.
 
+## 2.8.2
+
+- **Tidier preset browser.** The category is one choice, so it is now a two-row segmented board of equal cells. The effect filters sit under a "Filter by effect" heading in an even six-column grid, lined up with the board and the cards. The counting line at the top is gone, preset names may take two lines, and the empty chain moved to an **Empty Chain** button in the footer.
+- **My Presets reloads** each time the browser opens, so presets copied into the folder from outside appear without a restart.
+
 ## 2.8.1
 
 - **Your audio interface stays chosen.** Opening CrankUp while the interface is unplugged no longer replaces it with the built-in microphone and speakers in the saved settings. A stand-in plays for that session only, the window says so, and the interface is used again once it is back. Settings names the missing device. On Windows, a saved ASIO driver that is not installed stays saved the same way.

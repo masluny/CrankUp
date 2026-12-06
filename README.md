@@ -162,7 +162,7 @@ Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/
 **macOS** needs Xcode 16 or later:
 
 ```bash
-macos/bundle.sh 2.8.1                        # universal app and DMG in dist/
+macos/bundle.sh 2.8.2                        # universal app and DMG in dist/
 swift run --package-path macos CrankUp    # run during development
 ```
 
