@@ -23,8 +23,8 @@ using Path=System.IO.Path;
 [assembly: AssemblyTitle("CrankUp")]
 [assembly: AssemblyDescription("Guitar effects processor for Windows x64 (ASIO)")]
 [assembly: AssemblyProduct("CrankUp Guitar Effects")]
-[assembly: AssemblyVersion("2.8.0.0")]
-[assembly: AssemblyFileVersion("2.8.0.0")]
+[assembly: AssemblyVersion("2.8.1.0")]
+[assembly: AssemblyFileVersion("2.8.1.0")]
 
 namespace CrankUp {
 class App {
@@ -41,6 +41,7 @@ class App {
     // My Presets, and the file the current sound came from: Save writes back to it.
     readonly PresetLibrary library; string linked;
     Action<Window> promptHook;   // UI tests answer the next name prompt
+    XElement missingDevice;      // saved settings of an ASIO driver that is not installed now
     static readonly string[] rowNames={"Up","Down","Copy","Remove"};
     double holdIn=-60,holdOut=-60; DateTime lastReset=DateTime.MinValue;
     ListBox chain; Slider master;
@@ -147,6 +148,11 @@ class App {
                 var x=XElement.Load(device);string saved=(string)x.Attribute("driver");
                 var match=drivers.FirstOrDefault(z=>string.Equals(z.Value,saved,StringComparison.OrdinalIgnoreCase));
                 if(match.Key!=null){clsid=match.Value;deviceName=match.Key;channel=(int?)x.Attribute("input")??-1;}
+                else if(!string.IsNullOrEmpty(saved)){
+                    // Keep the saved driver; another one plays for this session only.
+                    missingDevice=x;
+                    recovery="The saved ASIO driver is not installed, so CrankUp uses "+(deviceName??"no driver")+" for now. Your device setting is kept.";
+                }
                 outputPair=match.Key!=null?(int?)x.Attribute("outputPair")??0:0;
                 endpoint=(string)x.Attribute("endpoint")??"";
                 outputLabel=(string)x.Attribute("outputLabel")??"ASIO 1/2";
@@ -193,10 +199,10 @@ class App {
         win.Closing+=delegate{timer.Stop();Native.fxClose();playing=false;
             if(!testing)try{
                 Directory.CreateDirectory(folder);rig.Write(Path.Combine(folder,"session.crankup"));
-                new XElement("device",new XAttribute("driver",clsid??""),new XAttribute("input",channel),new XAttribute("outputPair",outputPair),
+                DeviceSettings.Keep(new XElement("device",new XAttribute("driver",clsid??""),new XAttribute("input",channel),new XAttribute("outputPair",outputPair),
                     new XAttribute("endpoint",endpoint),new XAttribute("outputLabel",outputLabel),
                     new XAttribute("shareEndpoint",shareEndpoint),new XAttribute("shareLabel",shareLabel),
-                    new XAttribute("parallelMonitor",parallelMonitor),new XAttribute("buffer",requestedFrames),new XAttribute("theme",theme),new XAttribute("preset",linked??"")).Save(Path.Combine(folder,"device.xml"));
+                    new XAttribute("parallelMonitor",parallelMonitor),new XAttribute("buffer",requestedFrames),new XAttribute("theme",theme),new XAttribute("preset",linked??"")),missingDevice).Save(Path.Combine(folder,"device.xml"));
             }catch(Exception e){MessageBox.Show(win,e.Message,"Saving session",MessageBoxButton.OK,MessageBoxImage.Information);}};
         Redraw(rig.Pedals.Count>1?1:0);UpdateBypass();Offline(recovery);timer.Start();
     }
@@ -686,7 +692,7 @@ class App {
             if(audience!=null){shareEndpoint=audience.Endpoint;shareLabel=audience.Name;}
             parallelMonitor=parallel.IsChecked==true;requestedFrames=bufferSizes[buffer.SelectedIndex];shareError=null;
             clsid=drivers[i].Value;deviceName=drivers[i].Key;channel=ins.SelectedIndex-1;
-            outputPair=pick.Pair;endpoint=pick.Endpoint;outputLabel=pick.Name;dialog.DialogResult=true;};
+            outputPair=pick.Pair;endpoint=pick.Endpoint;outputLabel=pick.Name;missingDevice=null;dialog.DialogResult=true;};
         if(onShown!=null)dialog.ContentRendered+=delegate{onShown(dialog);};
         try{dialog.ShowDialog();}finally{Native.fxClose();if(resume)Start();else Offline();}
     }

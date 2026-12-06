@@ -378,6 +378,13 @@ struct SettingsSheet: View {
             let body = VStack(alignment: .leading, spacing: 20) {
                 section("Appearance") { AppearancePicker() }
                 Rectangle().fill(Palette.line).frame(height: 1)
+                if !audio.missing.isEmpty {
+                    // The saved interface is unplugged: say so, and keep it saved until another device is applied.
+                    Text("\(audio.missing.joined(separator: " and ")) \(audio.missing.count == 1 ? "is" : "are") not connected. Plug it in, or choose another device and press Apply to use that from now on.")
+                        .font(.ui(12.5)).foregroundStyle(Palette.ink2).fixedSize(horizontal: false, vertical: true)
+                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.well))
+                }
                 section("Guitar input") {
                     ForEach(inputs) { d in
                         ChoiceRow(selected: d.uid == choice.inputUID, action: {
@@ -439,7 +446,10 @@ struct SettingsSheet: View {
     private func apply() {
         let audio = studio.audio
         let restart = audio.running
-        audio.choice = choice
+        var chosen = choice
+        chosen.inputName = audio.devices.first { $0.uid == chosen.inputUID }?.name ?? chosen.inputName
+        chosen.outputName = audio.devices.first { $0.uid == chosen.outputUID }?.name ?? chosen.outputName
+        audio.choice = chosen
         studio.persist()
         dismiss()
         if restart { audio.start(rig: studio.rig, bypass: studio.bypass) }

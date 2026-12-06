@@ -2,6 +2,10 @@
 
 Versions up to 2.2.0 were released as Copperline.
 
+## 2.8.1
+
+- **Your audio interface stays chosen.** Opening CrankUp while the interface is unplugged no longer replaces it with the built-in microphone and speakers in the saved settings. A stand-in plays for that session only, the window says so, and the interface is used again once it is back. Settings names the missing device. On Windows, a saved ASIO driver that is not installed stays saved the same way.
+
 ## 2.8.0
 
 - **Harmonizer:** a new effect that adds a second voice in harmony with single-note lines. Set the key and scale; thirds and sixths become major or minor as the scale requires, and there are fourths, fifths, octaves and a third-and-fifth triad. A YIN pitch tracker and a pitch-synchronous shifter keep each voice within a cent of its note. The dry guitar is not delayed.

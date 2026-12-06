@@ -71,6 +71,27 @@ enum SelfTest {
             studio.open(outside)
             check(studio.linked == nil, "opening another file does not link it")
         } catch { check(false, "My Presets: \(error.localizedDescription)") }
+        // An unplugged interface stays the saved choice; a stand-in plays for this session only.
+        do {
+            let solo = AudioDevice(id: 7, name: "Scarlett Solo USB", uid: "AppleUSBAudioEngine:Focusrite:Scarlett Solo USB:X1:1,2", inputs: 2, outputs: 2, rate: 48000)
+            let mic = AudioDevice(id: 1, name: "MacBook Pro Microphone", uid: "BuiltInMicrophoneDevice", inputs: 1, outputs: 0, rate: 48000)
+            let speakers = AudioDevice(id: 2, name: "MacBook Pro Speakers", uid: "BuiltInSpeakerDevice", inputs: 0, outputs: 2, rate: 48000)
+            let audio = Audio()
+            audio.choice = AudioChoice(inputUID: solo.uid, inputChannel: 1, outputUID: solo.uid, outputPair: 0, frames: 64)
+            let saved = audio.choice
+            audio.adopt([mic, speakers], defaultInput: 1, defaultOutput: 2)
+            check(audio.choice == saved, "a missing interface does not replace the saved devices")
+            check(audio.route == AudioRoute(input: mic, inputChannel: 0, output: speakers, outputPair: 0), "stand-in devices for the session")
+            check(audio.missing == ["Scarlett Solo USB"] && audio.standIn?.hasPrefix("Scarlett Solo USB is not connected.") == true, "the missing interface is named")
+            audio.adopt([mic, speakers, solo], defaultInput: 1, defaultOutput: 2)
+            check(audio.route == AudioRoute(input: solo, inputChannel: 1, output: solo, outputPair: 0) && audio.missing.isEmpty && audio.choice.inputName == solo.name,
+                  "the interface is used again when it is back")
+            let fresh = Audio()
+            fresh.adopt([mic, speakers, solo], defaultInput: 1, defaultOutput: 2)
+            check(fresh.choice.inputUID == solo.uid && fresh.choice.inputChannel == 1 && fresh.choice.outputUID == solo.uid, "a first start remembers the interface it finds")
+            let old = try JSONDecoder().decode(AudioChoice.self, from: Data(#"{"inputUID":"x","inputChannel":1,"outputUID":"x","outputPair":0,"frames":64}"#.utf8))
+            check(old.inputName == nil && old.frames == 64, "settings saved by 2.8 and earlier still load")
+        } catch { check(false, "audio choice: \(error.localizedDescription)") }
         // 24-bit stereo WAV at 96 kHz, as in the Windows model test: (0.5 + 0.25) / 2 and (-1 + -1) / 2.
         var wav = Data("RIFF".utf8); wav.append(contentsOf: le(UInt32(48))); wav.append(contentsOf: Data("WAVEfmt ".utf8))
         wav.append(contentsOf: le(UInt32(16)) + le16(1) + le16(2) + le(UInt32(96000)) + le(UInt32(576000)) + le16(6) + le16(24))

@@ -10,12 +10,23 @@ struct AudioDevice: Identifiable, Hashable {
 }
 
 /// Device choices persisted between launches (by UID, which survives reconnects).
+/// The names are remembered so a device that is unplugged can still be named.
 struct AudioChoice: Codable, Equatable {
     var inputUID = ""
     var inputChannel = 0
     var outputUID = ""
     var outputPair = 0
     var frames = 32
+    var inputName: String? = nil
+    var outputName: String? = nil
+}
+
+/// The devices one start actually uses.
+struct AudioRoute: Equatable {
+    var input: AudioDevice?
+    var inputChannel = 0
+    var output: AudioDevice?
+    var outputPair = 0
 }
 
 /// Bridge to the CoreAudio host: devices, start/stop, graph publication and meters.
@@ -38,27 +49,71 @@ struct AudioChoice: Codable, Equatable {
 
     var inputDevice: AudioDevice? { devices.first { $0.uid == choice.inputUID && $0.inputs > 0 } }
     var outputDevice: AudioDevice? { devices.first { $0.uid == choice.outputUID && $0.outputs > 0 } }
+    private var defaults: (input: UInt32, output: UInt32) = (0, 0)
 
     func refreshDevices() {
         var raw = [CrankDevice](repeating: CrankDevice(), count: 128)
         let n = Int(crank_devices(&raw, 128))
-        devices = raw.prefix(min(n, 128)).map { d in
+        let found = raw.prefix(min(n, 128)).map { d in
             var d = d
             let name = withUnsafeBytes(of: &d.name) { String(cString: $0.bindMemory(to: CChar.self).baseAddress!) }
             let uid = withUnsafeBytes(of: &d.uid) { String(cString: $0.bindMemory(to: CChar.self).baseAddress!) }
             return AudioDevice(id: d.id, name: name, uid: uid, inputs: Int(d.inputs), outputs: Int(d.outputs), rate: d.rate)
         }
-        // Prefer an interface that has both inputs and outputs, then the system defaults.
-        if inputDevice == nil {
+        adopt(found, defaultInput: crank_default_device(1), defaultOutput: crank_default_device(0))
+    }
+
+    /// Takes a fresh device list. Only a first start, with nothing saved yet, stores what it finds;
+    /// a saved device that is unplugged stays the saved choice, and `route` stands in for it.
+    func adopt(_ found: [AudioDevice], defaultInput: UInt32, defaultOutput: UInt32) {
+        devices = found
+        defaults = (defaultInput, defaultOutput)
+        let pick = route
+        if choice.inputUID.isEmpty, let i = pick.input { choice.inputUID = i.uid; choice.inputChannel = pick.inputChannel }
+        if choice.outputUID.isEmpty, let o = pick.output { choice.outputUID = o.uid; choice.outputPair = pick.outputPair }
+        if let i = inputDevice { choice.inputName = i.name }
+        if let o = outputDevice { choice.outputName = o.name }
+    }
+
+    /// The saved devices when they are connected. Otherwise, for this session only, an interface
+    /// with inputs and outputs, then the system defaults.
+    var route: AudioRoute {
+        var r = AudioRoute(input: inputDevice, inputChannel: choice.inputChannel, output: outputDevice, outputPair: choice.outputPair)
+        if r.input == nil {
             let interface = devices.first { $0.inputs > 0 && $0.outputs >= 2 && !$0.name.localizedCaseInsensitiveContains("microphone") }
-            let fallback = devices.first { $0.id == crank_default_device(1) }
-            if let pick = interface ?? fallback { choice.inputUID = pick.uid; choice.inputChannel = pick.inputs > 1 ? Audio.guitarChannel(pick) : 0 }
+            r.input = interface ?? devices.first { $0.id == defaults.input && $0.inputs > 0 }
+            r.inputChannel = r.input.map { $0.inputs > 1 ? Audio.guitarChannel($0) : 0 } ?? 0
         }
-        if outputDevice == nil {
-            let same = devices.first { $0.uid == choice.inputUID && $0.outputs > 0 }
-            let fallback = devices.first { $0.id == crank_default_device(0) }
-            if let pick = same ?? fallback { choice.outputUID = pick.uid; choice.outputPair = 0 }
+        if r.output == nil {
+            r.output = devices.first { $0.uid == r.input?.uid && $0.outputs > 0 } ?? devices.first { $0.id == defaults.output && $0.outputs > 0 }
+            r.outputPair = 0
         }
+        if let i = r.input, r.inputChannel >= i.inputs { r.inputChannel = 0 }
+        return r
+    }
+
+    /// Saved devices that are not connected now, by name.
+    var missing: [String] {
+        var names: [String] = []
+        if inputDevice == nil, !choice.inputUID.isEmpty { names.append(choice.inputName ?? Audio.name(fromUID: choice.inputUID) ?? "The saved audio input") }
+        if outputDevice == nil, !choice.outputUID.isEmpty, !(choice.outputUID == choice.inputUID && inputDevice == nil) {
+            names.append(choice.outputName ?? Audio.name(fromUID: choice.outputUID) ?? "The saved audio output")
+        }
+        return Audio.unique(names)
+    }
+    /// What the window says while a stand-in plays for a missing device.
+    var standIn: String? {
+        guard !missing.isEmpty else { return nil }
+        let r = route
+        let used = Audio.unique([r.input?.name, r.output?.name].compactMap { $0 })
+        let instead = used.isEmpty ? "" : " CrankUp uses \(used.joined(separator: " and ")) until then."
+        return "\(missing.joined(separator: " and ")) \(missing.count == 1 ? "is" : "are") not connected.\(instead) Your device setting is kept."
+    }
+    static func unique(_ names: [String]) -> [String] { var seen = Set<String>(); return names.filter { seen.insert($0).inserted } }
+    /// USB audio UIDs read "AppleUSBAudioEngine:<maker>:<product>:<serial>:<streams>".
+    static func name(fromUID uid: String) -> String? {
+        let parts = uid.split(separator: ":", omittingEmptySubsequences: false)
+        return parts.count >= 3 && parts[0] == "AppleUSBAudioEngine" && !parts[2].isEmpty ? String(parts[2]) : nil
     }
 
     /// Scarlett Solo 3rd gen and most two-input interfaces put the instrument jack on input 2.
@@ -67,14 +122,15 @@ struct AudioChoice: Codable, Equatable {
     @discardableResult func start(rig: Rig, bypass: Bool) -> Bool {
         stop()
         refreshDevices()
-        guard let output = outputDevice else { problem = "Choose an audio output in the settings."; return false }
-        let input = inputDevice
+        let r = route
+        guard let output = r.output else { problem = "Choose an audio output in the settings."; return false }
+        let input = r.input
         uploaded.removeAll()
         publish(rig: rig, bypass: bypass)
-        let ok = crank_start(input?.id ?? 0, Int32(choice.inputChannel), output.id, Int32(choice.outputPair * 2), Int32(choice.frames))
+        let ok = crank_start(input?.id ?? 0, Int32(r.inputChannel), output.id, Int32(r.outputPair * 2), Int32(choice.frames))
         guard ok == 1 else { problem = String(cString: crank_error()); return false }
         running = true
-        problem = input == nil ? "No input: choose a device with a guitar input." : nil
+        problem = input == nil ? "No input: choose a device with a guitar input." : standIn
         let t = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(t, forMode: .common)
         timer = t

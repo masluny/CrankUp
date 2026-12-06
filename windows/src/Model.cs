@@ -117,6 +117,15 @@ public static class Legacy {
         return true;
     }
 }
+/// device.xml: a saved ASIO driver that is not installed right now stays saved, with its input and
+/// output pair, until another device is applied in Settings. The macOS app keeps an unplugged device the same way.
+public static class DeviceSettings {
+    static readonly string[] kept={"driver","input","outputPair"};
+    public static XElement Keep(XElement current,XElement missing){
+        if(missing!=null)foreach(string name in kept){var a=missing.Attribute(name);if(a!=null)current.SetAttributeValue(name,a.Value);}
+        return current;
+    }
+}
 /// One of the user's own presets: a .crankup file in the My Presets folder.
 public class UserPreset {
     public string Location,Name; public int[] Kinds; public DateTime Modified;

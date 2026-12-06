@@ -115,6 +115,11 @@ struct CrankUpApp: App {
         dark.performAsCurrentDrawingAppearance {
             ok = render(SettingsSheet().environment(main).environment(\.colorScheme, .dark), size: CGSize(width: 560, height: 660), to: folder.appendingPathComponent("macos-settings-dark.png")) && ok
         }
+        // The saved interface unplugged: Settings names it and keeps it.
+        let unplugged = Studio(restore: false)
+        unplugged.audio.devices = Array(main.audio.devices.dropFirst())
+        unplugged.audio.choice = AudioChoice(inputUID: "demo.solo", inputChannel: 1, outputUID: "demo.solo", outputPair: 0, frames: 32, inputName: "Scarlett Solo USB", outputName: "Scarlett Solo USB")
+        ok = render(SettingsSheet().environment(unplugged), size: CGSize(width: 560, height: 660), to: folder.appendingPathComponent("macos-settings-unplugged.png")) && ok
         let chips = folder.appendingPathComponent("effects")
         try? FileManager.default.createDirectory(at: chips, withIntermediateDirectories: true)
         for e in Catalog.shared.effects {

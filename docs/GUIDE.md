@@ -85,6 +85,7 @@ On macOS, CrankUp's audio goes to the selected output like any other app. Discor
 ## Troubleshooting
 
 - **The input meter doesn't move:** choose the guitar channel by hand in **Settings**.
+- **The interface is unplugged:** CrankUp keeps it as your device and plays through the built-in microphone and speakers (or another interface) until it is back. Settings names the missing device. Choose another device and press **Apply** only if you want to change it for good.
 - **The input moves but the headphones are silent:** check the output meter, the master fader and the interface volume.
 - **You hear the dry and processed guitar together:** turn off Direct Monitor on the interface.
 - **Crackles:** raise the buffer to 64 or 128 samples.

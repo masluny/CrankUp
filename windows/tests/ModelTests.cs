@@ -79,6 +79,12 @@ class ModelTests {
             shelf.Add(new[]{outside});Check(shelf.Named("Test Lead 2")!=null&&shelf.Items.Count==4,"import numbers a taken name");
             string device=shelf.Save(Rig.Factory(0),"CON");Check(Path.GetFileName(device)=="CON-.crankup","reserved file name");
             shelf.Delete(shelf.Named("CON"));Check(!File.Exists(device)&&shelf.Named("CON")==null&&shelf.Items.Count==4,"delete to the Recycle Bin");
+            // A saved ASIO driver that is not installed stays in device.xml until another device is applied.
+            var gone=new System.Xml.Linq.XElement("device",new System.Xml.Linq.XAttribute("driver","{A}"),new System.Xml.Linq.XAttribute("input",1),new System.Xml.Linq.XAttribute("outputPair",2));
+            var now=DeviceSettings.Keep(new System.Xml.Linq.XElement("device",new System.Xml.Linq.XAttribute("driver","{B}"),new System.Xml.Linq.XAttribute("input",-1),
+                new System.Xml.Linq.XAttribute("outputPair",0),new System.Xml.Linq.XAttribute("theme","dark")),gone);
+            Check((string)now.Attribute("driver")=="{A}"&&(int)now.Attribute("input")==1&&(int)now.Attribute("outputPair")==2&&(string)now.Attribute("theme")=="dark","missing driver kept");
+            Check((string)DeviceSettings.Keep(new System.Xml.Linq.XElement("device",new System.Xml.Linq.XAttribute("driver","{B}")),null).Attribute("driver")=="{B}","present driver saved");
             File.WriteAllBytes(wav,new byte[]{1,2,3,4,5,6});rejected=false;
             try{Impulse.Wav(wav);}catch(InvalidDataException){rejected=true;}Check(rejected,"invalid WAV accepted");
             Console.WriteLine("Preset round-trip (incl. embedded IR, duplicate and bypass), atomic overwrite, My Presets, Copperline presets and settings migration, WAV PCM24 import and invalid file checks passed.");return 0;
