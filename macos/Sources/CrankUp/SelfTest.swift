@@ -36,6 +36,41 @@ enum SelfTest {
                 for (a, b) in zip(rig.pedals, back.pedals) { check(a.kind == b.kind && a.values == b.values && a.enabled == b.enabled, "\(rig.name): pedal round trip") }
             } catch { check(false, "\(rig.name): \(error.localizedDescription)") }
         }
+        // My Presets: unique names ignoring case, replace on save, rename, duplicate, import, and Save updating the linked preset.
+        let shelf = PresetLibrary(folder: folder.appendingPathComponent("Presets"))
+        do {
+            try shelf.save(Rig.factory(0), as: "  Test Lead ")
+            try shelf.save(Rig.factory(1), as: "test lead")
+            check(shelf.items.count == 1 && shelf.items[0].kinds == Rig.factory(1).pedals.map(\.kind), "saving a taken name replaces that preset")
+            try shelf.save(Rig.factory(2), as: "Second")
+            check(shelf.items.map(\.name) == ["Second", "test lead"], "presets sorted by name")
+            check((try? shelf.rename(shelf.named("Second")!, to: "TEST LEAD")) == nil, "rename refuses a taken name")
+            let renamed = try shelf.rename(shelf.named("Second")!, to: "Solo / Verse")
+            check(PresetLibrary.same(shelf.named("Solo / Verse")?.url, renamed) && renamed.lastPathComponent == "Solo - Verse.crankup" && shelf.items.count == 2, "rename with a slash")
+            try shelf.duplicate(shelf.named("Solo / Verse")!)
+            check(shelf.named("Solo / Verse copy") != nil, "duplicate")
+            let outside = folder.appendingPathComponent("outside.crankup")
+            var lead = Rig.factory(3); lead.name = "Test Lead"; try lead.write(to: outside)
+            try shelf.add(files: [outside])
+            check(shelf.named("Test Lead 2") != nil && shelf.items.count == 4, "import numbers a taken name")
+            let studio = Studio(restore: false, library: shelf)
+            studio.load(Rig.factory(5))
+            studio.savePreset()
+            check(studio.naming == .save, "Save asks for a name for a factory tone")
+            studio.store(as: "Mine")
+            check(studio.linkedPreset?.name == "Mine" && !studio.dirty && studio.rig.name == "Mine", "stored and linked")
+            studio.set(0, dial: 0, to: studio.rig.pedals[0].type.dials[0].min)
+            studio.savePreset()
+            let saved = try Rig.read(from: studio.linked!)
+            check(!studio.dirty && saved.pedals[0].values[0] == studio.rig.pedals[0].values[0], "Save updates the linked preset")
+            studio.rename(studio.linkedPreset!, to: "Mine Renamed")
+            check(studio.rig.name == "Mine Renamed" && studio.linkedPreset?.name == "Mine Renamed", "renaming the loaded preset renames the sound")
+            studio.load(Rig.factory(0))
+            studio.open(shelf.named("Second") == nil ? shelf.named("Mine Renamed")!.url : outside)
+            check(studio.linkedPreset != nil, "opening a My Presets file links it")
+            studio.open(outside)
+            check(studio.linked == nil, "opening another file does not link it")
+        } catch { check(false, "My Presets: \(error.localizedDescription)") }
         // 24-bit stereo WAV at 96 kHz, as in the Windows model test: (0.5 + 0.25) / 2 and (-1 + -1) / 2.
         var wav = Data("RIFF".utf8); wav.append(contentsOf: le(UInt32(48))); wav.append(contentsOf: Data("WAVEfmt ".utf8))
         wav.append(contentsOf: le(UInt32(16)) + le16(1) + le16(2) + le(UInt32(96000)) + le(UInt32(576000)) + le16(6) + le16(24))

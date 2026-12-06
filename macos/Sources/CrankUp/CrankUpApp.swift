@@ -25,9 +25,7 @@ struct CrankUpApp: App {
             ContentView()
                 .environment(studio)
                 .frame(minWidth: 1020, minHeight: 690)
-                .onOpenURL { url in
-                    do { studio.load(try Rig.read(from: url)) } catch { studio.notice = error.localizedDescription }
-                }
+                .onOpenURL { url in studio.open(url) }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
                     studio.audio.stop()
                     studio.persist()
@@ -41,7 +39,11 @@ struct CrankUpApp: App {
             }
             CommandGroup(replacing: .newItem) {
                 Button("Open Preset…") { studio.openPreset() }.keyboardShortcut("o")
-                Button("Save Preset…") { studio.savePreset() }.keyboardShortcut("s")
+                Divider()
+                Button(studio.linkedPreset.map { "Save “\($0.name)”" } ?? "Save to My Presets…") { studio.savePreset() }.keyboardShortcut("s")
+                Button("Save as New Preset…") { studio.saveAsNew() }.keyboardShortcut("s", modifiers: [.command, .shift])
+                Button("Export Preset File…") { studio.exportPreset() }.keyboardShortcut("e")
+                Button("Import into My Presets…") { _ = studio.importPresets() }
             }
             CommandGroup(after: .toolbar) {
                 Picker("Appearance", selection: Binding(get: { studio.appearance }, set: { studio.appearance = $0 })) {
@@ -74,11 +76,32 @@ struct CrankUpApp: App {
         let thrash = Studio(restore: false)
         if let t = Catalog.shared.tones.firstIndex(where: { $0.name == "Thrash Rhythm" }) { thrash.load(Rig.factory(t)); thrash.selected = 1 }
         ok = render(ContentView().environment(thrash), size: size, to: folder.appendingPathComponent("macos-thrash.png")) && ok
-        ok = render(PresetBrowser(initialBank: "Thrash").environment(thrash), size: CGSize(width: 780, height: 560), to: folder.appendingPathComponent("macos-presets-thrash.png")) && ok
+        // My Presets with a few example sounds in a temporary folder, so the images never show the user's own.
+        let shelf = FileManager.default.temporaryDirectory.appendingPathComponent("crankup-snapshot-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: shelf) }
+        let library = PresetLibrary(folder: shelf)
+        for (tone, name) in [("Twin Lead Thirds", "Solo in E Minor"), ("Glass Chorus", "Sunday Clean"), ("Borderline Breakup", "Blues Jam"),
+                             ("Octave Halo", "Intro Swell"), ("Bay Downstroke", "Rhythm Verse")] {
+            if let t = Catalog.shared.tones.firstIndex(where: { $0.name == tone }) { _ = try? library.save(Rig.factory(t), as: name) }
+        }
+        let shelved = Studio(restore: false, library: library)
+        let size2 = CGSize(width: 1040, height: 720)
+        ok = render(PresetBrowser(initial: .bank("Thrash")).environment(thrash), size: size2, to: folder.appendingPathComponent("macos-presets-thrash.png")) && ok
+        ok = render(PresetBrowser(initial: .mine).environment(shelved), size: size2, to: folder.appendingPathComponent("macos-presets-mine.png")) && ok
+        ok = render(PresetBrowser(initial: .all, initialKinds: [17]).environment(shelved), size: size2, to: folder.appendingPathComponent("macos-presets-filter.png")) && ok
+        dark.performAsCurrentDrawingAppearance {
+            ok = render(PresetBrowser(initial: .mine).environment(shelved).environment(\.colorScheme, .dark), size: size2, to: folder.appendingPathComponent("macos-presets-mine-dark.png")) && ok
+        }
+        let twin = Studio(restore: false)
+        if let t = Catalog.shared.tones.firstIndex(where: { $0.name == "Twin Lead Thirds" }) { twin.load(Rig.factory(t)); twin.selected = 3 }
+        ok = render(ContentView().environment(twin), size: size, to: folder.appendingPathComponent("macos-harmonizer.png")) && ok
+        dark.performAsCurrentDrawingAppearance {
+            ok = render(ContentView().environment(twin).environment(\.colorScheme, .dark), size: size, to: folder.appendingPathComponent("macos-harmonizer-dark.png")) && ok
+        }
         dark.performAsCurrentDrawingAppearance {
             ok = render(ContentView().environment(thrash).environment(\.colorScheme, .dark), size: size, to: folder.appendingPathComponent("macos-thrash-dark.png")) && ok
         }
-        ok = render(PresetBrowser().environment(main), size: CGSize(width: 780, height: 560), to: folder.appendingPathComponent("macos-presets.png")) && ok
+        ok = render(PresetBrowser().environment(main), size: CGSize(width: 1040, height: 720), to: folder.appendingPathComponent("macos-presets.png")) && ok
         // Example devices, so documentation images never show the machine's own hardware.
         main.audio.devices = [
             AudioDevice(id: 1, name: "Scarlett Solo USB", uid: "demo.solo", inputs: 2, outputs: 2, rate: 48000),

@@ -23,6 +23,11 @@ struct ContentView: View {
         .ignoresSafeArea(.container, edges: .top)
         .onAppear { Studio.apply(studio.appearance) }
         .sheet(isPresented: $showPresets) { PresetBrowser().environment(studio) }
+        .sheet(item: Bindable(studio).naming) { request in
+            NamePrompt(title: request == .save ? "Save to My Presets" : "Save as New Preset", action: "Save",
+                       initial: studio.library.free(studio.rig.name), replaces: true,
+                       taken: { studio.library.named($0) != nil }) { studio.store(as: $0) }
+        }
         .sheet(isPresented: Bindable(studio).showSettings) { SettingsSheet().environment(studio) }
         .foregroundStyle(Palette.ink)
     }
@@ -102,11 +107,32 @@ struct FileControls: View {
             Rectangle().fill(Palette.line).frame(width: 1, height: 18)
             Segment(title: "Open", icon: "folder") { studio.openPreset() }
             Rectangle().fill(Palette.line).frame(width: 1, height: 18)
-            Segment(title: "Save", icon: "square.and.arrow.down") { studio.savePreset() }.keyboardShortcut("s", modifiers: .command)
+            Segment(title: "Save", icon: "square.and.arrow.down") { studio.savePreset() }
+                .help(studio.linkedPreset.map { "Save the changes to “\($0.name)” in My Presets (⌘S)" } ?? "Save to My Presets (⌘S)")
+            Rectangle().fill(Palette.line).frame(width: 1, height: 18)
+            SaveOptions()
         }
         .background(Capsule().fill(Palette.surface))
         .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
         .clipShape(Capsule())
+    }
+    /// Save as New and Export, behind a small arrow next to Save.
+    private struct SaveOptions: View {
+        @Environment(Studio.self) private var studio
+        @State private var hover = false
+        var body: some View {
+            Menu {
+                Button("Save as New Preset…") { studio.saveAsNew() }
+                Button("Export to File…") { studio.exportPreset() }
+            } label: {
+                Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 30, height: 36).background(hover ? Palette.well : .clear).contentShape(Rectangle())
+            }
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .onHover { hover = $0 }
+            .help("More ways to save")
+            .accessibilityLabel("More ways to save")
+        }
     }
     private struct Segment: View {
         let title: String, icon: String
