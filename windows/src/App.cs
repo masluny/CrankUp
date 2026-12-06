@@ -359,19 +359,21 @@ class App {
         var mine=library.Items.Select(p=>new Entry{Key="u:"+p.Location,Name=p.Name,Location=p.Location,Kinds=p.Kinds,Caption="My preset",
             Detail="Saved "+p.Modified.ToString("d MMM yyyy",System.Globalization.CultureInfo.InvariantCulture)}).ToList();
         if(source=="mine")return mine;
-        var factory=FactoryPresets.Banks.SelectMany(bank=>Enumerable.Range(0,Rig.Names.Length).Where(i=>FactoryPresets.All[i].Bank==bank)
+        var factory=FactoryPresets.Banks.SelectMany(bank=>Enumerable.Range(0,Rig.Names.Length).Where(i=>FactoryPresets.All[i].Bank==bank&&FactoryPresets.All[i].Kinds().Length>0)
             .Select(i=>new Entry{Key="f:"+i,Name=Rig.Names[i],Detail=Rig.Hints[i],Caption=bank,Factory=i,Kinds=FactoryPresets.All[i].Kinds()})).ToList();
         if(source=="all"){mine.AddRange(factory);return mine;}
         return factory.Where(e=>e.Caption==source).ToList();
     }
     static List<Entry> Matching(List<Entry> list,HashSet<int> kinds){return list.Where(e=>kinds.All(k=>e.Kinds.Contains(k))).ToList();}
+    // Banks that hold presets to browse; the empty chain has its own button.
+    static string[] Browsable(){return FactoryPresets.Banks.Where(b=>FactoryPresets.All.Any(t=>t.Bank==b&&t.Kinds().Length>0)).ToArray();}
     ToggleButton Chip(string title,string count,bool on){
         var content=new StackPanel{Orientation=Orientation.Horizontal};
-        content.Children.Add(new TextBlock{Text=title,FontSize=13});
+        content.Children.Add(new TextBlock{Text=title,FontSize=13,TextTrimming=TextTrimming.CharacterEllipsis});
         var number=new TextBlock{Text=count,FontFamily=Mono,FontSize=11,FontWeight=FontWeights.SemiBold,Margin=new Thickness(7,1,0,0)};
-        if(on)number.Opacity=.75;else number.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
+        if(on)number.Opacity=.7;else number.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
         content.Children.Add(number);
-        var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip")};
+        var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("BoardCell")};
         System.Windows.Automation.AutomationProperties.SetName(chip,title);
         return chip;
     }
@@ -391,7 +393,7 @@ class App {
     void PresetMenu(){PresetMenu(null,null);}
     void PresetMenu(string start,Action<Window> onShown){
         var dialog=Dialog("PresetPicker");
-        var sources=(WrapPanel)dialog.FindName("Sources");var effects=(WrapPanel)dialog.FindName("Effects");var tones=(ListBox)dialog.FindName("Tones");
+        var sources=(Panel)dialog.FindName("Sources");var effects=(Panel)dialog.FindName("Effects");var tones=(ListBox)dialog.FindName("Tones");
         var empty=(StackPanel)dialog.FindName("Empty");var emptyText=(TextBlock)dialog.FindName("EmptyText");var use=(Button)dialog.FindName("UsePreset");
         Func<string,Button> button=n=>(Button)dialog.FindName(n);
         var kinds=new HashSet<int>();string picked=null;Entry chosen=null;
@@ -399,12 +401,13 @@ class App {
         string source="all";var current=library.At(linked);int factory=Array.IndexOf(Rig.Names,rig.Name);
         if(start!=null)source=start;
         else if(current!=null){source="mine";picked="u:"+current.Location;}
-        else if(factory>=0){source=FactoryPresets.All[factory].Bank;picked="f:"+factory;}
+        else if(factory>=0&&Browsable().Contains(FactoryPresets.All[factory].Bank)){source=FactoryPresets.All[factory].Bank;picked="f:"+factory;}
         Action<Action> guard=a=>{try{a();}catch(Exception ex){if(testing)throw;MessageBox.Show(dialog,ex.Message,"CrankUp",MessageBoxButton.OK,MessageBoxImage.Information);}};
         Func<UserPreset> pickedUser=()=>{var item=tones.SelectedItem as ListBoxItem;var e=item==null?null:(Entry)item.Tag;return e==null||e.Location==null?null:library.At(e.Location);};
         Action actions=()=>{
             var show=pickedUser()!=null?Visibility.Visible:Visibility.Collapsed;
             foreach(string n in new[]{"Rename","Copy","Export","Delete"})button(n).Visibility=show;
+            ((FrameworkElement)dialog.FindName("UserLine")).Visibility=show;
             use.IsEnabled=tones.SelectedItem!=null;
         };
         Action refresh=null;
@@ -427,10 +430,9 @@ class App {
         });
         Action choose=()=>{var item=tones.SelectedItem as ListBoxItem;if(item==null)return;chosen=(Entry)item.Tag;dialog.DialogResult=true;};
         refresh=()=>{
-            ((TextBlock)dialog.FindName("Summary")).Text=(Rig.Names.Length-1)+" FACTORY TONES · "+library.Items.Count+" OF MY OWN";
             sources.Children.Clear();
             var names=new List<KeyValuePair<string,string>>{new KeyValuePair<string,string>("mine","My Presets"),new KeyValuePair<string,string>("all","All")};
-            names.AddRange(FactoryPresets.Banks.Select(b=>new KeyValuePair<string,string>(b,b)));
+            names.AddRange(Browsable().Select(b=>new KeyValuePair<string,string>(b,b)));
             foreach(var pair in names){
                 string key=pair.Key;var chip=Chip(pair.Value,Matching(Entries(key),kinds).Count.ToString(),source==key);
                 chip.Click+=delegate{source=key;refresh();};sources.Children.Add(chip);
@@ -443,14 +445,14 @@ class App {
                 var content=new StackPanel{Orientation=Orientation.Horizontal};
                 var swatch=Swatch(EffectType.All[kind],16);swatch.ToolTip=null;swatch.Margin=new Thickness(0,0,6,0);content.Children.Add(swatch);
                 content.Children.Add(new TextBlock{Text=name,FontSize=12,FontWeight=FontWeights.Medium});
-                var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(0,0,5,5),Padding=new Thickness(10,0,12,0)};
+                content.HorizontalAlignment=HorizontalAlignment.Center;
+                var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(3),Padding=new Thickness(8,0,8,0),HorizontalAlignment=HorizontalAlignment.Stretch};
                 chip.ToolTip=on?"Show presets with or without "+name:"Show only presets that use "+name;
                 System.Windows.Automation.AutomationProperties.SetName(chip,name);
                 chip.Click+=delegate{if(on)kinds.Remove(kind);else kinds.Add(kind);refresh();};
                 effects.Children.Add(chip);
             }
-            if(kinds.Count>0){var clear=new Button{Content="Clear",Style=(Style)win.FindResource("Tool"),VerticalAlignment=VerticalAlignment.Top};
-                clear.Click+=delegate{kinds.Clear();refresh();};effects.Children.Add(clear);}
+            button("ClearFilter").Visibility=kinds.Count>0?Visibility.Visible:Visibility.Hidden;
             var list=Matching(here,kinds);
             tones.Items.Clear();
             foreach(var e in list){
@@ -480,6 +482,11 @@ class App {
         tones.MouseDoubleClick+=(s,e)=>{if(ItemsControl.ContainerFromElement(tones,e.OriginalSource as DependencyObject) is ListBoxItem){choose();e.Handled=true;}};
         use.Click+=delegate{choose();};
         button("ClearEffects").Click+=delegate{kinds.Clear();refresh();};
+        button("ClearFilter").Click+=delegate{kinds.Clear();refresh();};
+        button("EmptyChain").Click+=delegate{
+            int blank=Enumerable.Range(0,Rig.Names.Length).FirstOrDefault(i=>FactoryPresets.All[i].Kinds().Length==0);
+            chosen=new Entry{Key="f:"+blank,Name=Rig.Names[blank],Factory=blank,Kinds=new int[0]};dialog.DialogResult=true;
+        };
         button("Rename").Click+=delegate{var u=pickedUser();if(u!=null)rename(u);};
         button("Copy").Click+=delegate{var u=pickedUser();if(u!=null)duplicate(u);};
         button("Export").Click+=delegate{var u=pickedUser();if(u!=null)export(u);};
@@ -790,16 +797,23 @@ class App {
         SetRig(Rig.Factory(0));
         // Preset browser: every bank lists its factory tones, and an effect filter keeps exactly the tones that use it.
         var bankEntries=FactoryPresets.BankEntries();
-        Func<Window,string,ToggleButton> chipIn=(dialog,name)=>((WrapPanel)dialog.FindName("Sources")).Children.OfType<ToggleButton>()
-            .Concat(((WrapPanel)dialog.FindName("Effects")).Children.OfType<ToggleButton>()).First(c=>System.Windows.Automation.AutomationProperties.GetName(c)==name);
+        Func<Window,string,ToggleButton> chipIn=(dialog,name)=>((Panel)dialog.FindName("Sources")).Children.OfType<ToggleButton>()
+            .Concat(((Panel)dialog.FindName("Effects")).Children.OfType<ToggleButton>()).First(c=>System.Windows.Automation.AutomationProperties.GetName(c)==name);
+        var browsable=Browsable();
         Action<ToggleButton> pressChip=c=>c.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,c));
         Func<Window,int[]> listed=dialog=>((ListBox)dialog.FindName("Tones")).Items.Cast<ListBoxItem>().Select(i=>((Entry)i.Tag).Factory).ToArray();
         PresetMenu(null,dialog=>{
             var tones=(ListBox)dialog.FindName("Tones");
-            if(((WrapPanel)dialog.FindName("Sources")).Children.Count!=FactoryPresets.Banks.Length+2)throw new Exception("Preset categories");
-            for(int b=0;b<FactoryPresets.Banks.Length;b++){
-                pressChip(chipIn(dialog,FactoryPresets.Banks[b]));
-                if(!listed(dialog).SequenceEqual(bankEntries[b]))throw new Exception("Incorrect entries in factory bank");
+            if(((Panel)dialog.FindName("Sources")).Children.Count!=browsable.Length+2||browsable.Length!=FactoryPresets.Banks.Length-1)throw new Exception("Preset categories");
+            foreach(string bank in browsable){
+                pressChip(chipIn(dialog,bank));
+                if(!listed(dialog).SequenceEqual(bankEntries[Array.IndexOf(FactoryPresets.Banks,bank)]))throw new Exception("Incorrect entries in factory bank");
+            }
+            // Equal cells: every category and every effect chip has the same width.
+            dialog.UpdateLayout();
+            foreach(string panel in new[]{"Sources","Effects"}){
+                var widths=((Panel)dialog.FindName(panel)).Children.OfType<FrameworkElement>().Select(c=>c.ActualWidth).ToArray();
+                if(widths.Max()-widths.Min()>1.5||widths.Min()<100)throw new Exception("Uneven "+panel+" cells");
             }
             pressChip(chipIn(dialog,"All"));pressChip(chipIn(dialog,EffectType.All[17].Name));
             var wanted=FactoryPresets.Banks.SelectMany(bank=>Enumerable.Range(0,Rig.Names.Length).Where(i=>FactoryPresets.All[i].Bank==bank&&FactoryPresets.All[i].Kinds().Contains(17))).ToArray();
@@ -810,6 +824,8 @@ class App {
             if(tones.Items.Count!=bankEntries[1].Length)throw new Exception("Preset bank");
             Press((Button)dialog.FindName("UsePreset"));});
         if(rig.Name!=Rig.Names[bankEntries[1][1]])throw new Exception("Preset picker selection");
+        PresetMenu(null,dialog=>Press((Button)dialog.FindName("EmptyChain")));
+        if(rig.Pedals.Count!=0)throw new Exception("Empty chain button");
         // My Presets: Save names a factory tone and then updates it; the browser renames and loads it.
         Action<string> answer=name=>promptHook=d=>{((TextBox)d.FindName("NameBox")).Text=name;Press((Button)d.FindName("Confirm"));};
         SetRig(Rig.Factory(Array.IndexOf(Rig.Names,"Twin Lead Thirds")));answer("Smoke Lead");Save();

@@ -50,7 +50,7 @@ struct SheetFrame<Body: View, Footer: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Caps(subtitle)
+                if !subtitle.isEmpty { Caps(subtitle) }
                 Text(title).font(.ui(26, .semibold)).tracking(-0.4)
             }
             .padding(.horizontal, 28).padding(.top, 24).padding(.bottom, 18)
@@ -100,7 +100,7 @@ struct FilterChip<Label: View>: View {
         Button(action: action) {
             label()
                 .foregroundStyle(selected ? Palette.onInk : Palette.ink)
-                .padding(.horizontal, 12).frame(height: 30)
+                .padding(.horizontal, 10).frame(maxWidth: .infinity).frame(height: 30)
                 .background(Capsule().fill(selected ? Palette.ink : hover ? Palette.well : Palette.surface))
                 .overlay(Capsule().strokeBorder(selected ? Palette.ink : Palette.line, lineWidth: 1))
                 .contentShape(Capsule())
@@ -109,6 +109,23 @@ struct FilterChip<Label: View>: View {
         .opacity(dimmed && !selected ? 0.4 : 1)
         .onHover { hover = $0 }
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// One cell of the category board: a soft fill on hover, nothing extra when selected.
+struct BoardCell: ButtonStyle {
+    let selected: Bool
+    func makeBody(configuration: Configuration) -> some View { CellBody(configuration: configuration, selected: selected) }
+    private struct CellBody: View {
+        let configuration: ButtonStyle.Configuration
+        let selected: Bool
+        @State private var hover = false
+        var body: some View {
+            configuration.label
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(hover && !selected ? Palette.well : .clear))
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .onHover { hover = $0 }
+        }
     }
 }
 
@@ -141,7 +158,7 @@ struct PresetBrowser: View {
         let mine = studio.library.items.map {
             Entry(pick: .user($0.url.path), name: $0.name, detail: "Saved \(PresetBrowser.date.string(from: $0.modified))", kinds: $0.kinds, caption: "My preset")
         }
-        let factory = catalog.tones.indices.map { i in
+        let factory = catalog.tones.indices.filter { !catalog.tones[$0].pedals.isEmpty }.map { i in
             Entry(pick: .factory(i), name: catalog.tones[i].name, detail: catalog.tones[i].hint, kinds: catalog.tones[i].pedals.map(\.kind), caption: catalog.tones[i].bank)
         }
         switch source {
@@ -157,33 +174,35 @@ struct PresetBrowser: View {
         return nil
     }
 
+    /// Banks that hold presets to browse; the empty chain has its own button.
+    private var banks: [String] { Catalog.shared.banks.filter { bank in Catalog.shared.tones.contains { $0.bank == bank && !$0.pedals.isEmpty } } }
+    private var sources: [(Source, String)] { [(.mine, "My Presets"), (.all, "All")] + banks.map { (.bank($0), $0) } }
+    private static let columns = 6
+
     var body: some View {
         let catalog = Catalog.shared
         let list = shown
-        SheetFrame(title: "Presets", subtitle: "\(catalog.tones.filter { !$0.pedals.isEmpty }.count) factory tones · \(studio.library.items.count) of my own") {
-            VStack(alignment: .leading, spacing: 14) {
-                Flow(spacing: 6) {
-                    tab(.mine, "My Presets")
-                    tab(.all, "All")
-                    ForEach(catalog.banks, id: \.self) { tab(.bank($0), $0) }
-                }
-                HStack(alignment: .top, spacing: 12) {
-                    Caps("Effects", size: 11).frame(height: 28)
-                    Flow(spacing: 5, lineSpacing: 5) {
-                        ForEach(catalog.menuOrder, id: \.self) { k in
-                            let on = kinds.contains(k)
-                            let possible = on || !matching(entries(source), kinds.union([k])).isEmpty
-                            FilterChip(selected: on, dimmed: !possible, action: { if on { kinds.remove(k) } else { kinds.insert(k) } }) {
-                                HStack(spacing: 6) {
-                                    Swatch(type: catalog.effects[k], size: 16)
-                                    Text(catalog.effects[k].name).font(.ui(12, .medium))
-                                }
+        SheetFrame(title: "Presets", subtitle: "") {
+            VStack(alignment: .leading, spacing: 16) {
+                board
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Caps("Filter by effect", size: 11)
+                        Spacer()
+                        Button("Clear") { kinds.removeAll() }.buttonStyle(Pill(kind: .quiet, compact: true))
+                            .opacity(kinds.isEmpty ? 0 : 1).disabled(kinds.isEmpty)
+                    }
+                    .frame(height: 24)
+                    rows(catalog.menuOrder, spacing: 6) { k in
+                        let on = kinds.contains(k)
+                        let possible = on || !matching(entries(source), kinds.union([k])).isEmpty
+                        FilterChip(selected: on, dimmed: !possible, action: { if on { kinds.remove(k) } else { kinds.insert(k) } }) {
+                            HStack(spacing: 6) {
+                                Swatch(type: catalog.effects[k], size: 16)
+                                Text(catalog.effects[k].name).font(.ui(12, .medium)).lineLimit(1)
                             }
-                            .help(on ? "Show presets with or without \(catalog.effects[k].name)" : "Show only presets that use \(catalog.effects[k].name)")
                         }
-                        if !kinds.isEmpty {
-                            Button("Clear") { kinds.removeAll() }.buttonStyle(Pill(kind: .quiet, compact: true))
-                        }
+                        .help(on ? "Show presets with or without \(catalog.effects[k].name)" : "Show only presets that use \(catalog.effects[k].name)")
                     }
                 }
                 Rectangle().fill(Palette.line).frame(height: 1)
@@ -198,7 +217,9 @@ struct PresetBrowser: View {
         } footer: {
             Button("Import…") { let added = studio.importPresets(); if let first = added.first { source = .mine; pick = .user(first.path) } }
                 .buttonStyle(Pill(kind: .quiet)).help("Add .crankup files to My Presets")
+            Button("Empty Chain") { startEmpty() }.buttonStyle(Pill(kind: .quiet)).help("Start from a chain with no effects")
             if let item = pickedUser {
+                Rectangle().fill(Palette.line).frame(width: 1, height: 18)
                 Button("Rename…") { renaming = item }.buttonStyle(Pill(kind: .quiet))
                 Button("Duplicate") { if let url = try? studio.library.duplicate(item) { pick = .user(url.path) } }.buttonStyle(Pill(kind: .quiet))
                 Button("Delete…") { deleting = item }.buttonStyle(Pill(kind: .quiet))
@@ -223,14 +244,42 @@ struct PresetBrowser: View {
         } message: { Text("You can put it back from the Trash in Finder.") }
     }
 
-    private func tab(_ which: Source, _ title: String) -> some View {
-        FilterChip(selected: source == which, action: { source = which }) {
-            HStack(spacing: 7) {
-                Text(title).font(.ui(13, .semibold))
-                Text("\(matching(entries(which), kinds).count)").font(.mono(11, .semibold))
-                    .foregroundStyle(source == which ? Palette.onInk.opacity(0.75) : Palette.accent)
+    /// Items in rows of equal-width cells, `columns` to a row; a short last row keeps the same cell width.
+    private func rows<Item: Hashable, Cell: View>(_ items: [Item], spacing: CGFloat, @ViewBuilder cell: @escaping (Item) -> Cell) -> some View {
+        let lines = stride(from: 0, to: items.count, by: PresetBrowser.columns).map { Array(items[$0..<min($0 + PresetBrowser.columns, items.count)]) }
+        return VStack(spacing: spacing) {
+            ForEach(lines.indices, id: \.self) { r in
+                HStack(spacing: spacing) {
+                    ForEach(lines[r], id: \.self) { cell($0).frame(maxWidth: .infinity) }
+                    ForEach(0..<(PresetBrowser.columns - lines[r].count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                }
             }
         }
+    }
+
+    /// The category is a single choice, so it is a segmented board of equal cells rather than filter chips.
+    private var board: some View {
+        let list = sources
+        return rows(list.indices.map { $0 }, spacing: 3) { i in
+            let (which, title) = list[i]
+            let on = source == which
+            Button { source = which } label: {
+                HStack(spacing: 7) {
+                    Text(title).font(.ui(13, .semibold)).lineLimit(1)
+                    Text("\(matching(entries(which), kinds).count)").font(.mono(11, .semibold))
+                        .foregroundStyle(on ? Palette.onInk.opacity(0.7) : Palette.accent)
+                }
+                .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                .padding(.horizontal, 8).frame(maxWidth: .infinity).frame(height: 32)
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(on ? Palette.ink : .clear))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(BoardCell(selected: on))
+            .accessibilityAddTraits(on ? .isSelected : [])
+        }
+        .padding(3)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Palette.surface))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
     }
 
     private var empty: some View {
@@ -269,7 +318,7 @@ struct PresetBrowser: View {
         return Button { pick = e.pick } label: {
             VStack(alignment: .leading, spacing: 6) {
                 if source == .all { Caps(e.caption, size: 10) }
-                Text(e.name).font(.ui(14.5, .semibold)).lineLimit(1).truncationMode(.tail)
+                Text(e.name).font(.ui(14.5, .semibold)).lineLimit(2).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
                 Text(e.detail).font(.ui(12)).foregroundStyle(Palette.ink2).lineSpacing(2).lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -309,7 +358,13 @@ struct PresetBrowser: View {
             return
         }
         if let item = studio.linkedPreset { source = .mine; pick = .user(item.url.path) }
-        else if let current = studio.factoryIndex { source = .bank(catalog.tones[current].bank); pick = .factory(current) }
+        else if let current = studio.factoryIndex, banks.contains(catalog.tones[current].bank) { source = .bank(catalog.tones[current].bank); pick = .factory(current) }
+    }
+
+    private func startEmpty() {
+        guard let t = Catalog.shared.tones.firstIndex(where: { $0.pedals.isEmpty }) else { return }
+        studio.load(Rig.factory(t))
+        dismiss()
     }
 
     private func choose() {
