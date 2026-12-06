@@ -222,12 +222,13 @@ struct Knob: View {
                 .onKeyPress(.rightArrow) { set(value + dial.step); return .handled }
                 .onKeyPress(.downArrow) { set(value - dial.step); return .handled }
                 .onKeyPress(.leftArrow) { set(value - dial.step); return .handled }
-                .accessibilityElement().accessibilityLabel(dial.name).accessibilityValue(dial.number(value) + " " + dial.unit)
+                .accessibilityElement().accessibilityLabel(dial.name).accessibilityValue(dial.unit.isEmpty ? dial.number(value) : dial.number(value) + " " + dial.unit)
                 .accessibilityAdjustableAction { $0 == .increment ? set(value + dial.step) : set(value - dial.step) }
                 .help("Drag up or down. Shift: fine. Double-click: default value.")
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(dial.number(value)).font(.mono(16, .semibold)).foregroundStyle(Palette.accent)
-                Text(dial.unit).font(.mono(10.5, .medium)).foregroundStyle(Palette.accent)
+                // Stepped choices show their name, a little smaller so "Mixolydian" fits under the knob.
+                Text(dial.number(value)).font(.mono(dial.labels.isEmpty ? 16 : 14, .semibold)).foregroundStyle(Palette.accent)
+                if !dial.unit.isEmpty { Text(dial.unit).font(.mono(10.5, .medium)).foregroundStyle(Palette.accent) }
             }
             .lineLimit(1).fixedSize()
         }

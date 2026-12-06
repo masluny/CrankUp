@@ -13,17 +13,17 @@
 namespace crankup {
 constexpr int maxPedals = 24, chunk = 32;
 enum Kind { Gate, Compressor, Drive, Amp, Cab, Equalizer, Chorus, Tremolo, Delay, Room,
-            Fuzz, AutoWah, Phaser, Flanger, Vibe, Plate, Distortion, KindCount };
+            Fuzz, AutoWah, Phaser, Flanger, Vibe, Plate, Distortion, Harmony, KindCount };
 struct Spec { int id, kind, enabled; float a,b,c,d; };
 // Accepted ranges per kind for the four parameters (UI limits; anything else is rejected).
 // 0 valid, 1 unknown effect, 2 parameter out of range.
 inline int validate(const Spec& s) noexcept {
     // Gate, Compressor, Overdrive, Amp, Cabinet, EQ, Chorus, Tremolo, Echo, Room,
-    // Fuzz, Auto-Wah, Phaser, Flanger, Lamp Vibe, Plate, Distortion.
+    // Fuzz, Auto-Wah, Phaser, Flanger, Lamp Vibe, Plate, Distortion, Harmonizer (key, scale, voice, mix).
     static constexpr float lo[][4]={{-85,10,-80,0},{-48,1,-12,0},{0,350,-30,0},{0,500,-36,0},{20,1200,-24,0},{-18,-18,-18,0},{.05f,.2f,0,0},{.1f,0,0,0},{10,0,0,0},{.2f,0,0,0},
-        {0,0,-12,-30},{0,100,0,0},{.05f,0,0,0},{.02f,0,-95,0},{.3f,0,0,0},{.4f,0,0,0},{0,40,1000,-30}};
+        {0,0,-12,-30},{0,100,0,0},{.05f,0,0,0},{.02f,0,-95,0},{.3f,0,0,0},{.4f,0,0,0},{0,40,1000,-30},{0,0,0,0}};
     static constexpr float hi[][4]={{-15,1000,-12,0},{0,16,18,0},{40,10000,6,0},{48,12000,0,0},{350,18000,12,0},{18,18,18,0},{6,10,100,0},{16,100,0,0},{1200,92,100,0},{9,100,100,0},
-        {100,100,12,6},{40,1500,100,100},{8,100,85,100},{5,100,95,100},{12,100,100,0},{12,100,200,100},{100,400,12000,6}};
+        {100,100,12,6},{40,1500,100,100},{8,100,85,100},{5,100,95,100},{12,100,100,0},{12,100,200,100},{100,400,12000,6},{11,5,10,100}};
     static_assert(sizeof(lo)/sizeof(lo[0])==KindCount && sizeof(hi)/sizeof(hi[0])==KindCount,"one range row per effect");
     if(s.kind<0 || s.kind>=KindCount) return 1;
     const float v[]={s.a,s.b,s.c,s.d};
@@ -121,7 +121,10 @@ inline Params prepare(const Spec& s,float sr) {
         // Full figure-of-eight loop is 0.7254 s and passes the decay gain four times.
         p[0]=std::min(.985f,std::pow(10.f,-.544f/s.a)); p[1]=pole(15500.f*std::pow(1100.f/15500.f,s.b*.01f),sr);
         p[2]=s.c*.001f*sr; p[3]=s.d*.01f; break;
-    }}
+    }
+    // Stepped choices go in p[8..11], which the pedal does not smooth.
+    case Harmony: p[0]=s.d*.01f; p[8]=std::round(s.a); p[9]=std::round(s.b); p[10]=std::round(s.c); break;
+    }
     return p;
 }
 inline std::unique_ptr<fx::Unit> makeUnit(int kind,float sr) {
@@ -133,6 +136,7 @@ inline std::unique_ptr<fx::Unit> makeUnit(int kind,float sr) {
     case Vibe: return std::make_unique<fx::VibeUnit>(sr);
     case Plate: return std::make_unique<fx::PlateUnit>(sr);
     case Distortion: return std::make_unique<fx::DistortionUnit>(sr);
+    case Harmony: return std::make_unique<fx::HarmonyUnit>(sr);
     default: return nullptr;
     }
 }
@@ -205,7 +209,8 @@ public:
     void process(float* left,float* right,int n,const Params& target,bool enabled) noexcept {
         if(!initialized) { p=target; wet=wetHalf=enabled?1.f:0.f; initialized=true; }
         float k=1.f/(1.f+1.f/(smooth*n));
-        for(size_t j=0;j<p.size();++j) p[j]+=k*(target[j]-p[j]);
+        for(size_t j=0;j<8;++j) p[j]+=k*(target[j]-p[j]);
+        for(size_t j=8;j<p.size();++j) p[j]=target[j];   // stepped choices switch at once
         if(unit) {runUnit(left,right,n,enabled);return;}
         // Long effects keep their delay lines warm when bypassed.
         if(!enabled && wet<.00001f && type!=Delay && type!=Room && type!=Chorus) {wet=0; return;}

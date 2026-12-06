@@ -20,7 +20,7 @@ Spec all[]={{1,Gate,1,-54,120,-65},{2,Compressor,1,-22,3,3},{3,Drive,1,9,4900,-3
     {4,Amp,1,24,5300,-10},{5,Cab,1,65,9800,0},{6,Equalizer,1,1,-2,2},
     {7,Chorus,1,.65f,3.5f,30},{8,Tremolo,1,3,40,0},{9,Delay,1,380,33,24},{10,Room,1,2.5f,48,18},
     {11,Fuzz,1,62,45,0,-3},{12,AutoWah,1,18,320,55,35},{13,Phaser,1,.6f,80,35,50},{14,Flanger,1,.25f,70,55,50},
-    {15,Vibe,1,3.2f,75,50,0},{16,Plate,1,2.2f,35,18,22},{17,Distortion,1,60,120,4500,-6}};
+    {15,Vibe,1,3.2f,75,50,0},{16,Plate,1,2.2f,35,18,22},{17,Distortion,1,60,120,4500,-6},{18,Harmony,1,9,1,5,60}};
 constexpr int allCount=int(sizeof(all)/sizeof(all[0]));
 static_assert(allCount==KindCount,"every effect kind is exercised");
 void convolutionTest(){

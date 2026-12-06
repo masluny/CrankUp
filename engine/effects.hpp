@@ -1,8 +1,9 @@
 #pragma once
 // CrankUp 2.0 effect units. Every unit runs inside the ASIO callback, so
 // after construction it never allocates, locks or calls into the system.
-// The dry signal is never delayed. Fuzz is the only unit with latency: its
-// 4x oversampler adds about five samples (0.1 ms at 48 kHz).
+// The dry signal is never delayed. Fuzz and Distortion are the only units with
+// latency: their 8x oversampler adds about five samples (0.1 ms at 48 kHz).
+// The Harmonizer's added voice runs a few milliseconds behind its dry guitar.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -448,6 +449,212 @@ public:
         // Once switched off and silent for 80 ms, the plate stops computing.
         if (!enabled && gain < 1e-4f && loud < 1e-6f) { quiet += n; if (quiet > int(.08f * sr)) idle = true; }
         else quiet = 0;
+    }
+};
+
+// ---------------------------------------------------------------- Harmonizer
+// Key-aware harmony for single-note lines. A YIN pitch tracker (de Cheveigné
+// and Kawahara, JASA 2002) finds the played note on a 12 kHz copy of the
+// input; key and scale turn the chosen interval into semitones, so a third is
+// major or minor as the scale requires. A delay-line shifter plays each voice:
+// it splices by whole pitch periods, refined by cross-correlation, so a held
+// note keeps its waveform instead of the flutter of a plain granular shifter.
+// The dry guitar is never delayed; the voice runs 2 to 20 ms behind it.
+// Scale voices wait for the first detected note and fall silent 60 ms after
+// the pitch is lost; octave voices need no tracking and play at once.
+// p: 0 voice level; 8 key (0 = C), 9 scale, 10 voice (stepped, not smoothed).
+class HarmonyUnit : public Unit {
+public:
+    // Major, natural minor, Dorian, Mixolydian, harmonic minor, Phrygian.
+    static constexpr int scaleCount = 6;
+    static constexpr int scales[scaleCount][7] = {{0, 2, 4, 5, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 10}, {0, 2, 3, 5, 7, 9, 10},
+                                                  {0, 2, 4, 5, 7, 9, 10}, {0, 2, 3, 5, 7, 8, 11}, {0, 1, 3, 5, 7, 8, 10}};
+    // A voice moves by scale steps, or by a fixed number of semitones. Amount 0 means no voice.
+    struct Interval { int amount; bool fixed; };
+    static constexpr int voiceCount = 11;
+    // -Oct, -6th, -5th, -4th, -3rd, +3rd, +4th, +5th, +6th, +Oct, and +3rd with +5th.
+    static constexpr Interval voices[voiceCount][2] = {
+        {{-12, true}, {0, false}}, {{-5, false}, {0, false}}, {{-4, false}, {0, false}}, {{-3, false}, {0, false}},
+        {{-2, false}, {0, false}}, {{2, false}, {0, false}}, {{3, false}, {0, false}}, {{4, false}, {0, false}},
+        {{5, false}, {0, false}}, {{12, true}, {0, false}}, {{2, false}, {4, false}}};
+
+    // Semitones from the played pitch class to its harmony note. A note outside
+    // the scale moves in parallel with the scale note just below it.
+    static int semitones(int pitchClass, int key, int scale, Interval v) noexcept {
+        if (v.fixed) return v.amount;
+        const int* s = scales[std::clamp(scale, 0, scaleCount - 1)];
+        int rel = ((pitchClass - key) % 12 + 12) % 12, degree = 6;
+        while (degree > 0 && s[degree] > rel) --degree;
+        int target = degree + v.amount, octave = target >= 0 ? target / 7 : -((6 - target) / 7);
+        return s[target - 7 * octave] + 12 * octave - s[degree];
+    }
+
+private:
+    struct Shifter {
+        float delay = 0, next = 0, fade = 0, fadeStep = 0, ratio = 1, level = 0;
+        int semis = 0; bool splicing = false, on = false;
+    };
+    float sr, dmin, cap, jumpMin, jumpBlind, fadeMin, fadeMax, attack, release, dcK, postK, gate;
+    int decim, window, minLag, maxLag, hop, hold, phase = 0, sinceHop = 0, note = -1, pending = -1, lost = 0;
+    int key = -1, scale = -1, preset = -1;
+    float period = 0;                       // full-rate samples per cycle of the tracked note, 0 if unknown
+    unsigned head = 0;
+    std::array<float, 1024> ring{};         // decimated, filtered input for the tracker
+    std::array<float, 512> curve{};
+    SVF::Coef lpCoef{}; SVF lp; float dc = 0, post = 0;
+    Line line;                              // mono input at full rate, read by the voices
+    Shifter voice[2];
+
+    void retune() noexcept {
+        for (int v = 0; v < 2; ++v) {
+            Interval iv = voices[preset][v];
+            Shifter& s = voice[v];
+            s.on = iv.amount != 0 && (iv.fixed || note >= 0);
+            if (iv.amount == 0) continue;
+            int semis = iv.fixed ? iv.amount : note >= 0 ? semitones(note % 12, key, scale, iv) : s.semis;
+            if (semis != s.semis || s.ratio == 1.f) { s.semis = semis; s.ratio = std::exp2(float(semis) / 12.f); }
+        }
+    }
+    void unvoiced() noexcept { pending = -1; if (++lost > hold && note >= 0) { note = -1; period = 0; retune(); } }
+    // YIN on the newest window: difference function, cumulative mean
+    // normalisation, the first dip under 0.15 (or the deepest under 0.35),
+    // then parabolic interpolation of the lag.
+    void analyse() noexcept {
+        const int n = window + maxLag;
+        float x[1024];
+        for (int j = 0; j < n; ++j) x[j] = ring[(head - unsigned(n) + unsigned(j)) & 1023u];
+        const float* ref = x + maxLag;
+        float energy = 0;
+        for (int j = 0; j < window; ++j) energy += ref[j] * ref[j];
+        if (energy < gate * float(window)) { unvoiced(); return; }
+        float running = 0;
+        for (int t = 1; t <= maxLag; ++t) {
+            const float* lag = ref - t; float sum = 0;
+            for (int j = 0; j < window; ++j) { float e = ref[j] - lag[j]; sum += e * e; }
+            running += sum; curve[size_t(t)] = running > 0 ? sum * float(t) / running : 1.f;
+        }
+        int found = -1;
+        for (int t = minLag; t < maxLag; ++t) if (curve[size_t(t)] < .15f) {
+            while (t + 1 < maxLag && curve[size_t(t) + 1] < curve[size_t(t)]) ++t;
+            found = t; break;
+        }
+        if (found < 0) {
+            int best = minLag;
+            for (int t = minLag + 1; t < maxLag; ++t) if (curve[size_t(t)] < curve[size_t(best)]) best = t;
+            if (curve[size_t(best)] < .35f) found = best;
+        }
+        if (found < 0) { unvoiced(); return; }
+        float a = curve[size_t(found) - 1], b = curve[size_t(found)], c = curve[size_t(found) + 1], den = a - 2 * b + c;
+        float lag = float(found) + (std::abs(den) > 1e-9f ? std::clamp(.5f * (a - c) / den, -.5f, .5f) : 0.f);
+        float cycle = lag * float(decim), midi = 69 + 12 * std::log2(sr / cycle / 440.f);
+        int rounded = int(std::lround(midi));
+        lost = 0;
+        // Bends and vibrato hold the note; a new note must be seen twice, unless nothing was playing.
+        if (note >= 0 && std::abs(midi - float(note)) < .65f) { period = cycle; return; }
+        if (note < 0 || rounded == pending) { note = rounded; pending = -1; period = cycle; retune(); }
+        else pending = rounded;
+    }
+    void track(float x) noexcept {
+        x -= (dc += dcK * (x - dc));
+        float low, band; lp.tick(x, lpCoef, low, band);
+        post += postK * (low - post);
+        if (++phase < decim) return;
+        phase = 0; ring[head++ & 1023u] = post;
+        if (++sinceHop < hop) return;
+        sinceHop = 0; analyse();
+    }
+    // The splice target lies a whole number of periods away, at the offset
+    // where the waveform lines up best with the current read position.
+    float jumpFor(float from, int direction) const noexcept {
+        if (period <= 0) return jumpBlind;
+        int whole = int(std::lround(std::ceil(jumpMin / period) * period));
+        int span = std::clamp(int(period * .15f), 1, 200), length = std::max(8, std::min(int(period), int(.004f * sr)));
+        int base = int(std::lround(from)), best = -1;
+        float score[401];
+        for (int o = -span; o <= span; ++o) {
+            float& r = score[o + span]; r = -2;
+            int other = base + direction * (whole + o);
+            if (other < 4 || float(other + length) > cap) continue;
+            float xy = 0, yy = 1e-12f, xx = 1e-12f;
+            for (int m = 0; m < length; ++m) { float u = line.back(base + m), v = line.back(other + m); xy += u * v; xx += u * u; yy += v * v; }
+            r = xy / std::sqrt(xx * yy);
+            if (best < 0 || r > score[best]) best = o + span;
+        }
+        if (best < 0) return float(whole);
+        // Sub-sample peak: bright notes need the waveforms aligned to a fraction of a sample.
+        float shiftBy = 0;
+        if (best > 0 && best < 2 * span && score[best - 1] > -2 && score[best + 1] > -2) {
+            float a = score[best - 1], b = score[best], c = score[best + 1], den = a - 2 * b + c;
+            if (den < -1e-9f) shiftBy = std::clamp(.5f * (a - c) / den, -.5f, .5f);
+        }
+        return float(whole + best - span) + shiftBy;
+    }
+    float shift(Shifter& v) noexcept {
+        float y = line.backf(v.delay);
+        float move = 1 - v.ratio;                 // change of the delay per sample
+        if (v.splicing) {
+            float w = .5f - .5f * std::cos(float(kPi) * v.fade);
+            y += w * (line.backf(v.next) - y);
+            v.next += move;
+            if ((v.fade += v.fadeStep) >= 1) { v.delay = v.next; v.splicing = false; return y; }
+        }
+        v.delay += move;
+        if (!v.splicing && move != 0) {
+            float speed = std::abs(move), length = std::clamp(period > 0 ? period : fadeMax, fadeMin, fadeMax);
+            float jump = period > 0 ? std::ceil(jumpMin / period) * period : jumpBlind;
+            length = std::min(length, .7f * jump / speed);
+            int direction = move < 0 ? 1 : -1;     // rising pitch re-reads older audio, falling skips ahead
+            // A falling voice leaves room for the correlation search, so the jump never lands under dmin.
+            float slack = period > 0 ? std::max(1.f, period * .15f) + 1 : 0.f;
+            bool due = direction > 0 ? v.delay - speed * length <= dmin : v.delay >= dmin + jump + slack + 2;
+            if (due) {
+                v.next = std::clamp(v.delay + float(direction) * jumpFor(v.delay, direction), 2.f, cap);
+                v.fade = 0; v.fadeStep = 1 / std::max(1.f, length); v.splicing = true;
+            }
+        }
+        v.delay = std::clamp(v.delay, 2.f, cap);
+        return y;
+    }
+
+public:
+    explicit HarmonyUnit(float rate) : sr(rate) {
+        decim = std::max(1, int(std::lround(sr / 12000.f)));
+        float low = sr / float(decim);
+        window = int(.02f * low); maxLag = std::min(int(low / 58), 500); minLag = std::max(2, int(low / 1500));
+        hop = std::max(8, int(low / 220)); hold = std::max(2, int(.06f * low / float(hop)));
+        lpCoef = SVF::make(tanPi(1100.f / sr), 1.41421356f); postK = onePole(2000, sr); dcK = onePole(40, sr);
+        gate = 1e-6f;                             // about -60 dBFS RMS
+        dmin = .002f * sr + 4; jumpMin = .012f * sr; jumpBlind = .025f * sr; fadeMin = .003f * sr; fadeMax = .010f * sr;
+        cap = dmin + jumpBlind + float(maxLag * decim) + fadeMax + 64;
+        attack = onePole(1 / (2 * float(kPi) * .003f), sr); release = onePole(1 / (2 * float(kPi) * .015f), sr);
+        line.init(int(cap) + 16);
+        reset();
+    }
+    void reset() noexcept override {
+        line.clear(); ring.fill(0); lp = SVF{}; dc = post = 0; head = 0; phase = sinceHop = lost = 0;
+        note = pending = -1; period = 0; key = scale = preset = -1;
+        for (auto& v : voice) { v = Shifter{}; v.delay = dmin + .5f * jumpMin; }
+    }
+    void run(float* l, float* r, int n, const float* p) noexcept override {
+        int k = std::clamp(int(std::lround(p[8])), 0, 11), sc = std::clamp(int(std::lround(p[9])), 0, scaleCount - 1);
+        int vp = std::clamp(int(std::lround(p[10])), 0, voiceCount - 1);
+        if (k != key || sc != scale || vp != preset) { key = k; scale = sc; preset = vp; retune(); }
+        const bool dual = voices[preset][1].amount != 0;
+        for (int i = 0; i < n; ++i) {
+            float x = .5f * (l[i] + r[i]);
+            line.put(x); track(x);
+            float out[2] = {0, 0};
+            for (int j = 0; j < 2; ++j) {
+                Shifter& h = voice[j];
+                float target = h.on ? p[0] : 0.f;
+                h.level += (target > h.level ? attack : release) * (target - h.level);
+                if (h.level < 1e-5f && !h.on) { h.level = 0; continue; }
+                out[j] = h.level * shift(h);
+            }
+            // One voice sits in the centre; two voices spread a little to each side.
+            if (dual) { l[i] += .85f * out[0] + .5f * out[1]; r[i] += .5f * out[0] + .85f * out[1]; }
+            else { l[i] += out[0]; r[i] += out[0]; }
+        }
     }
 };
 } // namespace fx

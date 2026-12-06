@@ -1,10 +1,12 @@
 import Foundation
 
 /// One control of an effect, with the same rounding and limits as the Windows app.
+/// A dial with labels is a stepped choice (key, scale, interval): values 0, 1, 2 ... show as the labels.
 struct Dial: Hashable {
     let name: String, unit: String
     let min: Double, max: Double, defaultValue: Double, step: Double
     let log: Bool
+    var labels: [String] = []
 
     func limit(_ v: Double) -> Double { Swift.min(max, Swift.max(min, v)) }
     func snap(_ v: Double) -> Double { limit((v / step).rounded() * step) }
@@ -16,6 +18,7 @@ struct Dial: Hashable {
         return log ? min * pow(max / min, r) : min + r * (max - min)
     }
     func number(_ v: Double) -> String {
+        if !labels.isEmpty { return labels[Swift.max(0, Swift.min(labels.count - 1, Int(v.rounded())))] }
         let digits = step < 0.1 ? 2 : step < 1 ? 1 : 0
         return String(format: "%.\(digits)f", v).replacingOccurrences(of: "-", with: "−")
     }
@@ -67,7 +70,8 @@ final class Catalog {
                        about: e.elements(forName: "about").first?.stringValue ?? "",
                        dials: e.elements(forName: "dial").map { d in
                            Dial(name: attr(d, "name"), unit: attr(d, "unit"), min: num(d, "min"), max: num(d, "max"),
-                                defaultValue: num(d, "default"), step: num(d, "step"), log: attr(d, "log") == "true")
+                                defaultValue: num(d, "default"), step: num(d, "step"), log: attr(d, "log") == "true",
+                                labels: attr(d, "labels").isEmpty ? [] : attr(d, "labels").components(separatedBy: "|"))
                        })
         }
         menuOrder = numbers(attr(root.elements(forName: "menu").first ?? XMLElement(), "order")).map { Int($0) }

@@ -35,10 +35,10 @@ const Setting defaults[] = {
     {Fuzz, "Fuzz", 62, 45, 0, -3}, {AutoWah, "Auto-Wah", 18, 320, 55, 35},
     {Phaser, "Phaser", .6f, 80, 35, 50}, {Flanger, "Flanger", .25f, 70, 55, 50},
     {Vibe, "Lamp Vibe", 3.2f, 75, 50, 0}, {Plate, "Plate Reverb", 2.2f, 35, 18, 22},
-    {Distortion, "Distortion", 60, 120, 4500, -6},
+    {Distortion, "Distortion", 60, 120, 4500, -6}, {Harmony, "Harmonizer", 9, 1, 5, 60},
 };
-const float lows[][4] = {{0, 0, -12, -30}, {0, 100, 0, 0}, {.05f, 0, 0, 0}, {.02f, 0, -95, 0}, {.3f, 0, 0, 0}, {.4f, 0, 0, 0}, {0, 40, 1000, -30}};
-const float highs[][4] = {{100, 100, 12, 6}, {40, 1500, 100, 100}, {8, 100, 85, 100}, {5, 100, 95, 100}, {12, 100, 100, 0}, {12, 100, 200, 100}, {100, 400, 12000, 6}};
+const float lows[][4] = {{0, 0, -12, -30}, {0, 100, 0, 0}, {.05f, 0, 0, 0}, {.02f, 0, -95, 0}, {.3f, 0, 0, 0}, {.4f, 0, 0, 0}, {0, 40, 1000, -30}, {0, 0, 0, 0}};
+const float highs[][4] = {{100, 100, 12, 6}, {40, 1500, 100, 100}, {8, 100, 85, 100}, {5, 100, 95, 100}, {12, 100, 100, 0}, {12, 100, 200, 100}, {100, 400, 12000, 6}, {11, 5, 10, 100}};
 constexpr int effectCount = int(sizeof(lows) / sizeof(lows[0]));
 bool oversampled(int kind) { return kind == Fuzz || kind == Distortion; }
 
@@ -257,6 +257,116 @@ void plate() {
     check(tail > 1e-3, "plate tail cut when switched off");
 }
 
+// Harmonizer: the added voice must land on the note the key and scale ask for.
+// The voice is the output minus the untouched dry input.
+double peakHz(const std::vector<float>& x, size_t from, size_t n, double sr, double lo, double hi) {
+    auto p = spectrum(x.data() + from, n); double bin = sr / n; size_t best = size_t(lo / bin);
+    for (size_t k = size_t(lo / bin); k < size_t(hi / bin) && k + 1 < p.size(); ++k) if (p[k] > p[best]) best = k;
+    double a = std::log(p[best - 1] + 1e-30), b = std::log(p[best] + 1e-30), c = std::log(p[best + 1] + 1e-30);
+    return (best + .5 * (a - c) / (a - 2 * b + c)) * bin;
+}
+std::vector<float> held(double hz, double seconds, float sr, double level = .25) {
+    std::vector<float> x(size_t(sr * seconds));
+    for (size_t i = 0; i < x.size(); ++i) {
+        double t = i / double(sr), v = 0;
+        for (int k = 1; k <= 10 && k * hz < sr * .45; ++k) v += std::sin(2 * pi * hz * k * t + .7 * k) / std::pow(k, 1.1);
+        x[i] = float(level * .6 * v * std::min(1., t / .003));
+    }
+    return x;
+}
+void harmony() {
+    std::printf("Harmonizer (voice pitch from key, scale and interval):\n");
+    const float sr = 48000; const size_t n = 32768;
+    const char* names[] = {"-Oct", "-6th", "-5th", "-4th", "-3rd", "+3rd", "+4th", "+5th", "+6th", "+Oct"};
+    struct Case { double in; int key, scale, voice; double expect; const char* what; } cases[] = {
+        {220.00, 9, 1, 5, 261.63, "A in A minor"}, {246.94, 9, 1, 5, 293.66, "B in A minor"},
+        {261.63, 0, 0, 5, 329.63, "C in C major"}, {329.63, 0, 0, 5, 392.00, "E in C major"},
+        {164.81, 4, 1, 7, 246.94, "low E in E minor"}, {196.00, 9, 1, 3, 146.83, "G in A minor"},
+        {220.00, 9, 1, 0, 110.00, "A in A minor"}, {110.00, 9, 1, 9, 220.00, "low A in A minor"},
+        {82.41, 4, 1, 4, 65.41, "open low E in E minor"}, {440.00, 7, 3, 8, 698.46, "A in G Mixolydian"},
+        {659.26, 9, 4, 5, 830.61, "E in A harmonic minor"}, {233.08, 0, 0, 5, 277.18, "B flat (outside C major)"},
+    };
+    double worstCents = 0, worstNoise = -200;
+    for (auto& c : cases) {
+        auto in = held(c.in, 1.3, sr);
+        Rig rig(Harmony, sr, float(c.key), float(c.scale), float(c.voice), 100); std::vector<float> l, r; rig.render(in, l, r);
+        std::vector<float> voice(l.size()); for (size_t i = 0; i < l.size(); ++i) voice[i] = l[i] - in[i];
+        double hz = peakHz(voice, size_t(.4 * sr), n, sr, c.expect * .8, c.expect * 1.25), cents = 1200 * std::log2(hz / c.expect);
+        double noise = inharmonic(spectrum(voice.data() + size_t(.4 * sr), n), c.expect, sr, n);
+        double level = db(rms(voice, size_t(.4 * sr), size_t(1.1 * sr))) - db(rms(in, size_t(.4 * sr), size_t(1.1 * sr)));
+        worstCents = std::max(worstCents, std::abs(cents)); worstNoise = std::max(worstNoise, noise);
+        std::printf("  %-26s %s: %7.2f Hz (want %7.2f, %+5.1f cents), level %+5.1f dB, off-pitch power %.1f dB\n",
+                    c.what, names[c.voice], hz, c.expect, cents, level, noise);
+        check(std::abs(cents) < 10, std::string("harmony pitch for ") + c.what);
+        check(std::abs(level) < 2, std::string("harmony voice level for ") + c.what);
+    }
+    check(worstNoise < -45, "harmony voice splice artefacts");
+    // Two voices: a triad on top of the played note.
+    {
+        auto in = held(220, 1.3, sr); Rig rig(Harmony, sr, 9, 1, 10, 100); std::vector<float> l, r; rig.render(in, l, r);
+        std::vector<float> voice(l.size()); for (size_t i = 0; i < l.size(); ++i) voice[i] = l[i] + r[i] - 2 * in[i];
+        double third = peakHz(voice, size_t(.4 * sr), n, sr, 240, 285), fifth = peakHz(voice, size_t(.4 * sr), n, sr, 300, 360);
+        std::printf("  +3rd +5th on A: %.2f Hz and %.2f Hz (want 261.63 and 329.63)\n", third, fifth);
+        check(std::abs(1200 * std::log2(third / 261.63)) < 10 && std::abs(1200 * std::log2(fifth / 329.63)) < 10, "two-voice harmony");
+    }
+    // Tracking a distorted guitar, and how soon a new note gets its voice.
+    {
+        auto in = held(196, 1.3, sr, .2);
+        Rig drive(Distortion, sr, 70, 120, 4500, -6); std::vector<float> dl, dr; drive.render(in, dl, dr);
+        Rig rig(Harmony, sr, 9, 1, 5, 100); std::vector<float> l, r; rig.render(dl, l, r);
+        std::vector<float> voice(l.size()); for (size_t i = 0; i < l.size(); ++i) voice[i] = l[i] - dl[i];
+        double hz = peakHz(voice, size_t(.4 * sr), n, sr, 200, 300);
+        size_t onset = 0; double full = rms(voice, size_t(.4 * sr), size_t(.6 * sr));
+        while (onset + 96 < voice.size() && rms(voice, onset, onset + 96) < .5 * full) onset += 48;
+        std::printf("  G through Distortion, +3rd in A minor: %.2f Hz (want 246.94), voice reaches half level after %.1f ms\n", hz, onset / 48.0);
+        check(std::abs(1200 * std::log2(hz / 246.94)) < 10, "harmony tracking a distorted note");
+        check(onset < size_t(.05 * sr), "harmony voice onset");
+    }
+    // A plucked melody in A minor: every note gets its own third, major or minor as the scale says.
+    {
+        const double notes[] = {220.00, 261.63, 293.66, 329.63, 392.00, 440.00}, want[] = {261.63, 329.63, 349.23, 392.00, 493.88, 523.25};
+        const double step = .3; std::vector<float> in(size_t(sr * step * 6.5), 0.f);
+        for (int k = 0; k < 6; ++k) {
+            size_t first = size_t(k * step * sr);
+            for (size_t i = 0; i < size_t(step * sr) && first + i < in.size(); ++i) {
+                double t = i / double(sr), v = 0;
+                for (int h = 1; h <= 10 && h * notes[k] < sr * .45; ++h) v += std::sin(2 * pi * notes[k] * h * t + .4 * h) / std::pow(h, 1.2) * std::exp(-t * (1.5 + .3 * h));
+                in[first + i] += float(.2 * v * std::min(1., t / .002) * std::min(1., (step - t) / .004));
+            }
+        }
+        Rig rig(Harmony, sr, 9, 1, 5, 100); std::vector<float> l, r; rig.render(in, l, r);
+        std::vector<float> voice(l.size()); for (size_t i = 0; i < l.size(); ++i) voice[i] = l[i] - in[i];
+        double worst = 0;
+        for (int k = 0; k < 6; ++k) {
+            double hz = peakHz(voice, size_t((k * step + .08) * sr), 8192, sr, want[k] * .9, want[k] * 1.1);
+            worst = std::max(worst, std::abs(1200 * std::log2(hz / want[k])));
+        }
+        std::printf("  plucked melody A C D E G A, +3rd in A minor: every voice within %.1f cents\n", worst);
+        check(worst < 25, "harmony follows a melody");
+    }
+    // Vibrato of a third of a semitone keeps the harmony note and carries the vibrato with it.
+    {
+        std::vector<float> in(size_t(sr * 1.3)); double phase = 0;
+        for (size_t i = 0; i < in.size(); ++i) {
+            double t = i / double(sr), hz = 220 * std::pow(2., .33 / 12 * std::sin(2 * pi * 5.5 * t)), v = 0; phase += hz / sr;
+            for (int h = 1; h <= 8; ++h) v += std::sin(2 * pi * phase * h) / std::pow(h, 1.1);
+            in[i] = float(.15 * v * std::min(1., t / .003));
+        }
+        Rig rig(Harmony, sr, 9, 1, 5, 100); std::vector<float> l, r; rig.render(in, l, r);
+        std::vector<float> voice(l.size()); for (size_t i = 0; i < l.size(); ++i) voice[i] = l[i] - in[i];
+        double hz = peakHz(voice, size_t(.4 * sr), n, sr, 235, 290);
+        std::printf("  A with vibrato, +3rd: centre %.2f Hz (want 261.63)\n", hz);
+        check(std::abs(1200 * std::log2(hz / 261.63)) < 15, "harmony through vibrato");
+    }
+    // Scale arithmetic, including notes outside the scale.
+    using H = fx::HarmonyUnit;
+    bool table = H::semitones(9, 9, 1, {2, false}) == 3 && H::semitones(0, 0, 0, {2, false}) == 4 && H::semitones(11, 0, 0, {4, false}) == 6 &&
+                 H::semitones(4, 0, 0, {-2, false}) == -4 && H::semitones(1, 0, 0, {2, false}) == 4 && H::semitones(7, 0, 0, {5, false}) == 9 &&
+                 H::semitones(0, 0, 0, {-5, false}) == -8 && H::semitones(5, 0, 0, {-12, true}) == -12;
+    std::printf("  interval table: %s\n", table ? "ok" : "WRONG");
+    check(table, "harmony interval table");
+}
+
 void cost() {
     std::printf("Cost at 48 kHz, 32-sample blocks (budget 667 us):\n");
     auto in = guitar(48000, 1, .3);
@@ -276,7 +386,7 @@ void cost() {
 
 int main() {
     flushDenormals();
-    oversampler(); aliasing(Fuzz, "Fuzz", 100, 100, 0, -12); aliasing(Distortion, "Distortion", 100, 40, 12000, -12); latency(); levels(); extremes(); automation(); plate(); cost();
+    oversampler(); aliasing(Fuzz, "Fuzz", 100, 100, 0, -12); aliasing(Distortion, "Distortion", 100, 40, 12000, -12); latency(); levels(); extremes(); automation(); plate(); harmony(); cost();
     if (failures) { std::printf("%d effect check(s) failed.\n", failures); return 1; }
     std::printf("All effect checks passed.\n");
     return 0;

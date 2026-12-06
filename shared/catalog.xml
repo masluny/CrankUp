@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- CrankUp catalogue shared by the Windows and macOS apps.
-     Effect order is the engine kind (0..16) and must never change: presets store it. -->
+     Effect order is the engine kind (0..17) and must never change: presets store it.
+     A dial with labels is a stepped choice: its values are 0, 1, 2 ... and show as the labels, separated by |. -->
 <catalog version="1">
  <effects>
   <effect kind="0" name="Noise Gate" group="Dynamics" color="#9CC9A4" icon="M1,17 L8,17 10,5 14,5 16,17 23,17">
@@ -110,8 +111,15 @@
    <dial name="Tone" unit="Hz" min="1000" max="12000" default="4500" step="10" log="true"/>
    <dial name="Level" unit="dB" min="-30" max="6" default="-6" step="0.5"/>
   </effect>
+  <effect kind="17" name="Harmonizer" group="Pitch" color="#F5B796" icon="M2,15 L7,10 12,12 17,6 22,8 M2,20 L7,15 12,17 17,11 22,13">
+   <about>A second guitar that plays in harmony with you. Set the key and scale of the song, then choose the interval: a third or a sixth becomes major or minor as the scale requires, and notes outside the scale move in parallel. It follows single-note lines; chords confuse the note tracker. After the drive and cabinet it sounds like a twin-guitar lead. The dry guitar is not delayed.</about>
+   <dial name="Key" unit="" min="0" max="11" default="9" step="1" labels="C|C♯|D|E♭|E|F|F♯|G|A♭|A|B♭|B"/>
+   <dial name="Scale" unit="" min="0" max="5" default="1" step="1" labels="Major|Minor|Dorian|Mixolydian|Harm. Minor|Phrygian"/>
+   <dial name="Voice" unit="" min="0" max="10" default="5" step="1" labels="−Oct|−6th|−5th|−4th|−3rd|+3rd|+4th|+5th|+6th|+Oct|+3rd +5th"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="60" step="1"/>
+  </effect>
  </effects>
- <menu order="0 1 11 2 16 10 3 4 5 6 12 13 14 7 8 9 15"/>
+ <menu order="0 1 11 2 16 10 3 4 5 17 6 12 13 14 7 8 9 15"/>
  <banks>
   <bank name="Vocal Melodies"/>
   <bank name="Space &amp; Ambient"/>
@@ -535,6 +543,23 @@
    <pedal kind="4" values="70 10500 0"/>
    <pedal kind="6" values="0.45 2 20"/>
    <pedal kind="15" values="2.4 40 20 18"/>
+  </tone>
+  <tone bank="Thrash" name="Twin Lead Thirds" master="-11">
+   <hint>A twin-guitar lead from one guitar. Play the melody in single notes and a second voice follows a third above, major or minor as E minor requires. Set Key to your song.</hint>
+   <pedal kind="16" values="62 110 4300 -6"/>
+   <pedal kind="3" values="20 5200 -11"/>
+   <pedal kind="4" values="75 7800 0"/>
+   <pedal kind="17" values="4 1 5 75"/>
+   <pedal kind="8" values="380 22 14"/>
+   <pedal kind="9" values="1.5 55 9"/>
+  </tone>
+  <tone bank="Space &amp; Ambient" name="Octave Halo" master="-2">
+   <hint>A clean voice an octave up rises out of a long plate. Play slow notes high on the neck and let each one bloom.</hint>
+   <pedal kind="1" values="-26 3 3"/>
+   <pedal kind="3" values="1 7800 -5"/>
+   <pedal kind="4" values="60 12000 0"/>
+   <pedal kind="17" values="9 1 9 42"/>
+   <pedal kind="15" values="5.5 35 30 38"/>
   </tone>
  </tones>
 </catalog>

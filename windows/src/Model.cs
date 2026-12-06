@@ -23,17 +23,21 @@ public static class Catalog {
         return (list??"").Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries).Select(x=>XmlConvert.ToDouble(x)).ToArray();
     }
 }
+// A dial with labels is a stepped choice (key, scale, interval): values 0, 1, 2 ... show as the labels.
 public class Dial {
-    public string Name,Unit; public double Min,Max,Default,Step; public bool Log;
-    public Dial(string name,string unit,double min,double max,double initial,double step,bool log=false) {
-        Name=name;Unit=unit;Min=min;Max=max;Default=initial;Step=step;Log=log;
+    public string Name,Unit; public double Min,Max,Default,Step; public bool Log; public string[] Labels;
+    public Dial(string name,string unit,double min,double max,double initial,double step,bool log=false,string[] labels=null) {
+        Name=name;Unit=unit;Min=min;Max=max;Default=initial;Step=step;Log=log;Labels=labels;
     }
     public double Limit(double v) {
         if(double.IsNaN(v)||double.IsInfinity(v)) throw new InvalidDataException("Invalid parameter value.");
         return Math.Max(Min,Math.Min(Max,v));
     }
-    public string Number(double v) {return v.ToString(Step<.1?"0.00":Step<1?"0.0":"0",CultureInfo.InvariantCulture);}
-    public string Display(double v) {return Number(v)+" "+Unit;}
+    public string Number(double v) {
+        if(Labels!=null)return Labels[Math.Max(0,Math.Min(Labels.Length-1,(int)Math.Round(v)))];
+        return v.ToString(Step<.1?"0.00":Step<1?"0.0":"0",CultureInfo.InvariantCulture);
+    }
+    public string Display(double v) {return Unit.Length==0?Number(v):Number(v)+" "+Unit;}
 }
 public class EffectType {
     public string Name,Group,Color,Shape,About; public Dial[] Dials;
@@ -45,7 +49,9 @@ public class EffectType {
     public static readonly EffectType[] All=Catalog.Root.Element("effects").Elements("effect").Select(e=>new EffectType(
         (string)e.Attribute("name"),(string)e.Attribute("group"),(string)e.Attribute("color"),(string)e.Attribute("icon"),(string)e.Element("about"),
         e.Elements("dial").Select(d=>new Dial((string)d.Attribute("name"),(string)d.Attribute("unit"),(double)d.Attribute("min"),(double)d.Attribute("max"),
-            (double)d.Attribute("default"),(double)d.Attribute("step"),(bool?)d.Attribute("log")??false)).ToArray())).ToArray();
+            (double)d.Attribute("default"),(double)d.Attribute("step"),(bool?)d.Attribute("log")??false,
+            Labels((string)d.Attribute("labels")))).ToArray())).ToArray();
+    static string[] Labels(string list){return string.IsNullOrEmpty(list)?null:list.Split('|');}
     public static readonly int[] MenuOrder=Catalog.Numbers((string)Catalog.Root.Element("menu").Attribute("order")).Select(v=>(int)v).ToArray();
 }
 public class Impulse {

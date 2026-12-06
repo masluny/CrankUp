@@ -281,9 +281,10 @@ class App {
         var cell=new StackPanel{Margin=new Thickness(6,0,6,0),Width=108};
         var name=Caps(d.Name,"Accent",10);
         name.Height=28;name.LineHeight=13;name.TextWrapping=TextWrapping.Wrap;name.TextAlignment=TextAlignment.Center;name.VerticalAlignment=VerticalAlignment.Bottom;name.ToolTip=d.Name;
-        var number=new System.Windows.Documents.Run(d.Number(pedal.Values[index])){FontSize=16,FontWeight=FontWeights.SemiBold};number.SetResourceReference(TextElement.ForegroundProperty,"Accent");
+        // Stepped choices show their name, a little smaller so "Mixolydian" fits under the knob.
+        var number=new System.Windows.Documents.Run(d.Number(pedal.Values[index])){FontSize=d.Labels==null?16:14,FontWeight=FontWeights.SemiBold};number.SetResourceReference(TextElement.ForegroundProperty,"Accent");
         var readout=new TextBlock{FontFamily=Mono,TextAlignment=TextAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,8,0,0)};
-        var unit=new System.Windows.Documents.Run(" "+d.Unit){FontSize=10.5};unit.SetResourceReference(TextElement.ForegroundProperty,"Accent");
+        var unit=new System.Windows.Documents.Run(d.Unit.Length==0?"":" "+d.Unit){FontSize=10.5};unit.SetResourceReference(TextElement.ForegroundProperty,"Accent");
         readout.Inlines.Add(number);readout.Inlines.Add(unit);
         var slider=new Slider{Minimum=d.Log?0:d.Min,Maximum=d.Log?1:d.Max,SmallChange=d.Log?.008:d.Step,LargeChange=d.Log?.08:d.Step*10};
         Func<double,double> toSlider=v=>d.Log?Math.Log(v/d.Min)/Math.Log(d.Max/d.Min):v;
