@@ -36,17 +36,34 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 - **Bypass** in the bottom bar compares the whole chain with your dry guitar at the same master level.
 
 **Presets and appearance.**
-- **Presets**, **Open** and **Save** sit next to the preset name.
+- **Presets**, **Open** and **Save** sit next to the preset name. The arrow next to **Save** offers **Save as New Preset** and **Export to File**.
 - A sea-green dot after the name means unsaved changes.
 - **Settings** (⌘, on macOS) holds the appearance: **System**, **Light** or **Dark**. It changes at once. On macOS the same choice is also under **View → Appearance**.
 
 ## Presets and impulses
 
-**Save** writes a `.crankup` preset. It is an XML file with the effect settings, master level and any embedded impulses, and it is the same on both systems. Double-click a preset in Finder or Explorer to open it in CrankUp; if CrankUp is already open, the preset loads into that window. The current chain and device choice are saved when you quit: on Windows in `%LOCALAPPDATA%\CrankUp`, on macOS in `~/Library/Application Support/CrankUp`.
+**The preset browser.** Categories run across the top: **My Presets**, **All** and the factory banks, each with the number of presets it holds. Under them, the effect chips filter the list: pick one or more, and only presets that use every chosen effect stay. The counts follow the filter, and effects that no preset in the category uses are dimmed. Double-click a preset to load it.
+
+**My Presets** keeps your own sounds, on macOS in `~/Library/Application Support/CrankUp/Presets` and on Windows in `%LOCALAPPDATA%\CrankUp\Presets`.
+- **Save** (⌘S on macOS, Ctrl+S on Windows) asks for a name the first time. After that, Save writes your changes back to the same preset. To edit a preset, load it, change it and press Save.
+- **Save as New Preset** (⇧⌘S, Ctrl+Shift+S) keeps the original and stores the changed sound under a new name. Saving under a name that already exists replaces that preset; the name box warns you first.
+- In the browser, select one of your presets for **Rename**, **Duplicate** and **Delete**, or right-click it for **Export to File** and **Show in Finder** or **Show in Explorer**. Delete moves the file to the Trash or the Recycle Bin, so you can restore it.
+- **Import** copies `.crankup` and `.copper` files into My Presets. A name that is already taken gets a number.
+
+**Export to File** writes a `.crankup` preset anywhere, for sharing or backup. A `.crankup` preset is an XML file with the effect settings, master level and any embedded impulses, and it is the same on both systems. Double-click a preset in Finder or Explorer to open it in CrankUp; if CrankUp is already open, the preset loads into that window. The current chain and device choice are saved when you quit: on Windows in `%LOCALAPPDATA%\CrankUp`, on macOS in `~/Library/Application Support/CrankUp`.
 
 **Coming from Copperline.** CrankUp was called Copperline up to version 2.2. **Open** still reads `.copper` presets. On first launch CrankUp copies your last chain, audio devices and appearance from Copperline once, and leaves the old folder as it was, so you can delete it. On Windows the CrankUp installer replaces Copperline in Apps and removes its program folder and shortcuts.
 
 To use your own cabinet, select **Cabinet** and load an **IR WAV**. The importer reads PCM 8/16/24/32-bit and float 32/64-bit, and sums stereo to mono. The engine converts the sample rate and uses the first 4096 samples, about 85 ms at 48 kHz.
+
+## Harmonizer
+
+The Harmonizer adds a second voice that plays in harmony with single notes.
+- **Key** and **Scale** are those of the song. Scales: Major, Minor, Dorian, Mixolydian, Harmonic Minor and Phrygian.
+- **Voice** picks the interval: a third, fourth, fifth or sixth above or below, an octave up or down, or a third and a fifth together. Thirds and sixths become major or minor as the scale requires. A note outside the scale moves in parallel with the scale note below it.
+- **Mix** sets the level of the voice. At 100% it is as loud as your guitar.
+
+Play single notes; the note tracker cannot follow chords. Octave voices need no note tracking, so they start with the first note. After a Distortion or Amp Head and a Cabinet, the Harmonizer sounds like a second guitarist. The dry guitar is never delayed; the harmony voice follows 2 to 20 ms behind and starts about 10 ms after each new note.
 
 ## Streaming your guitar (Windows)
 
@@ -63,6 +80,7 @@ On macOS, CrankUp's audio goes to the selected output like any other app. Discor
 - The engine runs in the driver callback: ASIO on Windows, AUHAL on macOS. Buffers and filters are created off the audio thread, chain changes take effect at a buffer boundary, and parameters and levels change smoothly.
 - At 48 kHz a 32-sample buffer lasts 0.67 ms, and a 64-sample buffer lasts 1.33 ms.
 - Most effects respond on the very first sample. Fuzz and Distortion run at eight times the sample rate through polyphase IIR half-band filters, which delays the signal by 4.5 samples (0.09 ms at 48 kHz). Overdrive and Amp Head use twofold oversampling. Cabinet computes the start of the impulse without waiting for an FFT block.
+- The Harmonizer leaves your dry guitar on the first sample; only its added voice runs 2 to 20 ms behind.
 
 ## Troubleshooting
 
@@ -70,5 +88,6 @@ On macOS, CrankUp's audio goes to the selected output like any other app. Discor
 - **The input moves but the headphones are silent:** check the output meter, the master fader and the interface volume.
 - **You hear the dry and processed guitar together:** turn off Direct Monitor on the interface.
 - **Crackles:** raise the buffer to 64 or 128 samples.
+- **The Harmonizer plays wrong notes:** set **Key** and **Scale** to the song, and play single notes rather than chords.
 - **macOS says it can't open the app:** use **System Settings → Privacy & Security → Open Anyway**.
 - **macOS has no access to the input:** allow CrankUp under **Privacy & Security → Microphone**.

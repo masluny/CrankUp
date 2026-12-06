@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Low-latency guitar effects for Windows and macOS.</b><br>
-  17 effects · 52 factory tones · one C++ DSP engine · ASIO and CoreAudio
+  18 effects · 54 factory tones · one C++ DSP engine · ASIO and CoreAudio
 </p>
 
 <p align="center">
@@ -31,12 +31,14 @@
 
 - **Low-latency monitoring.** CrankUp processes effects inside the audio driver's callback without adding another buffer. [See the latency measurements](#latency).
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate with anti-derivative anti-aliasing, so aliasing stays near −90 dB even on high notes.
+- **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
   - A signal path you read left to right.
   - A round power button on every effect.
   - Flat knobs.
-  - 52 tones with playing tips, including a Thrash bank for fast downpicked riffs.
+  - 54 tones with playing tips, including a Thrash bank for fast downpicked riffs.
+  - My Presets for your own sounds, and filters that find every preset using the effects you pick.
 - **Light and dark.** Follow the system, or pick an appearance in Settings.
 
 ## Download
@@ -66,9 +68,13 @@ The [user guide](docs/GUIDE.md) covers:
 | --- | --- |
 | <img src="docs/windows-light.png" alt="CrankUp on Windows, light"> | <img src="docs/windows-dark.png" alt="CrankUp on Windows, dark"> |
 
-| Presets | Add an effect | Settings |
+| Presets | My Presets |
+| :---: | :---: |
+| <img src="docs/presets.png" alt="Preset browser: categories across the top, effect filters and a grid of presets" width="440"> | <img src="docs/my-presets.png" alt="My Presets with rename, duplicate and delete" width="440"> |
+
+| Harmonizer | Add an effect | Settings |
 | :---: | :---: | :---: |
-| <img src="docs/presets.png" alt="Preset browser" width="420"> | <img src="docs/add-effect.png" alt="Effect menu" width="190"> | <img src="docs/settings.png" alt="Settings on macOS: appearance and audio devices" width="300"> |
+| <img src="docs/harmonizer.png" alt="Harmonizer controls: key, scale, voice and mix" width="420"> | <img src="docs/add-effect.png" alt="Effect menu" width="190"> | <img src="docs/settings.png" alt="Settings on macOS: appearance and audio devices" width="300"> |
 
 ## Effects
 
@@ -83,6 +89,7 @@ The [user guide](docs/GUIDE.md) covers:
 | <img src="docs/effects/amp-head.png" width="28"> | **Amp Head** | Two-stage amplifier with gain and tone controls |
 | <img src="docs/effects/cabinet.png" width="28"> | **Cabinet** | Built-in 4×12, or your own WAV impulse through zero-latency partitioned convolution |
 | <img src="docs/effects/three-band-eq.png" width="28"> | **Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
+| <img src="docs/effects/harmonizer.png" width="28"> | **Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
 | <img src="docs/effects/stereo-chorus.png" width="28"> | **Stereo Chorus** | Two modulated delays with a phase offset between channels |
 | <img src="docs/effects/phaser.png" width="28"> | **Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
 | <img src="docs/effects/flanger.png" width="28"> | **Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
@@ -98,16 +105,17 @@ The [user guide](docs/GUIDE.md) covers:
 
 | Measurement | Result |
 | --- | --- |
-| First response to an impulse | Sample 0 for Auto-Wah, Phaser, Flanger, Lamp Vibe and Plate Reverb. Sample 3 for Fuzz and Distortion at 48 kHz |
+| First response to an impulse | Sample 0 for Auto-Wah, Phaser, Flanger, Lamp Vibe, Plate Reverb and Harmonizer. Sample 3 for Fuzz and Distortion at 48 kHz |
 | Oversampler | 3 polyphase IIR half-band stages to 8×. Group delay of 4.46 samples at 1 kHz (0.093 ms at 48 kHz). Flat within 0.0001 dB up to 20 kHz, with 104 dB image rejection |
 | Aliasing at full drive | 88 to 92 dB below the signal for notes up to 2.5 kHz, and at least 74 dB below at 6.6 kHz |
-| Stability | 560 renders across parameter extremes and five sample rates stay finite, bounded and silent after the input stops |
+| Stability | 640 renders across parameter extremes and five sample rates stay finite, bounded and silent after the input stops |
 | Loudness | Within ±1 dB across tone, resonance, feedback and mix |
 | Plate reverb | Measured decay within 5% of the setting, left/right correlation 0.02 or less |
+| Harmonizer | Every voice within 1 cent of the note the key and scale ask for, on held notes, a plucked melody, vibrato and a distorted guitar. Splices sit 58 to 90 dB below the voice, and a new note gets its voice 10 ms after the attack |
 | Switching | S-curve crossfade, so effects switch on and off without clicks |
 | CPU on a MacBook Air M4 | Fuzz, the heaviest, takes 12 µs of a 667 µs buffer. The whole chain of newer effects plus amp and cabinet stays under 12% of the buffer |
 
-`tone_probe` renders all 52 factory tones at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
+`tone_probe` renders all 54 factory tones at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
 
 <p align="center">
   <picture>
@@ -131,17 +139,17 @@ At a **32-sample buffer**, a Focusrite Scarlett Solo measured **3.061 ms round t
 | Bank | Tones |
 | --- | --- |
 | Vocal Melodies | Neon Vocal, Velvet Falsetto, Radio Double, Arena Voice, Amber Legato, Unison Glass, Neon Afterglow, Answering Voice |
-| Space & Ambient | Orbital Drift, Pulsar Steps, Europa Ice, Deep Space Swell, Parallax 3:2, Gravity Well, Tidal Relay, Lunar Harmonics, Halo Plate |
+| Space & Ambient | Orbital Drift, Pulsar Steps, Europa Ice, Deep Space Swell, Parallax 3:2, Gravity Well, Tidal Relay, Lunar Harmonics, Halo Plate, Octave Halo |
 | Clean & Groove | Linen & Steel, Pocket Sixteen, Last Table, Split-Coil Chime, Liquid Chords |
 | Blues & Crunch | Borderline Breakup, Copper Slide, Dust Bowl Trem, Garage Broadcast, Orange Swirl |
 | Metal & Riffs | Gallop ’84, Bay Downstroke, Low String Brake, Doom Lantern, Jet Stream |
-| Thrash | Thrash Rhythm, Machine Downpick, Twin Harmony Lead, Clean Interlude |
+| Thrash | Thrash Rhythm, Machine Downpick, Twin Harmony Lead, Clean Interlude, Twin Lead Thirds |
 | Indie & Vintage | Sunroom Slap, Dotted Wire, Cassette Double, Canyon Twang |
 | Fuzz & Psychedelia | Lamp Smoke, Velvet Sustain, Wall of Static, Garage Sputter |
 | Funk & Filters | Quack Sixteen, Talking Lead, Low Envelope, Glass Phase |
 | Classic Tones | British Crunch, Glass Chorus, Iron Rhythm, Midnight Lead |
 
-Presets are `.crankup` XML files and open on both systems. They have their own icon in Finder and Explorer, and a double-click opens them in CrankUp. Presets saved as `.copper` by earlier versions still open.
+Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/Presets` on macOS and `%LOCALAPPDATA%\CrankUp\Presets` on Windows), where you can rename, duplicate, export and delete them. Presets are `.crankup` XML files and open on both systems. They have their own icon in Finder and Explorer, and a double-click opens them in CrankUp. Presets saved as `.copper` by earlier versions still open.
 
 ## Build from source
 
@@ -154,7 +162,7 @@ Presets are `.crankup` XML files and open on both systems. They have their own i
 **macOS** needs Xcode 16 or later:
 
 ```bash
-macos/bundle.sh 2.7.0                        # universal app and DMG in dist/
+macos/bundle.sh 2.8.0                        # universal app and DMG in dist/
 swift run --package-path macos CrankUp    # run during development
 ```
 

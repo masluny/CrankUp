@@ -2,6 +2,15 @@
 
 Versions up to 2.2.0 were released as Copperline.
 
+## 2.8.0
+
+- **Harmonizer:** a new effect that adds a second voice in harmony with single-note lines. Set the key and scale; thirds and sixths become major or minor as the scale requires, and there are fourths, fifths, octaves and a third-and-fifth triad. A YIN pitch tracker and a pitch-synchronous shifter keep each voice within a cent of its note. The dry guitar is not delayed.
+- **Stepped knobs:** Key, Scale and Voice turn in steps and show their names.
+- **New preset browser:** categories run across the top, presets fill a three-column grid, and effect chips filter the list to presets that use every selected effect.
+- **My Presets:** Save stores your sound under a name and later updates it in place; Save as New and Export sit behind the arrow next to Save. The browser renames, duplicates, imports, exports and deletes your presets (to the Trash or the Recycle Bin).
+- **Two new factory tones:** Twin Lead Thirds (Thrash) and Octave Halo (Space & Ambient).
+- **Windows:** Ctrl+S saves, Ctrl+Shift+S saves as new, Ctrl+O opens a file.
+
 ## 2.7.0
 
 - **Preset icon:** `.crankup` files, and `.copper` files from Copperline, show a page with the CrankUp logo and a CRANKUP label in Finder and Explorer. Sizes up to 32 points on macOS and 48 px on Windows use a simpler page without the label.

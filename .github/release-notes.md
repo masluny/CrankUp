@@ -6,22 +6,19 @@ A guitar effects processor for **Windows** (ASIO) and **macOS** (CoreAudio). Bot
 
 **macOS 14 or later (Apple Silicon and Intel).** Open `CrankUp-…-macOS.dmg` and drag CrankUp into Applications. The app is not notarised by Apple, so macOS blocks the first launch. When it does, open **System Settings → Privacy & Security** and click **Open Anyway**. Allow access to audio input when you first start monitoring.
 
-### What's new in 2.7
+### What's new in 2.8
 
-- **Preset icon:** `.crankup` files show a page with the CrankUp logo in Finder and Explorer.
-- **Double-click to open on Windows:** presets open in CrankUp, and a preset opened while CrankUp runs loads into the open window.
+- **Harmonizer:** a second voice in harmony with your single-note lines. Set the key and scale and pick the interval; thirds and sixths turn major or minor as the scale requires. The dry guitar is not delayed.
+- **New preset browser:** categories across the top, presets in a grid, and effect filters (pick one or more effects to see only presets that use them all).
+- **My Presets:** save your own sounds, then update, rename, duplicate, export or delete them. Save as New and Export are behind the arrow next to Save.
+- **Two new tones:** Twin Lead Thirds and Octave Halo.
 
-### What's new in 2.6
+### Recently
 
-- **New logo:** a guitar cable that draws the C and ends in a jack plug with a sea-green tip. It is on the app icon, in the title bar and on the banner.
+- **2.7:** `.crankup` files have their own icon, and on Windows a double-click opens them in CrankUp.
+- **2.6:** the cable-and-jack logo.
+- **2.5:** sea-green labels and readouts, larger caps labels, clearer tiles and a tidier Settings sheet.
 
-### Also new since 2.5
-
-- **Clearer tiles:** the position number and group under each effect name share one size, weight and baseline, and are larger.
-- **Sea-green labels and readouts:** captions, knob names and values, tile numbers and dB levels use the accent colour.
-- **Larger caps labels:** 14 px instead of 10.5 px.
-- **Tidier Settings:** the latency and routing tip opens from an **ⓘ** button next to the buffer sizes.
-
-Still in 2.7: the white app icon, Settings with System, Light and Dark, effect descriptions behind **ⓘ**, and 17 zero-latency effects.
+Still in 2.8: the cable logo and preset icons, Settings with System, Light and Dark, effect descriptions behind **ⓘ**, and 18 effects that run inside the audio driver callback.
 
 Coming from Copperline (2.2 or earlier)? The Windows installer replaces it, and on first launch CrankUp brings over your last chain, audio devices and appearance. Older `.copper` presets still open.

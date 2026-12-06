@@ -329,15 +329,20 @@ struct NamePrompt: View {
     let taken: (String) -> Bool
     let commit: (String) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.snapshot) private var snapshot
     @State private var name = ""
     @FocusState private var focused: Bool
     var body: some View {
-        let clean = PresetLibrary.clean(name)
+        let clean = PresetLibrary.clean(snapshot ? initial : name)
         let clash = !clean.isEmpty && taken(clean)
         SheetFrame(title: title, subtitle: "My Presets") {
             VStack(alignment: .leading, spacing: 8) {
-                TextField("Preset name", text: $name)
-                    .textFieldStyle(.plain).font(.ui(15)).focused($focused)
+                // Off-screen renders cannot draw an AppKit text field; they show the name as text.
+                Group {
+                    if snapshot { Text(initial).frame(maxWidth: .infinity, alignment: .leading) }
+                    else { TextField("Preset name", text: $name).textFieldStyle(.plain).focused($focused) }
+                }
+                    .font(.ui(15))
                     .padding(.horizontal, 12).frame(height: 38)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.raised))
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(focused ? Palette.ink : Palette.line, lineWidth: focused ? 1.5 : 1))

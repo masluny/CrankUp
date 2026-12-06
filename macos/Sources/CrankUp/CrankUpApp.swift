@@ -92,6 +92,8 @@ struct CrankUpApp: App {
         dark.performAsCurrentDrawingAppearance {
             ok = render(PresetBrowser(initial: .mine).environment(shelved).environment(\.colorScheme, .dark), size: size2, to: folder.appendingPathComponent("macos-presets-mine-dark.png")) && ok
         }
+        ok = render(NamePrompt(title: "Save to My Presets", action: "Save", initial: "Solo in E Minor", replaces: true, taken: { _ in true }) { _ in },
+                    size: CGSize(width: 460, height: 246), to: folder.appendingPathComponent("macos-name.png")) && ok
         let twin = Studio(restore: false)
         if let t = Catalog.shared.tones.firstIndex(where: { $0.name == "Twin Lead Thirds" }) { twin.load(Rig.factory(t)); twin.selected = 3 }
         ok = render(ContentView().environment(twin), size: size, to: folder.appendingPathComponent("macos-harmonizer.png")) && ok
