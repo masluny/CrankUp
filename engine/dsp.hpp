@@ -348,8 +348,10 @@ struct Engine {
         for(int i=0;i<count;++i) {
             auto s=specs[i];auto it=impulses.find(s.id);
             const Source* source=(it==impulses.end()?nullptr:&it->second);
-            // A built-in cabinet with another speaker or microphone needs a new kernel, so it counts as a new pedal.
-            int variant=s.kind==Cab ? int(std::lround(s.d))*8+int(std::lround(s.e)) : 0;
+            // A built-in cabinet with another speaker or microphone needs a new kernel, and another amp
+            // model other filters and stages, so each counts as a new pedal: the engine's short
+            // transition then glides from the old sound to the new one without a click.
+            int variant=s.kind==Cab ? int(std::lround(s.d))*8+int(std::lround(s.e)) : s.kind==TubeAmp ? int(std::lround(s.a)) : 0;
             int rev=source?source->version:-1-variant;
             auto old=std::find_if(previous.begin(),previous.end(),[&](const Stage& x){
                 return x.id==s.id && x.type==s.kind && x.revision==rev;});

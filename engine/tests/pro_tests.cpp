@@ -358,6 +358,11 @@ void cabinets() {
     check(e.previous[0].pedal != first, "another speaker builds a new cabinet");
     one.a = 80; e.publish(&one, 1, 0, 0, false);
     check(e.previous[0].pedal != first && e.previous[0].revision == -1 - 16, "tone changes keep the cabinet");
+    Spec amp{8, TubeAmp, 1, 2, 5, 5, 5, 5, 5, 0}; e.publish(&amp, 1, 0, 0, false); auto crunch = e.previous[0].pedal;
+    amp.b = 7; e.publish(&amp, 1, 0, 0, false);
+    check(e.previous[0].pedal == crunch, "turning Gain keeps the amp");
+    amp.a = 6; e.publish(&amp, 1, 0, 0, false);
+    check(e.previous[0].pedal != crunch, "another amp model builds a new amp");
 }
 
 void calibrate() {
