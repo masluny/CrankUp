@@ -29,10 +29,12 @@
    <dial name="Master" unit="dB" min="-36" max="0" default="-12" step="0.5"/>
   </effect>
   <effect kind="4" name="Cabinet" group="Cabinet / IR" color="#CDAE8E" icon="M3,4 L21,4 21,19 3,19 Z M7,15 Q12,5 17,15">
-   <about>Convolution with a speaker cabinet impulse response. Use the built-in 4×12 or load your own WAV impulse.</about>
+   <about>Convolution with a speaker cabinet impulse response. Choose one of five built-in speakers and three microphones, or load your own WAV impulse; Speaker and Mic apply to the built-in cabinets.</about>
    <dial name="Low Cut" unit="Hz" min="20" max="350" default="65" step="1" log="true"/>
    <dial name="High Cut" unit="Hz" min="1200" max="18000" default="9800" step="10" log="true"/>
    <dial name="Level" unit="dB" min="-24" max="12" default="0" step="0.5"/>
+   <dial name="Speaker" unit="" min="0" max="4" default="0" step="1" labels="4×12 Classic|4×12 Modern|2×12 Open|1×12 Combo|4×10 Vintage"/>
+   <dial name="Mic" unit="" min="0" max="2" default="0" step="1" labels="Dynamic|Condenser|Ribbon"/>
   </effect>
   <effect kind="5" name="Three Band EQ" group="EQ" color="#DCCF8C" icon="M2,15 L7,15 10,6 14,17 18,10 22,10">
    <about>Three bands for lows, mids and highs, split at 220 Hz and 2.2 kHz.</about>
@@ -686,13 +688,13 @@
    <hint>A wide, sparkling clean with a touch of compression and a splash of spring. Strum open chords or play arpeggios on the middle pickup.</hint>
    <pedal kind="21" values="-26 3 15 180 6 3 70"/>
    <pedal kind="18" values="0 3.5 5.5 4.5 6 6 0"/>
-   <pedal kind="4" values="70 11000 0"/>
+   <pedal kind="4" values="70 11000 0 2 1"/>
    <pedal kind="24" values="35 1.8 60 22"/>
   </tone>
   <tone bank="Amp Collection" name="Chime Cascade" master="0.5">
    <hint>Chiming class-A clean on the edge of breakup: dig in and it growls, play softly and it rings. The analog echo follows a dotted eighth of the tempo.</hint>
    <pedal kind="18" values="1 5.5 4.5 6 6.5 5.5 0"/>
-   <pedal kind="4" values="75 10000 0"/>
+   <pedal kind="4" values="75 10000 0 2 0"/>
    <pedal kind="22" values="375 2 28 20 1 4500 20 40"/>
    <pedal kind="23" values="2.2 55 15 45 150 25 0 15"/>
   </tone>
@@ -714,7 +716,7 @@
    <hint>A smooth, sustaining lead with a tape echo on quarter notes and a big hall. Long notes bloom.</hint>
    <pedal kind="0" values="-58 150 -65"/>
    <pedal kind="18" values="4 7 5 6 5 5 0"/>
-   <pedal kind="4" values="80 8500 0"/>
+   <pedal kind="4" values="80 8500 0 0 2"/>
    <pedal kind="19" values="60 0 400 -2 1800 2.5 0 9000"/>
    <pedal kind="22" values="500 3 30 22 2 5200 25 35"/>
    <pedal kind="23" values="3.5 70 30 40 150 30 0 18"/>
@@ -724,21 +726,21 @@
    <pedal kind="0" values="-50 70 -75"/>
    <pedal kind="29" values="6 -6 2"/>
    <pedal kind="18" values="5 6.5 5.5 4 6 6 0"/>
-   <pedal kind="4" values="90 7800 0"/>
+   <pedal kind="4" values="90 7800 0 1 0"/>
    <pedal kind="20" values="2 0 -3 -1 1 2 0 0"/>
   </tone>
   <tone bank="Amp Collection" name="Metal Grid" master="3">
    <hint>The tightest voicing, for fast and precise metal riffs. A narrow cut around 400 Hz keeps chords clear.</hint>
    <pedal kind="0" values="-48 60 -75"/>
    <pedal kind="18" values="6 7 5 6 5.5 6 0"/>
-   <pedal kind="4" values="95 7600 0"/>
+   <pedal kind="4" values="95 7600 0 1 0"/>
    <pedal kind="19" values="80 1 420 -3 2500 1.5 0 9500"/>
   </tone>
   <tone bank="Space &amp; Ambient" name="Shimmer Cathedral" master="3">
    <hint>Notes swell in without the pick attack and rise into an octave shimmer. Play slow single notes and let them ring.</hint>
    <pedal kind="21" values="-30 4 20 200 6 4 100"/>
    <pedal kind="18" values="0 3 5 5 6 5 0"/>
-   <pedal kind="4" values="60 11000 0"/>
+   <pedal kind="4" values="60 11000 0 2 1"/>
    <pedal kind="32" values="500 -45"/>
    <pedal kind="22" values="375 2 40 25 3 5000 20 50"/>
    <pedal kind="23" values="7 90 40 35 200 45 55 35"/>
@@ -753,13 +755,13 @@
   <tone bank="Indie &amp; Vintage" name="Surf Spring" master="-4">
    <hint>A bright, dripping surf clean with a deep spring tank. Pick hard near the bridge.</hint>
    <pedal kind="18" values="0 4 4.5 5 7 6 0"/>
-   <pedal kind="4" values="80 10500 0"/>
+   <pedal kind="4" values="80 10500 0 3 0"/>
    <pedal kind="24" values="75 3 70 45"/>
   </tone>
   <tone bank="Indie &amp; Vintage" name="Rotary Organ" master="0.5">
    <hint>An amp through a rotating speaker. Switch Speed from Slow to Fast during a chord to hear the rotors ramp up.</hint>
    <pedal kind="18" values="1 4.5 5 5 5 5 0"/>
-   <pedal kind="4" values="70 9500 0"/>
+   <pedal kind="4" values="70 9500 0 4 2"/>
    <pedal kind="25" values="0 30 55 100"/>
    <pedal kind="9" values="1.2 50 12"/>
   </tone>
@@ -789,21 +791,21 @@
    <pedal kind="21" values="-20 4 8 120 6 3 100"/>
    <pedal kind="29" values="7 -8 0"/>
    <pedal kind="18" values="6 6 5 5.5 6 6.5 0"/>
-   <pedal kind="4" values="100 7400 0"/>
+   <pedal kind="4" values="100 7400 0 1 0"/>
    <pedal kind="20" values="1 0 -2 -2 1 2 0 0"/>
   </tone>
   <tone bank="Clean &amp; Groove" name="Doubled Clean" master="1.5">
    <hint>A pitch-shifted double, a few cents apart on each side, turns one clean guitar into two. Great for chord riffs.</hint>
    <pedal kind="21" values="-24 3 15 150 6 3 70"/>
    <pedal kind="18" values="0 3 5 5 5.5 5 0"/>
-   <pedal kind="4" values="70 11000 0"/>
+   <pedal kind="4" values="70 11000 0 2 1"/>
    <pedal kind="26" values="0 12 50"/>
    <pedal kind="9" values="1.2 45 12"/>
   </tone>
   <tone bank="Blues &amp; Crunch" name="Spring Blues" master="-0.5">
    <hint>A warm, breaking-up combo with a spring tank. Turn the guitar volume down for clean, up for growl.</hint>
    <pedal kind="18" values="1 6 5.5 5.5 5 5 0"/>
-   <pedal kind="4" values="70 9000 0"/>
+   <pedal kind="4" values="70 9000 0 3 2"/>
    <pedal kind="24" values="40 2 50 25"/>
   </tone>
  </tones>

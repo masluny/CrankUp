@@ -332,6 +332,34 @@ void amp() {
     check(worst < -50, "tube amp aliasing above -50 dB");
 }
 
+void cabinets() {
+    std::printf("Built-in cabinets (speaker x microphone), loudness against the 2.x cabinet:\n");
+    auto in = guitar(48000, 3, .32);
+    auto loud = [&](int speaker, int mic) {
+        Pedal cab(Cab, 48000, nullptr, speaker * 8 + mic);
+        Params p = prepare(Spec{1, Cab, 1, 65, 9800, 0, float(speaker), float(mic)}, 48000);
+        std::vector<float> l(in), r(in);
+        for (size_t i = 0; i < in.size(); i += 32) cab.process(l.data() + i, r.data() + i, int(std::min<size_t>(32, in.size() - i)), p, true);
+        bool finite = true; for (float v : l) finite &= std::isfinite(v);
+        return finite ? db(rms(l)) : 999.0;
+    };
+    double base = loud(0, 0), worst = 0;
+    check(stockCabinet() == cabinetModel(0, 0), "speaker 0 with the dynamic microphone is the 2.x cabinet");
+    const char* speakers[] = {"4x12 Classic", "4x12 Modern", "2x12 Open", "1x12 Combo", "4x10 Vintage"};
+    for (int s = 0; s < 5; ++s) {
+        std::printf("  %-13s", speakers[s]);
+        for (int m = 0; m < 3; ++m) { double d = loud(s, m) - base; worst = std::max(worst, std::abs(d)); std::printf(" %+5.1f", d); }
+        std::printf(" dB (dynamic, condenser, ribbon)\n");
+    }
+    check(worst < 1, "built-in cabinets are level matched within 1 dB");
+    Engine e; e.reset(48000);
+    Spec one{7, Cab, 1, 65, 9800, 0, 0, 0}; e.publish(&one, 1, 0, 0, false); auto first = e.previous[0].pedal;
+    one.d = 2; e.publish(&one, 1, 0, 0, false);
+    check(e.previous[0].pedal != first, "another speaker builds a new cabinet");
+    one.a = 80; e.publish(&one, 1, 0, 0, false);
+    check(e.previous[0].pedal != first && e.previous[0].revision == -1 - 16, "tone changes keep the cabinet");
+}
+
 void calibrate() {
     fx::TubeAmpUnit::raw = true;
     auto in = guitar(48000, 4, .32);
@@ -459,7 +487,7 @@ void cost() {
 int main(int argc, char** argv) {
     flushDenormals();
     if (argc > 1 && std::strcmp(argv[1], "--calibrate") == 0) { calibrate(); return 0; }
-    ranges(); stability(); latency(); levels(); switching(); reverbs(); delays(); pitch(); amp(); tuner(); looper(); metronome(); engine(); cost();
+    ranges(); stability(); latency(); levels(); switching(); reverbs(); delays(); pitch(); amp(); cabinets(); tuner(); looper(); metronome(); engine(); cost();
     if (failures) { std::printf("%d check(s) failed.\n", failures); return 1; }
     std::printf("All 3.0 effect and tool checks passed.\n");
     return 0;

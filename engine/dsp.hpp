@@ -24,18 +24,18 @@ constexpr int maxParams = 8;
 struct Spec { int id, kind, enabled; float a,b,c,d,e,f,g,h; };
 // Accepted ranges per kind for the eight parameters (UI limits; anything else is rejected).
 // 0 valid, 1 unknown effect, 2 parameter out of range.
-// Rows: Gate, Compressor, Overdrive, Amp, Cabinet, EQ, Chorus, Tremolo, Echo, Room,
+// Rows: Gate, Compressor, Overdrive, Amp, Cabinet (low cut, high cut, level, speaker, mic), EQ, Chorus, Tremolo, Echo, Room,
 // Fuzz, Auto-Wah, Phaser, Flanger, Lamp Vibe, Plate, Distortion, Harmonizer (key, scale, voice, mix),
 // Tube Amp (model, gain, bass, middle, treble, presence, master), Parametric EQ, Graphic EQ,
 // Studio Compressor, Digital Delay (time, sync, feedback, mix, mode, tone, mod, spread), Hall Reverb,
 // Spring Reverb, Rotary Speaker (speed, drive, balance, mix), Pitch Shifter, Octaver, Bit Crusher,
 // Clean Boost, Wah Pedal, Volume Pedal, Auto Swell.
-inline constexpr float rangeLo[][maxParams]={{-85,10,-80,0},{-48,1,-12,0},{0,350,-30,0},{0,500,-36,0},{20,1200,-24,0},{-18,-18,-18,0},{.05f,.2f,0,0},{.1f,0,0,0},{10,0,0,0},{.2f,0,0,0},
+inline constexpr float rangeLo[][maxParams]={{-85,10,-80,0},{-48,1,-12,0},{0,350,-30,0},{0,500,-36,0},{20,1200,-24,0,0},{-18,-18,-18,0},{.05f,.2f,0,0},{.1f,0,0,0},{10,0,0,0},{.2f,0,0,0},
         {0,0,-12,-30},{0,100,0,0},{.05f,0,0,0},{.02f,0,-95,0},{.3f,0,0,0},{.4f,0,0,0},{0,40,1000,-30},{0,0,0,0},
         {0,0,0,0,0,0,-24,0},{20,-15,100,-15,800,-15,-15,2000},{-15,-15,-15,-15,-15,-15,-15,-15},{-50,1,.1f,10,0,-12,0,0},
         {10,0,0,0,0,800,0,0},{.3f,0,0,0,20,0,0,0},{0,.5f,0,0},{0,0,0,0},
         {-24,-50,0,0},{0,0,0,0,150},{1,500,1000,0},{0,-12,-12,0},{0,0,0,0},{0,0,0,0},{20,-70,0,0}};
-inline constexpr float rangeHi[][maxParams]={{-15,1000,-12,0},{0,16,18,0},{40,10000,6,0},{48,12000,0,0},{350,18000,12,0},{18,18,18,0},{6,10,100,0},{16,100,0,0},{1200,92,100,0},{9,100,100,0},
+inline constexpr float rangeHi[][maxParams]={{-15,1000,-12,0},{0,16,18,0},{40,10000,6,0},{48,12000,0,0},{350,18000,12,4,2},{18,18,18,0},{6,10,100,0},{16,100,0,0},{1200,92,100,0},{9,100,100,0},
         {100,100,12,6},{40,1500,100,100},{8,100,85,100},{5,100,95,100},{12,100,100,0},{12,100,200,100},{100,400,12000,6},{11,5,10,100},
         {6,10,10,10,10,10,12,0},{400,15,1500,15,8000,15,15,20000},{15,15,15,15,15,15,15,15},{0,20,100,2000,18,24,100,0},
         {2000,8,95,100,4,18000,100,100},{20,100,250,100,600,100,100,100},{100,5,100,100},{1,100,100,100},
@@ -237,7 +237,8 @@ class Pedal {
         }
     }
 public:
-    Pedal(int kind,float sampleRate,const Source* source) : type(kind),sr(sampleRate) {
+    // variant: the built-in cabinet's speaker * 8 + microphone; ignored by other effects.
+    Pedal(int kind,float sampleRate,const Source* source,int variant=0) : type(kind),sr(sampleRate) {
         smooth=1-std::exp(-1/(.007f*sr)); fade=1-std::exp(-1/(.0035f*sr)); attack=1-std::exp(-1/(.004f*sr));
         release=1-std::exp(-1/(.090f*sr)); gateAttack=1-std::exp(-1/(.0012f*sr));
         dcPole=pole(18,sr); loBand=pole(220,sr); hiBand=pole(2200,sr);
@@ -251,7 +252,7 @@ public:
         }
         unit=makeUnit(kind,sr);
         if(type==Cab) {
-            auto ir=source ? resampleIR(source->ir,source->rate,sr) : resampleIR(stockCabinet(),48000,sr);
+            auto ir=source ? resampleIR(source->ir,source->rate,sr) : resampleIR(cabinetModel(variant/8,variant%8),48000,sr);
             kernel=std::make_unique<Kernel>(ir);
             for(auto& c:conv) c=Convolver(kernel->tail.size());
         }
@@ -347,10 +348,12 @@ struct Engine {
         for(int i=0;i<count;++i) {
             auto s=specs[i];auto it=impulses.find(s.id);
             const Source* source=(it==impulses.end()?nullptr:&it->second);
-            int rev=source?source->version:0;
+            // A built-in cabinet with another speaker or microphone needs a new kernel, so it counts as a new pedal.
+            int variant=s.kind==Cab ? int(std::lround(s.d))*8+int(std::lround(s.e)) : 0;
+            int rev=source?source->version:-1-variant;
             auto old=std::find_if(previous.begin(),previous.end(),[&](const Stage& x){
                 return x.id==s.id && x.type==s.kind && x.revision==rev;});
-            auto instance=old==previous.end()?std::make_shared<Pedal>(s.kind,rate,source):old->pedal;
+            auto instance=old==previous.end()?std::make_shared<Pedal>(s.kind,rate,source,variant):old->pedal;
             g.chain.push_back({s.id,s.kind,rev,s.enabled!=0,prepare(s,rate),std::move(instance)});
             if(!changed && previous[i].pedal!=g.chain.back().pedal) changed=true;
         }

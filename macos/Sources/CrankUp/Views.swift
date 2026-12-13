@@ -618,7 +618,9 @@ struct EditorExtras: View {
         case 4:
             VStack(alignment: .leading, spacing: 8) {
                 Caps("Impulse response", size: 12)
-                Text(pedal.ir?.name ?? "Built-in 4×12 cabinet").font(.ui(12.5, .medium))
+                Text(pedal.ir?.name ?? "Built-in \(pedal.type.dials[3].number(pedal.values[3])) · \(pedal.type.dials[4].number(pedal.values[4]))")
+                    .font(.ui(12.5, .medium))
+                if pedal.ir != nil { Text("Speaker and Mic apply to the built-in cabinets.").font(.ui(11.5)).foregroundStyle(Palette.ink2) }
                 HStack {
                     Button("Load IR WAV…") { studio.loadImpulse() }.buttonStyle(Pill(kind: .plain, compact: true))
                     if pedal.ir != nil { Button("Built-in") { studio.clearImpulse() }.buttonStyle(Pill(kind: .quiet, compact: true)) }
@@ -695,7 +697,8 @@ struct Controls: View {
     }
     private func knob(_ d: Int, _ dial: Dial, size: CGFloat) -> some View {
         let target = MidiTarget.dial(kind: pedal.kind, index: d)
-        let synced = pedal.kind == Audio.digitalDelay && d == 0 && Audio.syncedTime(sync: pedal.values[1], tempo: studio.rig.tempo) != nil
+        let synced = (pedal.kind == Audio.digitalDelay && d == 0 && Audio.syncedTime(sync: pedal.values[1], tempo: studio.rig.tempo) != nil)
+            || (pedal.kind == 4 && d >= 3 && pedal.ir != nil)
         return Knob(dial: dial, value: pedal.values[d], size: size,
                     badge: studio.midi.binding(for: target).map { "CC \($0.cc)" },
                     learning: studio.midi.learning == target, dimmed: synced,
