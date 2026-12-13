@@ -191,6 +191,15 @@ struct Rig: Equatable {
         }
         separate = on
     }
+    /// Keeps only the live scene as a plain preset. With separate scenes it takes the name of the
+    /// sound in that scene, so saving stores it under the preset's own name.
+    mutating func flatten() {
+        if separate { name = sceneName ?? name }
+        sounds.removeAll(); sceneName = nil; separate = false
+        for i in pedals.indices { pedals[i].stash.removeAll() }
+        scene = 0
+    }
+    var hasScenes: Bool { separate || usedScenes.count > 1 }
     /// Separate scenes: puts another preset's sound into the live scene only.
     mutating func loadIntoScene(_ other: Rig) {
         pedals = other.pedals.map { var p = $0; p.stash.removeAll(); return p }

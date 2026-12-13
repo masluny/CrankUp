@@ -300,7 +300,11 @@ struct PresetHeader: View {
             }
             .buttonStyle(.plain).help(studio.isFavorite(key) ? "Remove from favourites" : "Add to favourites (program changes pick favourites)")
             Spacer(minLength: 16)
-            SceneBar()
+            if studio.scenesEnabled { SceneBar() }
+            else {
+                Button { studio.scenesEnabled = true } label: { Label("Scenes Off", systemImage: "square.grid.2x2") }
+                    .buttonStyle(Pill(kind: .plain, compact: true)).help("Turn scenes A–D on")
+            }
             FileControls(showPresets: $showPresets)
         }
     }
@@ -377,6 +381,7 @@ struct SceneMenu: View {
         }
         Divider()
         Button("Make All Scenes Like This One") { studio.clearScenes() }
+        Button("Turn Scenes Off") { studio.scenesEnabled = false }
     }
 }
 

@@ -17,9 +17,8 @@ enum SelfTest {
                 check(d.labels.isEmpty || (d.min == 0 && d.step == 1 && !d.log && d.labels.count == Int(d.max) + 1), "labels of \(e.name) / \(d.name)")
             }
         }
-        check(catalog.tones.count == 98 && catalog.tones.filter { $0.pedals.isEmpty }.count == 1, "98 factory entries, one empty chain")
-        check(catalog.tones.filter { !$0.scenes.isEmpty }.count == 4 && catalog.tones.allSatisfy { t in t.scenes.allSatisfy { (1...3).contains($0.index) && !$0.pedals.isEmpty } },
-              "four song rigs with scenes B to D")
+        check(catalog.tones.count == 55 && catalog.tones.filter { $0.pedals.isEmpty }.count == 1, "55 factory entries, one empty chain")
+        check(catalog.tones.allSatisfy { t in t.scenes.allSatisfy { (1...3).contains($0.index) && !$0.pedals.isEmpty } }, "factory scenes are B to D")
         check(Set(catalog.tones.map(\.name)).count == catalog.tones.count, "factory names are unique")
         check(Set(catalog.tones.map(\.bank)) == Set(catalog.banks), "every bank is used")
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("crankup-selftest-\(UUID().uuidString)")
@@ -162,52 +161,69 @@ enum SelfTest {
     /// 3.0: scenes, tempo, undo, tempo sync, EQ curves, MIDI mappings, themes, the analyser and the WAV writer.
     static func proChecks(_ folder: URL, _ check: (Bool, String) -> Void) {
         // Scenes: each scene keeps its own values and on/off states; untouched scenes inherit; the file keeps them all.
-        var rig = Rig.factory(Catalog.shared.tones.firstIndex { $0.name == "Singing Lead" } ?? 0)
+        var rig = Rig.factory(Catalog.shared.tones.firstIndex { $0.name == "Midnight Lead" } ?? 0)
         let base = rig.pedals.map(\.live)
         rig.switchScene(to: 1)
         check(rig.scene == 1 && rig.pedals.map(\.live) == base, "a new scene starts as a copy")
-        rig.pedals[1].values[1] = 9.5; rig.pedals[0].enabled = false
+        rig.pedals[1].values[0] = 9.5; rig.pedals[0].enabled = false
         rig.switchScene(to: 0)
         check(rig.pedals.map(\.live) == base, "scene A keeps its values")
         rig.switchScene(to: 1)
-        check(rig.pedals[1].values[1] == 9.5 && !rig.pedals[0].enabled, "scene B keeps its own values")
+        check(rig.pedals[1].values[0] == 9.5 && !rig.pedals[0].enabled, "scene B keeps its own values")
         rig.tempo = 96.5
         let url = folder.appendingPathComponent("scenes.crankup")
         if (try? rig.write(to: url)) != nil, let back = try? Rig.read(from: url) {
-            check(back.scene == 1 && back.tempo == 96.5 && back.pedals[1].values[1] == 9.5 && back.usedScenes == [0, 1], "scenes and tempo round trip")
+            check(back.scene == 1 && back.tempo == 96.5 && back.pedals[1].values[0] == 9.5 && back.usedScenes == [0, 1], "scenes and tempo round trip")
             var b = back; b.switchScene(to: 0)
             check(b.pedals.map(\.live) == base, "scene A comes back from the file")
         } else { check(false, "scenes round trip") }
         rig.copyScene(to: 3)
         check(rig.usedScenes.contains(3), "copy a scene")
         // Separate scenes: each scene holds a preset of its own; loading fills only the current scene.
-        var song = Rig.factory(Catalog.shared.tones.firstIndex { $0.name == "Stack Crunch" } ?? 0)
+        var song = Rig.factory(Catalog.shared.tones.firstIndex { $0.name == "British Crunch" } ?? 0)
         song.switchScene(to: 1); song.pedals[1].values[1] = 9
         song.setSeparate(true)
         check(song.separate && song.sounds[0]?.pedals.count == song.pedals.count && song.sounds[0]?.pedals[1].values[1] != 9, "turning separate scenes on keeps each scene's sound")
-        song.loadIntoScene(Rig.factory(Catalog.shared.tones.firstIndex { $0.name == "Glass Clean" } ?? 0))
-        check(song.soundName(1) == "Glass Clean" && song.soundName(0) == "Stack Crunch", "a preset loads into the current scene only")
+        song.loadIntoScene(Rig.factory(Catalog.shared.tones.firstIndex { $0.name == "Glass Chorus" } ?? 0))
+        check(song.soundName(1) == "Glass Chorus" && song.soundName(0) == "British Crunch", "a preset loads into the current scene only")
         song.switchScene(to: 0)
-        check(song.pedals.contains { $0.kind == 0 } && song.soundName(0) == "Stack Crunch" && song.sounds[1]?.name == "Glass Clean", "scene A keeps its own preset")
+        check(song.pedals.contains { $0.kind == 0 } && song.soundName(0) == "British Crunch" && song.sounds[1]?.name == "Glass Chorus", "scene A keeps its own preset")
         song.switchScene(to: 2)
-        check(song.soundName(2) == "Stack Crunch" && song.pedals.map(\.kind) == song.sounds[0]?.pedals.map(\.kind), "a new scene starts as a copy")
+        check(song.soundName(2) == "British Crunch" && song.pedals.map(\.kind) == song.sounds[0]?.pedals.map(\.kind), "a new scene starts as a copy")
         let songURL = folder.appendingPathComponent("song.crankup")
         if (try? song.write(to: songURL)) != nil, let back = try? Rig.read(from: songURL) {
-            check(back.separate && back.scene == 2 && back.sounds.count == 2 && back.sounds[1]?.name == "Glass Clean"
+            check(back.separate && back.scene == 2 && back.sounds.count == 2 && back.sounds[1]?.name == "Glass Chorus"
                   && back.sounds[1]?.pedals.map(\.kind) == song.sounds[1]?.pedals.map(\.kind), "separate scenes round trip")
         } else { check(false, "separate scenes round trip") }
         song.setSeparate(false)
         check(!song.separate && song.sounds.isEmpty, "back to versions of one preset")
-        let rigTone = Catalog.shared.tones.firstIndex { $0.name == "Rock Song in Four Scenes" } ?? 0
-        let factorySong = Rig.factory(rigTone)
-        check(factorySong.separate && factorySong.usedScenes == [0, 1, 2, 3] && factorySong.soundName(2) == "Solo Lead", "a factory song rig has four scenes")
+        // A song with a different preset in each scene.
+        var factorySong = Rig.factory(0); factorySong.name = "Test Song"; factorySong.setSeparate(true)
+        for (i, tone) in ["Glass Chorus", "Midnight Lead", "Halo Plate"].enumerated() {
+            factorySong.switchScene(to: i + 1)
+            factorySong.loadIntoScene(Rig.factory(Catalog.shared.tones.firstIndex { $0.name == tone } ?? 0))
+        }
+        factorySong.switchScene(to: 0)
+        check(factorySong.separate && factorySong.usedScenes == [0, 1, 2, 3] && factorySong.soundName(2) == "Midnight Lead", "a song with four scenes")
         let player = Studio(restore: false, library: PresetLibrary(folder: folder.appendingPathComponent("ScenePresets")))
         player.load(factorySong); player.selectScene(1)
         player.load(Rig.factory(0))
-        check(player.rig.name == "Rock Song in Four Scenes" && player.soundName == Catalog.shared.tones[0].name && player.rig.soundName(2) == "Solo Lead",
+        check(player.rig.name == "Test Song" && player.soundName == Catalog.shared.tones[0].name && player.rig.soundName(2) == "Midnight Lead",
               "Studio loads into the current scene of a song rig")
         player.replaceAll(Rig.factory(0))
         check(!player.rig.separate && player.rig.name == Catalog.shared.tones[0].name, "Replace Whole Preset")
+        // Scenes off: the scene you are on becomes a plain preset under the name of what it plays.
+        let single = Studio(restore: false, library: PresetLibrary(folder: folder.appendingPathComponent("SinglePresets")))
+        single.scenesEnabled = true
+        _ = try? single.library.save(Rig.factory(Catalog.shared.tones.firstIndex { $0.name == "Midnight Lead" } ?? 0), as: "Midnight Lead")
+        single.replaceAll(factorySong); single.selectScene(2)
+        single.scenesEnabled = false
+        check(!single.rig.separate && single.rig.name == "Midnight Lead" && single.rig.usedScenes == [0] && single.linkedPreset?.name == "Midnight Lead",
+              "turning scenes off keeps the current scene under its own name and links its My Preset")
+        single.selectScene(1)
+        check(single.rig.scene == 0, "scenes stay off")
+        single.replaceAll(factorySong)
+        check(!single.rig.separate && single.rig.name == factorySong.soundName(0) && single.rig.usedScenes == [0], "a song opened with scenes off becomes one preset")
         // Undo and redo, with one step per knob gesture.
         let studio = Studio(restore: false, library: PresetLibrary(folder: folder.appendingPathComponent("UndoPresets")))
         let start = studio.rig
@@ -239,11 +255,11 @@ enum SelfTest {
         check(decoded == maps, "MIDI mappings round trip")
         // Program changes load favourites in order.
         let fav = Studio(restore: false, library: PresetLibrary(folder: folder.appendingPathComponent("FavPresets")))
-        fav.toggleFavorite(Studio.favoriteKey(factory: "Metal Grid")); fav.toggleFavorite(Studio.favoriteKey(factory: "Glass Clean"))
+        fav.toggleFavorite(Studio.favoriteKey(factory: "Iron Rhythm")); fav.toggleFavorite(Studio.favoriteKey(factory: "Glass Chorus"))
         fav.program(1)
-        check(fav.rig.name == "Metal Grid", "program change picks the second favourite in catalogue order")
+        check(fav.rig.name == "Iron Rhythm", "program change picks the second favourite in catalogue order")
         fav.step(1)
-        check(fav.rig.name != "Metal Grid", "next preset")
+        check(fav.rig.name != "Iron Rhythm", "next preset")
         // Themes: every theme has distinct ink and paper.
         for t in Theme.allCases { for dark in [false, true] { let k = t.tokens(dark: dark); check(k.ink != k.paper && k.accent != k.paper, "\(t.title) contrast") } }
         // Analyser: a 1 kHz sine peaks in the band around 1 kHz.

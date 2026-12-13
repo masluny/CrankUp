@@ -14,17 +14,16 @@ The biggest update since 2.0. New effects come to both apps; the player tools, s
 - **Hall Reverb** with shimmer, and **Spring Reverb**.
 - **Rotary Speaker**, **Pitch Shifter**, **Octaver**, **Bit Crusher**, **Clean Boost**, **Wah Pedal**, **Volume Pedal** and **Auto Swell**.
 - Effects can have up to eight controls (two rows of knobs; sliders for the Graphic EQ).
-- **42 new factory tones**: an **Amp Collection** bank with one tone per amp voicing, new tones in every bank and four **Song Rigs** with a preset in each scene (a verse, a chorus, a solo and an outro). All are level matched with the other tones, every scene included.
 
 **macOS**
-- **Fifteen themes:** Paper (light or dark); Studio, Midnight, Tube Amber, Carbon, Deep Ocean, Forest, Crimson, Synthwave and Nordic Slate; Arctic, Sandstone, Tweed, Mint and Lavender.
-- **Scenes A to D** in every preset, switched with ⌘1 to ⌘4: versions of one preset that switch without a gap, or, chosen per preset, a preset of its own in each scene. Loading a preset then fills only the current scene.
+- **Thirteen themes:** Paper (light or dark), Deep Ocean, and the published palettes of Dracula, Nord, Catppuccin Mocha and Latte, Tokyo Night, Gruvbox and Gruvbox Light, Rosé Pine and Rosé Pine Dawn, Everforest and Solarized Light.
+- **Scenes A to D** in every preset, switched with ⌘1 to ⌘4: versions of one preset that switch without a gap, or, chosen per preset, a preset of its own in each scene. Loading a preset then fills only the current scene. Scenes can be turned off; the window then holds one plain preset, named after what it plays.
 - **Undo and redo** for every change.
 - **Tempo** per preset with **tap tempo** and a **metronome**; the Digital Delay syncs to it.
 - **Tuner** with a ±50-cent scale, adjustable reference pitch and output mute.
 - **Looper:** one minute, overdub, undo and redo, reverse and half speed.
 - **Recording** to 32-bit float WAV, with an optional dry DI track for re-amping.
-- **Live mode** for the stage.
+- **Live mode** for the stage, with the chain as icons joined by lines.
 - **MIDI:** MIDI Learn for every knob and for footswitch actions; program changes load favourites.
 - **Favourites**, search in the preset browser, previous and next preset (⌘← ⌘→), drag and drop on the signal path, an effect picker grouped in signal-chain order with search, an EQ curve over the live spectrum, input trim, and a DSP load and latency readout.
 

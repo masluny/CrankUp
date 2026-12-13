@@ -295,7 +295,8 @@ struct PresetBrowser: View {
     /// The category is a single choice, so it is a segmented board of equal cells rather than filter chips.
     private var board: some View {
         let list = sources
-        return rows(list.indices.map { $0 }, spacing: 3) { i in
+        // Always two rows: as many columns as half the categories, rounded up.
+        return rows(list.indices.map { $0 }, columns: (list.count + 1) / 2, spacing: 3) { i in
             let (which, title) = list[i]
             let on = source == which
             Button { source = which } label: {
@@ -622,14 +623,11 @@ struct SettingsSheet: View {
         return Button { studio.theme = t } label: {
             VStack(alignment: .leading, spacing: 8) {
                 ThemeSwatch(theme: t, dark: t.scheme == .dark || (t.scheme == .adaptive && studio.appearance == .dark)).frame(height: 72)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(t.title).font(.ui(13, .semibold))
-                    Text(t.subtitle).font(.ui(11)).foregroundStyle(Palette.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(t.title).font(.ui(13, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(9)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, alignment: .top)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? Palette.raised : Palette.surface))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(on ? Palette.accent : Palette.line, lineWidth: on ? 2 : 1))
             .contentShape(Rectangle())
@@ -744,6 +742,12 @@ struct SettingsSheet: View {
     // MARK: Tools
     @ViewBuilder private var tools: some View {
         let audio = studio.audio
+        section("Scenes") {
+            Check("Scenes A–D (four versions or four presets in one)", on: Bindable(studio).scenesEnabled)
+            Text("Off: one plain preset in the window. Turning scenes off keeps the scene you are on, under the name of the preset it plays.")
+                .font(.ui(12)).foregroundStyle(Palette.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        divider
         section("Tuner") {
             HStack {
                 Text("Reference pitch A4").font(.ui(13))

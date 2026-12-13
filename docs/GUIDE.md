@@ -41,13 +41,14 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 - **Presets**, **Open** and **Save** sit next to the preset name. The arrow next to **Save** offers **Save as New Preset** and **Export to File**.
 - A sea-green dot after the name means unsaved changes.
 - **Settings** (⌘, on macOS) holds the appearance: **System**, **Light** or **Dark**. It changes at once. On macOS the same choice is also under **View → Appearance**.
-- **Themes** (macOS): **Settings → Appearance** offers fifteen: Paper (which follows light and dark); Studio, Midnight, Tube Amber, Carbon, Deep Ocean, Forest, Crimson, Synthwave and Nordic Slate (dark); Arctic, Sandstone, Tweed, Mint and Lavender (light). They are also under **View → Theme**.
+- **Themes** (macOS): **Settings → Appearance** offers thirteen: Paper (which follows light and dark); Deep Ocean, Dracula, Nord, Catppuccin Mocha, Tokyo Night, Gruvbox, Rosé Pine and Everforest (dark); Catppuccin Latte, Rosé Pine Dawn, Solarized Light and Gruvbox Light (light). They follow the published palettes of those editor themes and are also under **View → Theme**.
 
 ## Scenes, tempo and the player tools (macOS)
 
-**Scenes.** Every preset has four scenes, **A** to **D**, next to its name (⌘1 to ⌘4). The arrow after **D** chooses what they hold:
+**Scenes.** Every preset has four scenes, **A** to **D**, next to its name (⌘1 to ⌘4). The arrow after **D** chooses what they hold, or turns them off:
 - **Versions of One Preset** (the default). The scenes share one chain of effects and each keeps its own on/off states and control values: a clean verse on A, the same rig with the drive on and more delay on B. Switching has no gap at all, and delay and reverb tails carry on. Loading a preset replaces the whole preset, every scene with it.
-- **A Preset of Their Own.** Every scene holds a whole preset, with its own effects and master level, and its name shows under the preset name and on the Live mode buttons. Loading a preset from the browser, with ⌘← ⌘→ or by a program change fills only the current scene; **Replace Whole Preset** in the browser and **Open** load a preset with all its scenes. Switching between scenes with different effects takes a 3 ms glide, so a tail from the scene you leave stops. The **Song Rigs** bank has four examples: a verse, a chorus, a solo and an outro, one preset each.
+- **A Preset of Their Own.** Every scene holds a whole preset, with its own effects and master level, and its name shows under the preset name and on the Live mode buttons. Loading a preset from the browser, with ⌘← ⌘→ or by a program change fills only the current scene; **Replace Whole Preset** in the browser and **Open** load a preset with all its scenes. Switching between scenes with different effects takes a 3 ms glide, so a tail from the scene you leave stops.
+- **Turn Scenes Off** (also in **Settings → Tools** and the **Preset** menu). The window holds one plain preset. The scene you are on stays, under the name of the preset it plays, so **Save** stores it under that name, or updates your preset of that name in My Presets. **Scenes Off** next to the preset name turns them on again.
 
 A scene you have not used yet starts as a copy of the one you leave; a dot under the letter shows the scenes that hold their own settings. Switching scenes does not mark the preset as changed. The same menu, or a right-click on a scene, copies the current scene onto another or makes all scenes the same again. Save stores every scene in the `.crankup` file. On Windows the preset opens with the scene it was saved in.
 
@@ -59,7 +60,7 @@ A scene you have not used yet starts as a copy of the one you leave; a dot under
 
 **Recording** (⇧⌘R). **Rec** in the top bar writes the output to a 32-bit float WAV file, and by default a second file with the dry guitar (DI) for re-amping later. Files are named after the preset and go to `~/Music/CrankUp Recordings`; change the folder in **Settings → Tools**.
 
-**Live mode** (⌘L). A stage view with the preset name in large type, four big scene buttons, previous and next preset, tempo with tap, the looper and the meters. Esc leaves it.
+**Live mode** (⌘L). A stage view with the preset name in large type, its effects as icons joined by lines, four big scene buttons, tempo with tap, the looper and the meters. Esc leaves it.
 
 **Favourites and browsing.** The star next to the preset name adds it to **★ Favorites** in the preset browser. ⌘← and ⌘→ step through the factory tones, or through My Presets while one of them is loaded. The browser has a search field that matches names, playing tips, banks and effect names.
 

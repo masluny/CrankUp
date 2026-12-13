@@ -11,10 +11,9 @@ A guitar effects processor for **Windows** (ASIO) and **macOS** (CoreAudio). Bot
 **Both apps**
 - **Fifteen new effects:** a Tube Amp with seven level-matched voicings, Parametric and Graphic EQ, Studio Compressor, a Digital Delay with five modes and tempo sync, Hall Reverb with shimmer, Spring Reverb, Rotary Speaker, Pitch Shifter, Octaver, Bit Crusher, Clean Boost, Wah Pedal, Volume Pedal and Auto Swell.
 - **Cabinet:** five built-in speakers and three microphones.
-- **42 new tones**, an **Amp Collection** bank and four **Song Rigs** with a preset in each scene.
 
 **macOS**
-- **Fifteen themes**, **scenes A to D** (versions of one preset, or a preset of its own in each scene), **undo and redo**, **tempo with tap and metronome**, a **tuner**, a one-minute **looper**, **WAV recording** with a DI track, **Live mode** and **MIDI Learn** for knobs and footswitches.
+- **Thirteen themes** (Paper, Deep Ocean and popular editor palettes such as Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox and Rosé Pine), **scenes A to D** (versions of one preset, a preset of its own in each scene, or off), **undo and redo**, **tempo with tap and metronome**, a **tuner**, a one-minute **looper**, **WAV recording** with a DI track, **Live mode** and **MIDI Learn** for knobs and footswitches.
 - Favourites, preset search, drag and drop on the signal path and an EQ curve over the live spectrum.
 
 Still in 3.0: the cable logo and preset icons, My Presets, the Harmonizer and 33 effects that run inside the audio driver callback.

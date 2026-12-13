@@ -70,7 +70,9 @@ struct CrankUpApp: App {
                 Divider()
                 ForEach(Rig.scenes.indices, id: \.self) { i in
                     Button("Scene \(Rig.scenes[i])") { studio.selectScene(i) }.keyboardShortcut(KeyEquivalent(Character(String(i + 1))))
+                        .disabled(!studio.scenesEnabled)
                 }
+                Button(studio.scenesEnabled ? "Turn Scenes Off" : "Turn Scenes On") { studio.scenesEnabled.toggle() }
                 Divider()
                 Button("Tap Tempo") { studio.tap() }.keyboardShortcut("j")
             }
@@ -188,7 +190,18 @@ struct CrankUpApp: App {
                 NSAppearance(named: .darkAqua)!.performAsCurrentDrawingAppearance { ok = render(view.environment(\.colorScheme, .dark), size: size, to: url) && ok }
             } else { ok = render(view.environment(\.colorScheme, .light), size: size, to: url) && ok }
         }
-        let amp = tone("Singing Lead", select: 1)
+        // Example chains built here, so the renders show the 3.0 effects whatever the factory tones hold.
+        func demo(_ name: String, _ chain: [(Int, [Double])], select: Int, master: Double = -6) -> Studio {
+            let s = Studio(restore: false)
+            s.replaceAll(Rig(name: name, master: master, pedals: chain.map { Pedal(kind: $0.0, values: $0.1) }))
+            s.selected = select
+            return s
+        }
+        let leadChain: [(Int, [Double])] = [(0, [-56, 150, -65]), (18, [4, 7, 5, 6, 5, 5, 0]), (4, [80, 8500, 0, 0, 2]),
+                                            (19, [60, 0, 400, -2, 1800, 2.5, 0, 9000]), (22, [500, 3, 30, 22, 2, 5200, 25, 35]), (23, [3.5, 70, 30, 40, 150, 30, 0, 18])]
+        let ambientChain: [(Int, [Double])] = [(21, [-30, 4, 20, 200, 6, 4, 100]), (18, [0, 3, 5, 5, 6, 5, 0]), (4, [60, 11000, 0, 2, 1]), (32, [500, -45]),
+                                               (22, [375, 2, 40, 25, 3, 5000, 20, 50]), (23, [7, 90, 40, 35, 200, 45, 55, 35])]
+        let amp = demo("Tube Lead", leadChain, select: 1)
         amp.audio.simulate(input: -18, output: -14, load: 0.07)
         for theme in Theme.allCases where theme != .paper {
             amp.theme = theme
@@ -196,50 +209,64 @@ struct CrankUpApp: App {
         }
         amp.theme = .paper
         themed(.paper, ContentView().environment(amp), size, "macos-tube-amp.png")
-        let song = tone("Rock Song in Four Scenes", select: 2)
-        song.rig.switchScene(to: 2); song.selected = 2
-        song.theme = .synthwave
-        themed(.synthwave, ContentView().environment(song), size, "macos-song-rig.png")
-        let delay = tone("Shimmer Cathedral", select: 4)
+        // A set with a different preset in each scene.
+        func songRig() -> Rig {
+            var rig = Rig(name: "Live Set", master: -6, pedals: [(18, [0, 3.5, 5, 5, 6, 5.5, 0]), (4, [75, 11000, 0, 2, 1]), (6, [0.6, 2.5, 20]), (9, [1.4, 50, 14])]
+                .map { Pedal(kind: $0.0, values: $0.1) })
+            rig.setSeparate(true); rig.sceneName = "Clean Verse"
+            let parts: [(String, [(Int, [Double])])] = [("Crunch Chorus", [(0, [-56, 120, -65]), (18, [2, 6.5, 5.5, 6, 5.5, 5.5, 0]), (4, [80, 8800, 0, 0, 0]), (9, [1.2, 50, 10])]),
+                                                        ("Lead Solo", leadChain), ("Ambient Outro", ambientChain)]
+            for (i, part) in parts.enumerated() {
+                rig.sounds[i + 1] = SceneSound(name: part.0, master: -6, pedals: part.1.map { Pedal(kind: $0.0, values: $0.1) })
+            }
+            return rig
+        }
+        let song = Studio(restore: false)
+        song.replaceAll(songRig()); song.rig.switchScene(to: 2); song.selected = 1
+        song.theme = .dracula
+        themed(.dracula, ContentView().environment(song), size, "macos-song-rig.png")
+        let delay = demo("Ambient Swell", ambientChain, select: 4)
         themed(.paper, ContentView().environment(delay), size, "macos-digital-delay.png")
-        let hall = tone("Shimmer Cathedral", select: 5)
-        hall.theme = .midnight
-        themed(.midnight, ContentView().environment(hall), size, "macos-hall-midnight.png")
-        let geq = tone("Modern Chug", select: 4)
-        geq.theme = .studio
-        themed(.studio, ContentView().environment(geq), size, "macos-graphic-eq.png")
-        let peq = tone("Metal Grid", select: 3)
+        let hall = demo("Ambient Swell", ambientChain, select: 5)
+        hall.theme = .ocean
+        themed(.ocean, ContentView().environment(hall), size, "macos-hall-ocean.png")
+        let geq = demo("Modern Rhythm", [(0, [-50, 70, -75]), (29, [6, -6, 2]), (18, [5, 6.5, 5.5, 4, 6, 6, 0]), (4, [90, 7800, 0, 1, 0]),
+                                         (20, [2, 0, -3, -1, 1, 2, 0, 0])], select: 4)
+        geq.theme = .tokyo
+        themed(.tokyo, ContentView().environment(geq), size, "macos-graphic-eq.png")
+        let peq = demo("Tight Rhythm", [(0, [-48, 60, -75]), (18, [6, 7, 5, 6, 5.5, 6, 0]), (4, [95, 7600, 0, 1, 0]),
+                                        (19, [80, 1, 420, -3, 2500, 1.5, 0, 9500])], select: 3)
         peq.audio.simulate(input: -14, output: -12)
-        // Example spectrum: a guitar-like slope.
         themed(.paper, ContentView().environment(peq), size, "macos-parametric-eq.png")
         // Looper strip and tempo.
-        let loop = tone("Chime Cascade", select: 0)
+        let loop = demo("Chime Clean", [(18, [1, 5.5, 4.5, 6, 6.5, 5.5, 0]), (4, [75, 10000, 0, 2, 0]), (22, [375, 2, 28, 20, 1, 4500, 20, 40]),
+                                        (23, [2.2, 55, 15, 45, 150, 25, 0, 15])], select: 0)
         loop.showLooper = true
         loop.audio.simulate(looper: Audio.LooperStatus(state: .overdubbing, length: 8.0, position: 5.2, layers: 3, canUndo: true),
                             input: -16, output: -13, beat: 2, load: 0.05)
         loop.audio.metronomeOn = true
-        loop.theme = .tube
-        themed(.tube, ContentView().environment(loop), size, "macos-looper.png")
+        loop.theme = .gruvbox
+        themed(.gruvbox, ContentView().environment(loop), size, "macos-looper.png")
         loop.audio.metronomeOn = false; loop.showLooper = false
         // Live mode.
-        let live = tone("Rock Song in Four Scenes", select: 0)
-        live.rig.switchScene(to: 2)
+        let live = Studio(restore: false)
+        live.replaceAll(songRig()); live.rig.switchScene(to: 2)
         live.showLive = true
         live.audio.simulate(looper: Audio.LooperStatus(state: .playing, length: 12, position: 3.5, layers: 2, canUndo: true), input: -15, output: -12)
-        live.theme = .carbon
-        themed(.carbon, ContentView().environment(live), size, "macos-live.png")
+        live.theme = .mocha
+        themed(.mocha, ContentView().environment(live), size, "macos-live.png")
         // Tuner.
         let tuner = Studio(restore: false)
         tuner.audio.simulate(pitch: 110.6)
         themed(.paper, TunerSheet().environment(tuner), CGSize(width: 560, height: 520), "macos-tuner.png")
-        tuner.theme = .midnight
-        themed(.midnight, TunerSheet().environment(tuner), CGSize(width: 560, height: 520), "macos-tuner-midnight.png")
+        tuner.theme = .nord
+        themed(.nord, TunerSheet().environment(tuner), CGSize(width: 560, height: 520), "macos-tuner-nord.png")
         // Settings pages and the effect picker.
         let set = Studio(restore: false)
         set.midi.setBindings([MidiBinding(cc: 11, target: .dial(kind: 30, index: 0)), MidiBinding(cc: 80, target: .action(.sceneA)),
                               MidiBinding(cc: 81, target: .action(.sceneB)), MidiBinding(cc: 64, target: .action(.looperRecord))])
         let sheet = CGSize(width: 780, height: 640)
-        themed(.paper, SettingsSheet(initialTab: .look, height: 1130).environment(set), CGSize(width: 780, height: 1130), "macos-settings-themes.png")
+        themed(.paper, SettingsSheet(initialTab: .look, height: 900).environment(set), CGSize(width: 780, height: 900), "macos-settings-themes.png")
         themed(.paper, SettingsSheet(initialTab: .midi).environment(set), sheet, "macos-settings-midi.png")
         themed(.paper, SettingsSheet(initialTab: .tools).environment(set), sheet, "macos-settings-tools.png")
         themed(.paper, EffectPicker { _ in }, CGSize(width: 600, height: 640), "macos-effect-picker.png")

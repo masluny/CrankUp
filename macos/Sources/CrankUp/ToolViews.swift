@@ -349,17 +349,12 @@ struct LiveView: View {
                 Button { withAnimation(.easeOut(duration: 0.18)) { studio.showLive = false } } label: { Label("Exit", systemImage: "xmark") }
                     .buttonStyle(Pill(kind: .plain)).keyboardShortcut(.escape, modifiers: []).help("Leave live mode (Esc)")
             }
-            HStack(spacing: 18) {
-                RoundIcon(icon: "chevron.left", size: 64) { studio.step(-1) }
-                VStack(spacing: 6) {
-                    Text(studio.rig.name).font(.system(size: 64, weight: .bold)).tracking(-1.5).lineLimit(1).minimumScaleFactor(0.4)
-                    Text(studio.rig.pedals.filter(\.enabled).map(\.type.name).joined(separator: "  ·  "))
-                        .font(.ui(15)).foregroundStyle(Palette.ink2).lineLimit(1)
-                }
-                .frame(maxWidth: .infinity)
-                RoundIcon(icon: "chevron.right", size: 64) { studio.step(1) }
+            VStack(spacing: 14) {
+                Text(studio.rig.name).font(.system(size: 64, weight: .bold)).tracking(-1.5).lineLimit(1).minimumScaleFactor(0.4)
+                LiveChain(pedals: studio.rig.pedals.filter(\.enabled))
             }
-            HStack(spacing: 16) {
+            .frame(maxWidth: .infinity)
+            if studio.scenesEnabled { HStack(spacing: 16) {
                 ForEach(Rig.scenes.indices, id: \.self) { i in
                     let on = studio.rig.scene == i
                     Button { studio.selectScene(i) } label: {
@@ -378,7 +373,7 @@ struct LiveView: View {
                     }
                     .buttonStyle(.plain)
                 }
-            }
+            } }
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Caps("Tempo")
@@ -416,6 +411,32 @@ struct LiveView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.paper)
         .foregroundStyle(Palette.ink)
+    }
+}
+
+/// The effects that are on, in signal order: icon and name, joined by short lines like the cable.
+/// Long chains drop the names and keep the icons.
+struct LiveChain: View {
+    let pedals: [Pedal]
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            row(names: true)
+            row(names: false)
+        }
+        .frame(height: 30)
+    }
+    private func row(names: Bool) -> some View {
+        HStack(spacing: 10) {
+            ForEach(Array(pedals.enumerated()), id: \.element.id) { i, p in
+                if i > 0 { Capsule().fill(Palette.ink3).frame(width: names ? 18 : 14, height: 2) }
+                HStack(spacing: 7) {
+                    Swatch(type: p.type, size: 26)
+                    if names { Text(p.type.name).font(.ui(15, .medium)).foregroundStyle(Palette.ink2).lineLimit(1).fixedSize() }
+                }
+                .help(p.type.name)
+            }
+        }
+        .fixedSize()
     }
 }
 
@@ -487,12 +508,12 @@ struct WhatsNewSheet: View {
     @Environment(Studio.self) private var studio
     @Environment(\.dismiss) private var dismiss
     static let items: [(String, String, String)] = [
-        ("hifispeaker.2", "15 new effects, 42 new tones", "A Tube Amp with seven voicings, studio EQs and compressor, a tempo-synced delay, hall, spring, rotary, pitch tools and more. The Cabinet has five speakers and three microphones."),
-        ("square.grid.2x2", "Scenes A–D", "Four versions of one preset, or a preset of its own in each scene (the arrow next to D). Switch with ⌘1 to ⌘4 or a footswitch; Song Rigs show how."),
+        ("hifispeaker.2", "15 new effects", "A Tube Amp with seven voicings, studio EQs and compressor, a tempo-synced delay, hall, spring, rotary, pitch tools and more. The Cabinet has five speakers and three microphones."),
+        ("square.grid.2x2", "Scenes A–D", "Four versions of one preset, or a preset of its own in each scene (the arrow next to D). Switch with ⌘1 to ⌘4 or a footswitch, or turn scenes off."),
         ("tuningfork", "Tuner, metronome and tap tempo", "In the top bar. The Digital Delay can follow the tempo."),
         ("repeat.circle", "Looper and recording", "A one-minute looper with overdub and undo, and WAV recording with a DI track."),
         ("pianokeys", "MIDI", "Right-click any knob for MIDI Learn; map footswitches in Settings → MIDI."),
-        ("paintpalette", "Fifteen themes", "Settings → Appearance, dark and light. Live mode (⌘L) turns the window into a stage view."),
+        ("paintpalette", "Thirteen themes", "Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine and more, in Settings → Appearance. Live mode (⌘L) turns the window into a stage view."),
         ("arrow.uturn.backward", "Undo, favourites and search", "⌘Z for any change, a star for favourite presets, search in the preset browser."),
     ]
     var body: some View {

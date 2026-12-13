@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Low-latency guitar effects for Windows and macOS.</b><br>
-  33 effects · 97 factory tones · tuner, looper and scenes · one C++ DSP engine · ASIO and CoreAudio
+  33 effects · 54 factory tones · tuner, looper and scenes · one C++ DSP engine · ASIO and CoreAudio
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Studio themes, with the Tube Amp selected" width="900">
+  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Tokyo Night themes, with the Tube Amp selected" width="900">
 </p>
 
 ## Why CrankUp
@@ -37,15 +37,15 @@
   - a **Digital Delay** with Digital, Analog, Tape, Ping-Pong and Reverse modes that locks to the tempo;
   - **Hall Reverb** with shimmer, **Spring Reverb**, **Rotary Speaker**, **Pitch Shifter**, **Octaver**, **Bit Crusher**, **Wah** and **Volume** pedals and **Auto Swell**.
 - **Player tools (macOS).** A chromatic tuner, a one-minute looper with overdub, undo, redo, reverse and half speed, a metronome with tap tempo, WAV recording with a dry DI track for re-amping, and a Live mode for the stage.
-- **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
+- **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches; or turn scenes off. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
-- **Fifteen themes.** Paper in light or dark; Studio, Midnight, Tube Amber, Carbon, Deep Ocean, Forest, Crimson, Synthwave and Nordic Slate in the dark; Arctic, Sandstone, Tweed, Mint and Lavender in the light.
+- **Thirteen themes.** Paper in light or dark, Deep Ocean, and the palettes of popular editor themes: Dracula, Nord, Catppuccin Mocha and Latte, Tokyo Night, Gruvbox and Gruvbox Light, Rosé Pine and Rosé Pine Dawn, Everforest and Solarized Light.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
   - Undo and redo for every change.
-  - 97 tones with playing tips, including an Amp Collection with one tone per amp voicing and four Song Rigs with a preset in each scene.
+  - 54 tones with playing tips, including a Thrash bank for fast downpicked riffs.
   - My Presets, favourites, search, and filters that find every preset using the effects you pick.
 
 > [!NOTE]
@@ -70,21 +70,17 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Screenshots
 
-| Studio | Midnight | Tube Amber |
+| Tokyo Night | Dracula | Catppuccin Mocha · Live mode |
 | :---: | :---: | :---: |
-| <img src="docs/theme-studio.png" alt="Studio theme: graphite with an orange accent"> | <img src="docs/theme-midnight.png" alt="Midnight theme with the Hall Reverb"> | <img src="docs/looper.png" alt="Tube Amber theme with the looper overdubbing"> |
+| <img src="docs/theme-tokyo.png" alt="Tokyo Night theme"> | <img src="docs/song-rig.png" alt="Dracula theme with a different preset in each scene"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
 
-| Synthwave · a Song Rig on scene C | Carbon · Live mode | Deep Ocean |
+| Gruvbox · looper | Nord | Rosé Pine |
 | :---: | :---: | :---: |
-| <img src="docs/song-rig.png" alt="Synthwave theme with a song rig: each scene holds its own preset"> | <img src="docs/live.png" alt="Live mode in the Carbon theme: four big scene buttons named after their presets, tempo and looper"> | <img src="docs/theme-ocean.png" alt="Deep Ocean theme"> |
+| <img src="docs/looper.png" alt="Gruvbox theme with the looper overdubbing"> | <img src="docs/theme-nord.png" alt="Nord theme"> | <img src="docs/theme-rosepine.png" alt="Rosé Pine theme"> |
 
-| Forest | Crimson | Nordic Slate |
+| Everforest | Deep Ocean | Catppuccin Latte |
 | :---: | :---: | :---: |
-| <img src="docs/theme-forest.png" alt="Forest theme"> | <img src="docs/theme-crimson.png" alt="Crimson theme"> | <img src="docs/theme-slate.png" alt="Nordic Slate theme"> |
-
-| Arctic | Tweed | Lavender |
-| :---: | :---: | :---: |
-| <img src="docs/theme-arctic.png" alt="Arctic theme"> | <img src="docs/theme-tweed.png" alt="Tweed theme"> | <img src="docs/theme-lavender.png" alt="Lavender theme"> |
+| <img src="docs/theme-everforest.png" alt="Everforest theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> | <img src="docs/theme-latte.png" alt="Catppuccin Latte theme"> |
 
 | Parametric EQ over the live spectrum | Graphic EQ | Digital Delay synced to the tempo |
 | :---: | :---: | :---: |
@@ -92,7 +88,7 @@ The [user guide](docs/GUIDE.md) covers:
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: fifteen themes, dark and light" width="300"> |
+| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: thirteen themes, dark and light" width="300"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |
@@ -176,7 +172,7 @@ The [user guide](docs/GUIDE.md) covers:
 | Metronome | Clicks land within one sample of the beat |
 | CPU on a MacBook Air M4 | Tube Amp, the heaviest, takes 6 µs of a 667 µs buffer; the macOS host check runs eleven heavy effects at a 32-sample buffer with a 17% peak load |
 
-`tone_probe` renders all 97 factory tones and every scene of the Song Rigs at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
+`tone_probe` renders all 54 factory tones at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
 
 <p align="center">
   <picture>
@@ -199,18 +195,16 @@ At a **32-sample buffer**, a Focusrite Scarlett Solo measured **3.061 ms round t
 
 | Bank | Tones |
 | --- | --- |
-| Amp Collection | Glass Clean, Chime Cascade, Stack Crunch, Hot Channel, Singing Lead, Modern Chug, Metal Grid |
-| Song Rigs (a preset in each scene) | Rock Song in Four Scenes, Metal Song in Four Scenes, Blues Night in Four Scenes, Ambient Set in Four Scenes |
-| Vocal Melodies | Neon Vocal, Velvet Falsetto, Radio Double, Arena Voice, Amber Legato, Unison Glass, Neon Afterglow, Answering Voice, Doubled Melody, Harmonized Hook |
-| Space & Ambient | Orbital Drift, Pulsar Steps, Europa Ice, Deep Space Swell, Parallax 3:2, Gravity Well, Tidal Relay, Lunar Harmonics, Halo Plate, Octave Halo, Shimmer Cathedral, Backwards Dream, Ambient Pad Swell, Reverse Horizon, Frozen Lake |
-| Clean & Groove | Linen & Steel, Pocket Sixteen, Last Table, Split-Coil Chime, Liquid Chords, Doubled Clean, Studio Jangle, Neo-Soul Glass |
-| Blues & Crunch | Borderline Breakup, Copper Slide, Dust Bowl Trem, Garage Broadcast, Orange Swirl, Spring Blues, Tweed Push, Smoky Lead |
-| Metal & Riffs | Gallop ’84, Bay Downstroke, Low String Brake, Doom Lantern, Jet Stream, Djent Precision, Drop Tuned Wall, Modern Lead Glide |
-| Thrash | Thrash Rhythm, Machine Downpick, Twin Harmony Lead, Clean Interlude, Twin Lead Thirds, Thrash Lead Scream |
-| Indie & Vintage | Sunroom Slap, Dotted Wire, Cassette Double, Canyon Twang, Surf Spring, Rotary Organ, Surf Tremolo, Garage Rotary, Lo-Fi Bedroom |
-| Fuzz & Psychedelia | Lamp Smoke, Velvet Sustain, Wall of Static, Garage Sputter, Octave Up Fuzz, Lo-Fi Synth, Octave Fuzz Wah, Sub Bass Fuzz |
-| Funk & Filters | Quack Sixteen, Talking Lead, Low Envelope, Glass Phase, Cocked Wah Crunch, Funk Squeeze, Talking Wah |
-| Classic Tones | British Crunch, Glass Chorus, Iron Rhythm, Midnight Lead, American Clean, British Stack, Hot Rod Lead |
+| Vocal Melodies | Neon Vocal, Velvet Falsetto, Radio Double, Arena Voice, Amber Legato, Unison Glass, Neon Afterglow, Answering Voice |
+| Space & Ambient | Orbital Drift, Pulsar Steps, Europa Ice, Deep Space Swell, Parallax 3:2, Gravity Well, Tidal Relay, Lunar Harmonics, Halo Plate, Octave Halo |
+| Clean & Groove | Linen & Steel, Pocket Sixteen, Last Table, Split-Coil Chime, Liquid Chords |
+| Blues & Crunch | Borderline Breakup, Copper Slide, Dust Bowl Trem, Garage Broadcast, Orange Swirl |
+| Metal & Riffs | Gallop ’84, Bay Downstroke, Low String Brake, Doom Lantern, Jet Stream |
+| Thrash | Thrash Rhythm, Machine Downpick, Twin Harmony Lead, Clean Interlude, Twin Lead Thirds |
+| Indie & Vintage | Sunroom Slap, Dotted Wire, Cassette Double, Canyon Twang |
+| Fuzz & Psychedelia | Lamp Smoke, Velvet Sustain, Wall of Static, Garage Sputter |
+| Funk & Filters | Quack Sixteen, Talking Lead, Low Envelope, Glass Phase |
+| Classic Tones | British Crunch, Glass Chorus, Iron Rhythm, Midnight Lead |
 
 Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/Presets` on macOS and `%LOCALAPPDATA%\CrankUp\Presets` on Windows), where you can rename, duplicate, export and delete them. Presets are `.crankup` XML files and open on both systems. They have their own icon in Finder and Explorer, and a double-click opens them in CrankUp. Presets saved as `.copper` by earlier versions still open.
 

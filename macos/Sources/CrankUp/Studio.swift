@@ -37,7 +37,7 @@ enum Appearance: String, CaseIterable {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance"); Studio.apply(appearance) }
     }
     /// The colour theme. Paper follows `appearance`; the other themes are light or dark on their own.
-    var theme = Theme(rawValue: UserDefaults.standard.string(forKey: "theme") ?? "") ?? .paper {
+    var theme = Theme.saved(UserDefaults.standard.string(forKey: "theme") ?? "") ?? .paper {
         didSet {
             Theme.current = theme
             if remembers { UserDefaults.standard.set(theme.rawValue, forKey: "theme") }
@@ -54,6 +54,13 @@ enum Appearance: String, CaseIterable {
     /// "What's new in 3.0", shown once after the update.
     var showWhatsNew = false
     let midi = Midi()
+    /// Scenes A–D can be turned off: the window then holds one plain preset.
+    var scenesEnabled = UserDefaults.standard.object(forKey: "scenesEnabled") as? Bool ?? true {
+        didSet {
+            if remembers { UserDefaults.standard.set(scenesEnabled, forKey: "scenesEnabled") }
+            if !scenesEnabled && rig.hasScenes { flattenScenes() }
+        }
+    }
     /// Favourite presets: "factory:<name>" or "mine:<file name>".
     private(set) var favorites: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "favorites") ?? [])
 
@@ -96,7 +103,7 @@ enum Appearance: String, CaseIterable {
         if let custom { linkKey = "linkedPreset:" + custom.path }
         if let path = UserDefaults.standard.string(forKey: linkKey) { linked = self.library.item(at: URL(fileURLWithPath: path))?.url }
         let session = folder.appendingPathComponent("session.crankup")
-        if let saved = try? Rig.read(from: session) { rig = saved }
+        if let saved = try? Rig.read(from: session) { rig = saved; if !scenesEnabled { rig.flatten() } }
         if let data = try? Data(contentsOf: folder.appendingPathComponent("audio.json")),
            let choice = try? JSONDecoder().decode(AudioChoice.self, from: data) { audio.choice = choice }
         selected = rig.pedals.isEmpty ? nil : min(1, rig.pedals.count - 1)
@@ -206,7 +213,7 @@ enum Appearance: String, CaseIterable {
     // MARK: Scenes
     /// Switching scenes is a performance move, not an edit: it does not mark the preset as changed.
     func selectScene(_ index: Int) {
-        guard index != rig.scene, Rig.scenes.indices.contains(index) else { return }
+        guard scenesEnabled, index != rig.scene, Rig.scenes.indices.contains(index) else { return }
         rig.switchScene(to: index); publish()
     }
     func copyScene(to index: Int) { checkpoint(); rig.copyScene(to: index); dirty = true }
@@ -328,8 +335,18 @@ enum Appearance: String, CaseIterable {
     /// Loads a sound. With separate scenes it goes into the current scene only; otherwise it replaces
     /// the whole rig. `from` is set for a preset from My Presets, which Save then updates.
     func load(_ next: Rig, from url: URL? = nil) {
-        if rig.separate { loadIntoScene(next); return }
+        if rig.separate && scenesEnabled { loadIntoScene(next); return }
         replaceAll(next, from: url)
+    }
+    /// Scenes off: the live scene becomes the whole preset, named after what it plays. A preset of that
+    /// name in My Presets becomes the one Save updates.
+    func flattenScenes() {
+        guard rig.hasScenes else { return }
+        checkpoint()
+        let wasSeparate = rig.separate
+        rig.flatten()
+        if wasSeparate { linked = library.named(rig.name)?.url; dirty = true }
+        publish()
     }
     /// Puts a preset's sound into the current scene; the other scenes keep theirs.
     func loadIntoScene(_ next: Rig) {
@@ -342,6 +359,8 @@ enum Appearance: String, CaseIterable {
     /// Replaces the whole rig, every scene included.
     func replaceAll(_ next: Rig, from url: URL? = nil) {
         checkpoint()
+        var next = next
+        if !scenesEnabled && next.hasScenes { next.flatten() }
         rig = next; dirty = false; bypass = false; linked = url
         selected = rig.pedals.isEmpty ? nil : 0
         publish()
