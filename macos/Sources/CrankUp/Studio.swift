@@ -22,7 +22,9 @@ enum Appearance: String, CaseIterable {
     let audio = Audio()
     let library: PresetLibrary
     /// The My Presets file the current sound came from. Save writes back to it.
-    var linked: URL? { didSet { if remembers { UserDefaults.standard.set(linked?.path, forKey: "linkedPreset") } } }
+    var linked: URL? { didSet { if remembers { UserDefaults.standard.set(linked?.path, forKey: linkKey) } } }
+    /// A build started with `--data-folder` keeps its own link, so it never forgets the installed app's.
+    private var linkKey = "linkedPreset"
     /// Only the real window remembers its link; tests and snapshots leave the user's settings alone.
     private let remembers: Bool
     /// Asks for a preset name; the window shows the prompt while this is set.
@@ -87,7 +89,8 @@ enum Appearance: String, CaseIterable {
         Theme.current = theme
         guard restore else { selected = rig.pedals.count > 1 ? 1 : 0; theme = .paper; return }
         if custom == nil { Studio.migrate(from: Studio.support("Copperline"), to: folder) }
-        if let path = UserDefaults.standard.string(forKey: "linkedPreset") { linked = self.library.item(at: URL(fileURLWithPath: path))?.url }
+        if let custom { linkKey = "linkedPreset:" + custom.path }
+        if let path = UserDefaults.standard.string(forKey: linkKey) { linked = self.library.item(at: URL(fileURLWithPath: path))?.url }
         let session = folder.appendingPathComponent("session.crankup")
         if let saved = try? Rig.read(from: session) { rig = saved }
         if let data = try? Data(contentsOf: folder.appendingPathComponent("audio.json")),
