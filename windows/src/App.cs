@@ -380,8 +380,8 @@ class App {
     static string[] Browsable(){return FactoryPresets.Banks.Where(b=>FactoryPresets.All.Any(t=>t.Bank==b&&t.Kinds().Length>0)).ToArray();}
     ToggleButton Chip(string title,string count,bool on){
         var content=new StackPanel{Orientation=Orientation.Horizontal};
-        content.Children.Add(new TextBlock{Text=title,FontSize=13,TextTrimming=TextTrimming.CharacterEllipsis});
-        var number=new TextBlock{Text=count,FontFamily=Mono,FontSize=11,FontWeight=FontWeights.SemiBold,Margin=new Thickness(7,1,0,0)};
+        content.Children.Add(new TextBlock{Text=title,FontSize=12.5,TextTrimming=TextTrimming.CharacterEllipsis});
+        var number=new TextBlock{Text=count,FontFamily=Mono,FontSize=11,FontWeight=FontWeights.SemiBold,Margin=new Thickness(5,1,0,0)};
         if(on)number.Opacity=.7;else number.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
         content.Children.Add(number);
         var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("BoardCell")};
@@ -457,7 +457,7 @@ class App {
                 var content=new StackPanel{Orientation=Orientation.Horizontal};
                 // 33 effects since 3.0: nine narrow columns, names trimmed if they must be.
                 var swatch=Swatch(EffectType.All[kind],14);swatch.ToolTip=null;swatch.Margin=new Thickness(0,0,5,0);content.Children.Add(swatch);
-                content.Children.Add(new TextBlock{Text=name,FontSize=11,FontWeight=FontWeights.Medium,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=78});
+                content.Children.Add(new TextBlock{Text=name,FontSize=11,FontWeight=FontWeights.Medium,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=68});
                 content.HorizontalAlignment=HorizontalAlignment.Center;
                 var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(2),Padding=new Thickness(5,0,5,0),HorizontalAlignment=HorizontalAlignment.Stretch};
                 chip.ToolTip=on?"Show presets with or without "+name:"Show only presets that use "+name;
