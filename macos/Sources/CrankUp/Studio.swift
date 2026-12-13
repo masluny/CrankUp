@@ -48,7 +48,7 @@ enum Appearance: String, CaseIterable {
 
     // MARK: Player tools shown in the window
     var showTuner = false { didSet { audio.tunerActive = showTuner } }
-    var showLooper = UserDefaults.standard.bool(forKey: "showLooper") { didSet { UserDefaults.standard.set(showLooper, forKey: "showLooper") } }
+    var showLooper = UserDefaults.standard.bool(forKey: "showLooper") { didSet { if remembers { UserDefaults.standard.set(showLooper, forKey: "showLooper") } } }
     var showLive = false
     var showShortcuts = false
     /// "What's new in 3.0", shown once after the update.
