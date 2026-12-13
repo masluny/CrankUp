@@ -17,7 +17,7 @@ enum SelfTest {
                 check(d.labels.isEmpty || (d.min == 0 && d.step == 1 && !d.log && d.labels.count == Int(d.max) + 1), "labels of \(e.name) / \(d.name)")
             }
         }
-        check(catalog.tones.count == 55 && catalog.tones.filter { $0.pedals.isEmpty }.count == 1, "55 factory entries, one empty chain")
+        check(catalog.tones.count == 65 && catalog.tones.filter { $0.pedals.isEmpty }.count == 1, "65 factory entries, one empty chain")
         check(catalog.tones.allSatisfy { t in t.scenes.allSatisfy { (1...3).contains($0.index) && !$0.pedals.isEmpty } }, "factory scenes are B to D")
         check(Set(catalog.tones.map(\.name)).count == catalog.tones.count, "factory names are unique")
         check(Set(catalog.tones.map(\.bank)) == Set(catalog.banks), "every bank is used")

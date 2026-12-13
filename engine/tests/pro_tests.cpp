@@ -292,6 +292,34 @@ void pitch() {
     check(std::abs(hz - 98) < 2, "octaver divides by two");
 }
 
+// Auto Swell: the first pick does not slip through, every note grows to full level,
+// and a second pick pulls the ringing note down smoothly instead of cutting it.
+void swell() {
+    std::printf("Auto Swell:\n");
+    const float sr = 48000;
+    float v[8] = {400, -45, 0, 0, 0, 0, 0, 0};
+    Rig rig(Swell, sr, v);
+    std::vector<float> x(size_t(sr * 1.6), 0.f);
+    for (double start : {.2, .9})
+        for (size_t i = size_t(start * sr); i < x.size(); ++i) {
+            double t = (double(i) - start * sr) / sr; x[i] += float(.3 * std::exp(-t * 1.5) * std::sin(2 * pi * 220 * t));
+        }
+    std::vector<float> l, r; rig.render(x, l, r);
+    double leak = 0; for (size_t i = size_t(.2 * sr); i < size_t(.202 * sr); ++i) leak = std::max(leak, double(std::abs(l[i])));
+    double full = rms(l, size_t(.75 * sr), size_t(.85 * sr)) / rms(x, size_t(.75 * sr), size_t(.85 * sr));
+    double worst = 0, prev = -1; size_t at = 0;
+    for (size_t i = size_t(.85 * sr); i < size_t(1.0 * sr); ++i) {
+        if (std::abs(x[i]) < .05) continue;
+        double g = double(l[i]) / x[i];
+        if (prev >= 0) worst = std::max(worst, std::abs(g - prev) / double(i - at));
+        prev = g; at = i;
+    }
+    std::printf("  first 2 ms peak %.4f, level after the swell %.2f, steepest gain change %.4f per sample\n", leak, full, worst);
+    check(leak < .015, "auto swell lets the first pick slip through");
+    check(full > .9, "auto swell reaches full level");
+    check(worst < .02, "auto swell clicks when a new note cuts the last one");
+}
+
 double inharmonic(const std::vector<double>& p, double f0, double sr, size_t n) {
     double total = 0, off = 0, bin = sr / double(n);
     for (size_t k = 3; k < p.size(); ++k) {
@@ -492,7 +520,7 @@ void cost() {
 int main(int argc, char** argv) {
     flushDenormals();
     if (argc > 1 && std::strcmp(argv[1], "--calibrate") == 0) { calibrate(); return 0; }
-    ranges(); stability(); latency(); levels(); switching(); reverbs(); delays(); pitch(); amp(); cabinets(); tuner(); looper(); metronome(); engine(); cost();
+    ranges(); stability(); latency(); levels(); switching(); reverbs(); delays(); pitch(); swell(); amp(); cabinets(); tuner(); looper(); metronome(); engine(); cost();
     if (failures) { std::printf("%d check(s) failed.\n", failures); return 1; }
     std::printf("All 3.0 effect and tool checks passed.\n");
     return 0;

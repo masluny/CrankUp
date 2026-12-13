@@ -706,15 +706,18 @@ public:
 // ---------------------------------------------------------------- Auto Swell
 // Fades each new note in, like a violin bow or a volume pedal rocked on every
 // note. A note is a jump of the fast envelope over the slow one, above the threshold.
+// A new note pulls the level down over a few milliseconds rather than at once, so
+// the note it interrupts ends without a click, and once the guitar falls quiet the
+// level waits at zero, so the next pick does not slip through before the fade starts.
 // p: 0 attack in samples, 1 threshold (linear).
 class SwellUnit : public Unit {
-    float sr, fast = 0, slow = 0, ramp = 1, fastK, slowK, releaseK;
+    float sr, fast = 0, slow = 0, ramp = 0, level = 0, fastK, slowK, releaseK, dropK;
 public:
     explicit SwellUnit(float rate) : sr(rate) {
         fastK = onePole(1 / (2 * float(kPi) * .0015f), sr); slowK = onePole(1 / (2 * float(kPi) * .06f), sr);
-        releaseK = onePole(1 / (2 * float(kPi) * .02f), sr);
+        releaseK = onePole(1 / (2 * float(kPi) * .02f), sr); dropK = onePole(1 / (2 * float(kPi) * .004f), sr);
     }
-    void reset() noexcept override { fast = slow = 0; ramp = 1; }
+    void reset() noexcept override { fast = slow = ramp = level = 0; }
     void run(float* l, float* r, int n, const float* p) noexcept override {
         const float step = 1 / std::max(1.f, p[0]), threshold = p[1];
         for (int i = 0; i < n; ++i) {
@@ -722,9 +725,11 @@ public:
             fast += (a > fast ? fastK : releaseK) * (a - fast);
             slow += slowK * (fast - slow);
             if (fast > threshold && fast > 2.2f * slow + 1e-5f && ramp > .3f) ramp = 0;
-            ramp = std::min(1.f, ramp + step);
-            float g = ramp * ramp * (3 - 2 * ramp);
-            l[i] *= g; r[i] *= g;
+            else if (fast < .25f * threshold) ramp = 0;          // quiet: wait at zero for the next note
+            else ramp = std::min(1.f, ramp + step);
+            float target = ramp * ramp * (3 - 2 * ramp);
+            level += (target < level ? dropK * (target - level) : target - level);
+            l[i] *= level; r[i] *= level;
         }
     }
 };

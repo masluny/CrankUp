@@ -11,6 +11,7 @@ A guitar effects processor for **Windows** (ASIO) and **macOS** (CoreAudio). Bot
 **Both apps**
 - **Fifteen new effects:** a Tube Amp with seven level-matched voicings, Parametric and Graphic EQ, Studio Compressor, a Digital Delay with five modes and tempo sync, Hall Reverb with shimmer, Spring Reverb, Rotary Speaker, Pitch Shifter, Octaver, Bit Crusher, Clean Boost, Wah Pedal, Volume Pedal and Auto Swell.
 - **Cabinet:** five built-in speakers and three microphones.
+- **Ten new factory tones** in a Studio & Stage bank, from a surf spring and a twelve-string jangle to a parked-wah lead and violin-like swells: every new effect is in at least one.
 
 **macOS**
 - **36 themes** (Paper, classic one-accent themes such as Studio and Session, and vivid two-tone ones with gradients such as Neon City, Aurora, Lava and Coral Reef), **scenes A to D** (versions of one preset, a preset of its own in each scene, or off), **undo and redo**, **tempo with tap and metronome**, a **tuner**, a one-minute **looper**, **WAV recording** with a DI track, **Live mode** and **MIDI Learn** for knobs and footswitches.

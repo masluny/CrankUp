@@ -253,6 +253,7 @@
   <bank name="Fuzz &amp; Psychedelia"/>
   <bank name="Funk &amp; Filters"/>
   <bank name="Classic Tones"/>
+  <bank name="Studio &amp; Stage"/>
   <bank name="Empty Chain"/>
  </banks>
  <tones>
@@ -682,6 +683,83 @@
    <pedal kind="4" values="60 12000 0"/>
    <pedal kind="17" values="9 1 9 42"/>
    <pedal kind="15" values="5.5 35 30 38"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Surf Spring" master="-1">
+   <hint>Fast single-note picking on the bridge pickup. The spring tank sits in front of a clean amp, as in a surf rig, so every hard attack splashes and drips.</hint>
+   <pedal kind="24" values="65 2.8 55 35"/>
+   <pedal kind="18" values="0 4.5 4.5 4.5 5.5 4.5 0.5"/>
+   <pedal kind="4" values="70 7500 0 2 0"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Twelve-String Jangle" master="-1">
+   <hint>Open chords and ringing arpeggios. The pitch shifter adds a quieter octave above every string, as on a twelve-string, and the compressor keeps the chime even.</hint>
+   <pedal kind="21" values="-28 4 12 180 6 6 100"/>
+   <pedal kind="26" values="12 8 30"/>
+   <pedal kind="18" values="1 3 4 5 5 4.5 1.5"/>
+   <pedal kind="4" values="80 9000 0 2 0"/>
+   <pedal kind="9" values="1.2 50 12"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Steel Swells" master="-1">
+   <hint>Country fills and pedal-steel swells. Map the Volume Pedal to an expression pedal (right-click Volume, MIDI Learn), pick with it closed and roll it up; the compressor and the slapback carry the note.</hint>
+   <pedal kind="21" values="-28 4 3 250 6 6 100"/>
+   <pedal kind="18" values="0 4 4 5 5 4 2.5"/>
+   <pedal kind="4" values="70 9000 0 2 0"/>
+   <pedal kind="31" values="100"/>
+   <pedal kind="22" values="120 0 10 20 2 5000 10 20"/>
+   <pedal kind="23" values="2.6 60 20 50 150 30 0 14"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Rotary Chords" master="-1">
+   <hint>Chords and double stops through a rotating speaker. Switch Speed to Fast for a build and back to Slow; the horn and the drum take a moment to follow, like the real cabinet.</hint>
+   <pedal kind="18" values="1 4.5 5 5 5 4.5 2"/>
+   <pedal kind="4" values="75 8000 0 2 0"/>
+   <pedal kind="25" values="0 30 55 100"/>
+   <pedal kind="9" values="1.4 50 14"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Lo-Fi Sampler" master="-1">
+   <hint>Clean chords with the grit of an old sampler. The bit crusher is mixed under the guitar, so the attack stays clear and the gritty layer sits behind it, widened by a slow chorus.</hint>
+   <pedal kind="18" values="0 4.5 5 5 5 5 5.5"/>
+   <pedal kind="4" values="90 9000 0 3 2"/>
+   <pedal kind="28" values="9 13000 3500 45"/>
+   <pedal kind="6" values="0.5 2.5 25"/>
+   <pedal kind="9" values="0.9 60 12"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Hot-Rodded Crunch" master="-1">
+   <hint>Rock rhythm and riffs. A clean boost pushes the amp into a harder crunch and the parametric EQ trims the boom and lifts the bite. Roll the guitar volume back to clean it up.</hint>
+   <pedal kind="29" values="3 -3 0"/>
+   <pedal kind="18" values="2 3.5 5 6 4 4 2.5"/>
+   <pedal kind="4" values="75 7000 0 0 0"/>
+   <pedal kind="19" values="80 0 350 -2 1800 1.5 -3 7500"/>
+   <pedal kind="9" values="1 60 10"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Modern Chug" master="-1">
+   <hint>Palm-muted riffs on the low strings. The boost cuts the lows going into the amp so they stay tight, the gate closes between hits and the graphic EQ keeps the fizz down.</hint>
+   <pedal kind="0" values="-50 60 -70"/>
+   <pedal kind="29" values="5 -8 0"/>
+   <pedal kind="18" values="5 2.5 5.5 5.5 5 4 3.5"/>
+   <pedal kind="4" values="85 7500 0 1 2"/>
+   <pedal kind="20" values="1.5 0 -1 0 0.5 -2.5 -2 0"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Parked Wah Lead" master="-1">
+   <hint>A nasal, vocal lead with the wah parked just below half-way. Map Position to an expression pedal to rock it. The dotted-eighth echo follows the tempo.</hint>
+   <pedal kind="0" values="-56 100 -60"/>
+   <pedal kind="30" values="40 55 100"/>
+   <pedal kind="18" values="3 4 5.5 6 4.5 4 1"/>
+   <pedal kind="4" values="80 7000 0 0 0"/>
+   <pedal kind="22" values="375 5 25 18 1 3800 15 30"/>
+   <pedal kind="23" values="2.2 60 30 55 200 25 0 14"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Upper Octave Fuzz" master="-0.5">
+   <hint>Single notes above the 12th fret on the neck pickup. The octaver adds an octave up that the fuzz turns into a ringing, synth-like lead. Chords smear into noise, so play lines.</hint>
+   <pedal kind="27" values="0 0 75 70 600"/>
+   <pedal kind="10" values="70 40 2 -3"/>
+   <pedal kind="4" values="80 7000 0 0 2"/>
+   <pedal kind="9" values="1.2 55 12"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Bowed Horizon" master="-2">
+   <hint>Pick firmly and let each note grow in like a violin bow. Ping-pong echoes and a shimmering hall turn slow notes into a pad; leave space between them.</hint>
+   <pedal kind="21" values="-30 4 10 200 6 10 100"/>
+   <pedal kind="32" values="700 -45"/>
+   <pedal kind="22" values="750 2 40 30 3 4500 30 80"/>
+   <pedal kind="23" values="7 90 40 45 180 45 30 38"/>
   </tone>
  </tones>
 </catalog>

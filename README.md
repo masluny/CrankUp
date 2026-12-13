@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Low-latency guitar effects for Windows and macOS.</b><br>
-  33 effects · 54 factory tones · tuner, looper and scenes · one C++ DSP engine · ASIO and CoreAudio
+  33 effects · 64 factory tones · tuner, looper and scenes · one C++ DSP engine · ASIO and CoreAudio
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
   - Undo and redo for every change.
-  - 54 tones with playing tips, including a Thrash bank for fast downpicked riffs.
+  - 64 tones with playing tips, including a Thrash bank for fast downpicked riffs and a Studio & Stage bank in which every 3.0 effect plays a part.
   - My Presets, favourites, search, and filters that find every preset using the effects you pick.
 
 > [!NOTE]
@@ -171,12 +171,13 @@ The [user guide](docs/GUIDE.md) covers:
 | Hall Reverb | Measured decay within 1% of the setting from 1 to 8 s; at full shimmer and 20 s the tail stays bounded and dies away |
 | Digital Delay | Echo time exact to the sample; Ping-Pong starts on the left; the repeats ring out after switching off |
 | Pitch | Pitch Shifter lands on the interval; the Octaver divides a held note by two |
+| Auto Swell | The first pick stays silent until the fade starts; a new note pulls the last one down over a few milliseconds instead of cutting it |
 | Tuner | Within 0.25 cent from low B (41 Hz) to B5 (988 Hz) |
 | Looper | Overdub, undo, redo, reverse, stop and clear; an undone layer stays out after a new overdub |
 | Metronome | Clicks land within one sample of the beat |
 | CPU on a MacBook Air M4 | Tube Amp, the heaviest, takes 6 µs of a 667 µs buffer; the macOS host check runs eleven heavy effects at a 32-sample buffer with a 17% peak load |
 
-`tone_probe` renders all 54 factory tones at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
+`tone_probe` renders all 64 factory tones at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
 
 <p align="center">
   <picture>
@@ -209,6 +210,7 @@ At a **32-sample buffer**, a Focusrite Scarlett Solo measured **3.061 ms round t
 | Fuzz & Psychedelia | Lamp Smoke, Velvet Sustain, Wall of Static, Garage Sputter |
 | Funk & Filters | Quack Sixteen, Talking Lead, Low Envelope, Glass Phase |
 | Classic Tones | British Crunch, Glass Chorus, Iron Rhythm, Midnight Lead |
+| Studio & Stage | Surf Spring, Twelve-String Jangle, Steel Swells, Rotary Chords, Lo-Fi Sampler, Hot-Rodded Crunch, Modern Chug, Parked Wah Lead, Upper Octave Fuzz, Bowed Horizon |
 
 Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/Presets` on macOS and `%LOCALAPPDATA%\CrankUp\Presets` on Windows), where you can rename, duplicate, export and delete them. Presets are `.crankup` XML files and open on both systems. They have their own icon in Finder and Explorer, and a double-click opens them in CrankUp. Presets saved as `.copper` by earlier versions still open.
 

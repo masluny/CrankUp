@@ -14,6 +14,7 @@ The biggest update since 2.0. New effects come to both apps; the player tools, s
 - **Hall Reverb** with shimmer, and **Spring Reverb**.
 - **Rotary Speaker**, **Pitch Shifter**, **Octaver**, **Bit Crusher**, **Clean Boost**, **Wah Pedal**, **Volume Pedal** and **Auto Swell**.
 - Effects can have up to eight controls (two rows of knobs; sliders for the Graphic EQ).
+- **Ten new factory tones** in a **Studio & Stage** bank, so every new effect is in at least one preset: Surf Spring, Twelve-String Jangle, Steel Swells, Rotary Chords, Lo-Fi Sampler, Hot-Rodded Crunch, Modern Chug, Parked Wah Lead, Upper Octave Fuzz, Bowed Horizon. Each was level matched and compared, band by band, with the factory tones of its style.
 
 **macOS**
 - **36 themes:** Paper (light or dark); eight classic one-accent themes (Studio, Session, Midnight, Tube Amber, Carbon, Deep Ocean, Arctic and Sandstone, Session after the grey-and-orange look of a popular DAW); and 27 vivid two-tone themes with gradients on the knobs, switches and signal chain. Dark: Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism.
