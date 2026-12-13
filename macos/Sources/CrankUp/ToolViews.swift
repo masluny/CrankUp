@@ -513,7 +513,7 @@ struct WhatsNewSheet: View {
         ("tuningfork", "Tuner, metronome and tap tempo", "In the top bar. The Digital Delay can follow the tempo."),
         ("repeat.circle", "Looper and recording", "A one-minute looper with overdub and undo, and WAV recording with a DI track."),
         ("pianokeys", "MIDI", "Right-click any knob for MIDI Learn; map footswitches in Settings → MIDI."),
-        ("paintpalette", "29 themes", "Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, Monokai Pro, Synthwave ’84 and more, in Settings → Appearance. Live mode (⌘L) turns the window into a stage view."),
+        ("paintpalette", "28 themes", "Two-tone themes with gradients, from Neon City and Lava to Coral Reef and Tangerine, in Settings → Appearance. Live mode (⌘L) turns the window into a stage view."),
         ("arrow.uturn.backward", "Undo, favourites and search", "⌘Z for any change, a star for favourite presets, search in the preset browser."),
     ]
     var body: some View {

@@ -30,6 +30,11 @@ enum Palette {
     static let ink2 = token(\.ink2)
     static let ink3 = token(\.ink3)
     static let accent = token(\.accent)
+    static let accent2 = token(\.accent2)               // second colour of two-tone themes
+    static let accentMid = token(\.accentMid)           // the middle of their gradient
+    static let meter = token(\.meter)                   // quiet meter segments
+    /// Accent into the second accent; one colour for Paper and Deep Ocean.
+    static var gradient: LinearGradient { LinearGradient(colors: [accent, accentMid, accent2], startPoint: .leading, endPoint: .trailing) }
     static let accentSoft = token(\.accentSoft)
     static let clip = token(\.clip)
     static let onInk = token(\.onInk)                  // text on ink-filled buttons
@@ -77,11 +82,11 @@ struct Pill: ButtonStyle {
         @Environment(\.isEnabled) private var enabled
         @State private var hover = false
         var body: some View {
-            let fill: Color = switch kind {
-            case .primary: Palette.accent
-            case .ink: Palette.ink
-            case .plain: hover ? Palette.well : Palette.surface
-            case .quiet: hover ? Palette.well : .clear
+            let fill: AnyShapeStyle = switch kind {
+            case .primary: AnyShapeStyle(Palette.gradient)
+            case .ink: AnyShapeStyle(Palette.ink)
+            case .plain: AnyShapeStyle(hover ? Palette.well : Palette.surface)
+            case .quiet: AnyShapeStyle(hover ? Palette.well : Color.clear)
             }
             let text: Color = kind == .primary ? Palette.onAccent : kind == .ink ? Palette.onInk : Palette.ink
             configuration.label
@@ -274,7 +279,13 @@ struct Knob: View {
             ctx.stroke(tick, with: .color(Palette.ink3.opacity(k % 5 == 0 ? 0.9 : 0.55)), lineWidth: 1)
         }
         ctx.stroke(arc(1), with: .color(Palette.line), style: stroke)
-        if fraction > 0.002 { ctx.stroke(arc(min(1, fraction)), with: .color(Palette.accent), style: stroke) }
+        // The value arc runs from the accent into the second accent, a quarter turn short of the full circle.
+        if fraction > 0.002 {
+            // The stops end on the accent again so the round cap at the start of the arc does not pick up the far colour.
+            let colours = Gradient(stops: [.init(color: Palette.accent, location: 0), .init(color: Palette.accentMid, location: 0.375),
+                                           .init(color: Palette.accent2, location: 0.75), .init(color: Palette.accent, location: 1)])
+            ctx.stroke(arc(min(1, fraction)), with: .conicGradient(colours, center: c, angle: .degrees(135)), style: stroke)
+        }
         let disc = Path(ellipseIn: CGRect(x: c.x - r + 11, y: c.y - r + 11, width: 2 * (r - 11), height: 2 * (r - 11)))
         var shadow = ctx
         shadow.addFilter(.shadow(color: Palette.shadow.opacity(0.22), radius: 4, x: 0, y: 3))
@@ -306,7 +317,7 @@ struct Meter: View {
                 for k in 0..<count {
                     let threshold = -60 + 60 * Double(k) / Double(count - 1)
                     let lit = db >= threshold && db > -60
-                    let color: Color = !lit ? Palette.line : threshold >= -1 ? Palette.clip : threshold >= -9 ? Palette.accent : Palette.ink
+                    let color: Color = !lit ? Palette.line : threshold >= -1 ? Palette.clip : threshold >= -9 ? Palette.accent : Palette.meter
                     ctx.fill(Path(roundedRect: CGRect(x: CGFloat(k) * (w + gap), y: 0, width: w, height: size.height), cornerRadius: 1.5), with: .color(color))
                 }
             }
@@ -349,8 +360,8 @@ struct Switch: View {
         Button(action: toggle) {
             HStack(spacing: 10) {
                 ZStack(alignment: on ? .trailing : .leading) {
-                    Capsule().fill(on ? Palette.accent : hover ? Palette.line : Palette.well)
-                        .overlay(Capsule().strokeBorder(on ? Palette.accent : Palette.line, lineWidth: 1))
+                    Capsule().fill(on ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(hover ? Palette.line : Palette.well))
+                        .overlay(Capsule().strokeBorder(on ? Color.clear : Palette.line, lineWidth: 1))
                         .frame(width: 44, height: 24)
                     Circle().fill(Palette.knob).frame(width: 18, height: 18)
                         .shadow(color: .black.opacity(0.28), radius: 1.5, y: 1)

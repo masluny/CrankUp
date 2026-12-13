@@ -9,7 +9,7 @@ struct ContentView: View {
         ZStack {
             VStack(spacing: 0) {
                 // A slim strip for the window buttons keeps the logo on the left edge.
-                Rectangle().fill(Palette.paper).frame(height: 28)
+                Color.clear.frame(height: 28)
                 TopBar()
                 VStack(alignment: .leading, spacing: 14) {
                     PresetHeader(showPresets: $showPresets)
@@ -24,7 +24,7 @@ struct ContentView: View {
             }
             if studio.showLive { LiveView().transition(.opacity) }
         }
-        .background(Palette.paper)
+        .background { Backdrop() }
         .ignoresSafeArea(.container, edges: .top)
         .onAppear { Studio.apply(studio.appearance) }
         .sheet(isPresented: $showPresets) { PresetBrowser().environment(studio) }
@@ -43,6 +43,20 @@ struct ContentView: View {
     }
 }
 
+/// The window background: paper, and for two-tone themes a soft glow of both accents in opposite corners.
+struct Backdrop: View {
+    var body: some View {
+        ZStack {
+            Palette.paper
+            if Theme.current.glow {
+                RadialGradient(colors: [Palette.accent.opacity(0.20), .clear], center: .topTrailing, startRadius: 0, endRadius: 760)
+                RadialGradient(colors: [Palette.accent2.opacity(0.16), .clear], center: .bottomLeading, startRadius: 0, endRadius: 720)
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
 struct TopBar: View {
     @Environment(Studio.self) private var studio
     var body: some View {
@@ -50,7 +64,7 @@ struct TopBar: View {
             LogoMark().frame(width: 28, height: 19)
             Text("CrankUp").font(.ui(17, .semibold)).tracking(-0.2)
             Text("PRO").font(.mono(9.5, .bold)).tracking(1).foregroundStyle(Palette.onAccent)
-                .padding(.horizontal, 6).padding(.vertical, 2.5).background(Capsule().fill(Palette.accent))
+                .padding(.horizontal, 6).padding(.vertical, 2.5).background(Capsule().fill(Palette.gradient))
             Spacer(minLength: 12)
             TempoControl()
             ToolButton(icon: "tuningfork", title: "Tuner", on: studio.showTuner) { studio.showTuner.toggle() }
@@ -74,7 +88,6 @@ struct TopBar: View {
         }
         .padding(.horizontal, 28)
         .frame(height: 52)
-        .background(Palette.paper)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 }
@@ -332,6 +345,7 @@ struct SceneBar: View {
     @Environment(Studio.self) private var studio
     var body: some View {
         let used = studio.rig.usedScenes
+        let onChip = Theme.current.glow ? Palette.onAccent : Palette.onInk
         HStack(spacing: 0) {
             Text("SCENE").font(.mono(9.5, .bold)).tracking(0.8).foregroundStyle(Palette.accent).padding(.leading, 12).padding(.trailing, 6)
             ForEach(Rig.scenes.indices, id: \.self) { i in
@@ -339,11 +353,12 @@ struct SceneBar: View {
                 Button { studio.selectScene(i) } label: {
                     VStack(spacing: 2) {
                         Text(Rig.scenes[i]).font(.mono(13, .bold))
-                        Circle().fill(used.contains(i) ? (on ? Palette.onInk : Palette.accent) : .clear).frame(width: 4, height: 4)
+                        Circle().fill(used.contains(i) ? (on ? onChip : Palette.accent) : .clear).frame(width: 4, height: 4)
                     }
-                    .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                    .foregroundStyle(on ? onChip : Palette.ink)
                     .frame(width: 32, height: 30)
-                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(on ? Palette.ink : .clear))
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(on ? (Theme.current.glow ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(Palette.ink)) : AnyShapeStyle(Color.clear)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -436,8 +451,8 @@ struct SignalPath: View {
         }
         .padding(.horizontal, 20).padding(.vertical, 16)
         .background(alignment: .leading) {
-            // The cable: one ink line from input to output through every module.
-            Rectangle().fill(Palette.ink).frame(height: 2).padding(.horizontal, 36)
+            // The cable: one line from input to output through every module, in both accents on two-tone themes.
+            Rectangle().fill(Theme.current.glow ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(Palette.ink)).frame(height: 2).padding(.horizontal, 36)
         }
     }
 
@@ -535,8 +550,9 @@ struct ModuleTile: View {
         .padding(12)
         .frame(width: 128, height: 108)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(selected ? Palette.raised : Palette.paper))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(selected ? Palette.ink : Palette.line, lineWidth: selected ? 2 : 1))
-        .shadow(color: Palette.shadow.opacity(selected ? 0.14 : 0), radius: 10, y: 5)
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(selected ? (Theme.current.glow ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(Palette.ink)) : AnyShapeStyle(Palette.line), lineWidth: selected ? 2 : 1))
+        .shadow(color: (Theme.current.glow ? Palette.accent : Palette.shadow).opacity(selected ? (Theme.current.glow ? 0.25 : 0.14) : 0), radius: 10, y: 5)
         .contentShape(Rectangle())
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(index + 1). \(type.name)")
@@ -564,8 +580,8 @@ struct PowerButton: View {
             Image(systemName: "power").font(.system(size: 10.5, weight: .bold))
                 .foregroundStyle(on ? Palette.onAccent : hover ? Palette.ink : Palette.ink3)
                 .frame(width: 24, height: 24)
-                .background(Circle().fill(on ? Palette.accent : hover ? Palette.well : .clear))
-                .overlay(Circle().strokeBorder(on ? Palette.accent : hover ? Palette.ink2 : Palette.ink3, lineWidth: 1.5))
+                .background(Circle().fill(on ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(hover ? Palette.well : Color.clear)))
+                .overlay(Circle().strokeBorder(on ? Color.clear : hover ? Palette.ink2 : Palette.ink3, lineWidth: 1.5))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

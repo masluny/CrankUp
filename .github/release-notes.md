@@ -13,7 +13,7 @@ A guitar effects processor for **Windows** (ASIO) and **macOS** (CoreAudio). Bot
 - **Cabinet:** five built-in speakers and three microphones.
 
 **macOS**
-- **29 themes** (Paper and popular editor palettes such as Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine, One Dark, Monokai Pro, Kanagawa, Synthwave ’84, GitHub and Flexoki), **scenes A to D** (versions of one preset, a preset of its own in each scene, or off), **undo and redo**, **tempo with tap and metronome**, a **tuner**, a one-minute **looper**, **WAV recording** with a DI track, **Live mode** and **MIDI Learn** for knobs and footswitches.
+- **28 themes** (Paper, Deep Ocean and 26 two-tone themes with gradients, such as Neon City, Aurora, Lava, Vaporwave, Coral Reef and Tangerine), **scenes A to D** (versions of one preset, a preset of its own in each scene, or off), **undo and redo**, **tempo with tap and metronome**, a **tuner**, a one-minute **looper**, **WAV recording** with a DI track, **Live mode** and **MIDI Learn** for knobs and footswitches.
 - Favourites, preset search, drag and drop on the signal path and an EQ curve over the live spectrum.
 
 Still in 3.0: the cable logo and preset icons, My Presets, the Harmonizer and 33 effects that run inside the audio driver callback.

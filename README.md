@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Tokyo Night themes, with the Tube Amp selected" width="900">
+  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Neon City themes, with the Tube Amp selected" width="900">
 </p>
 
 ## Why CrankUp
@@ -40,7 +40,7 @@
 - **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches; or turn scenes off. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
-- **29 themes.** Paper in light or dark, and the published palettes of popular editor themes. Dark: Deep Ocean, Dracula, Nord, Catppuccin Mocha, Tokyo Night, Gruvbox, Rosé Pine, Everforest, One Dark, Monokai Pro, Kanagawa, Synthwave ’84, Night Owl, Poimandres, GitHub Dimmed and Vesper. Light: Catppuccin Latte, Rosé Pine Dawn, Solarized Light, Gruvbox Light, GitHub Light, One Light, Tokyo Night Light, Nord Light, Everforest Light, Kanagawa Lotus, Flexoki Light and Light Owl.
+- **28 themes.** Paper in light or dark, Deep Ocean, and 26 two-tone themes: a tinted background and two accents that meet in gradients on the knobs, switches and signal chain. Dark: Deep Ocean, Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
@@ -70,21 +70,21 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Screenshots
 
-| Tokyo Night | Dracula | Catppuccin Mocha · Live mode |
+| Neon City | Vaporwave · a preset in each scene | Galaxy · Live mode |
 | :---: | :---: | :---: |
-| <img src="docs/theme-tokyo.png" alt="Tokyo Night theme"> | <img src="docs/song-rig.png" alt="Dracula theme with a different preset in each scene"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
+| <img src="docs/theme-neon.png" alt="Neon City theme"> | <img src="docs/song-rig.png" alt="Vaporwave theme with a different preset in each scene"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
 
-| Gruvbox · looper | Nord | Rosé Pine |
+| Sunset · looper | Aurora | Royal |
 | :---: | :---: | :---: |
-| <img src="docs/looper.png" alt="Gruvbox theme with the looper overdubbing"> | <img src="docs/theme-nord.png" alt="Nord theme"> | <img src="docs/theme-rosepine.png" alt="Rosé Pine theme"> |
+| <img src="docs/looper.png" alt="Sunset theme with the looper overdubbing"> | <img src="docs/theme-aurora.png" alt="Aurora theme"> | <img src="docs/theme-royal.png" alt="Royal theme"> |
 
-| Synthwave ’84 | Vesper | Deep Ocean |
+| Lava | Peacock | Deep Ocean |
 | :---: | :---: | :---: |
-| <img src="docs/theme-synthwave.png" alt="Synthwave ’84 theme"> | <img src="docs/theme-vesper.png" alt="Vesper theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
+| <img src="docs/theme-lava.png" alt="Lava theme"> | <img src="docs/theme-peacock.png" alt="Peacock theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
 
-| Catppuccin Latte | Flexoki Light | GitHub Light |
+| Coral Reef | Lilac | Tangerine |
 | :---: | :---: | :---: |
-| <img src="docs/theme-latte.png" alt="Catppuccin Latte theme"> | <img src="docs/theme-flexoki.png" alt="Flexoki Light theme"> | <img src="docs/theme-githubLight.png" alt="GitHub Light theme"> |
+| <img src="docs/theme-reef.png" alt="Coral Reef theme"> | <img src="docs/theme-lilac.png" alt="Lilac theme"> | <img src="docs/theme-tangerine.png" alt="Tangerine theme"> |
 
 | Parametric EQ over the live spectrum | Graphic EQ | Digital Delay synced to the tempo |
 | :---: | :---: | :---: |
@@ -92,7 +92,7 @@ The [user guide](docs/GUIDE.md) covers:
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 29 themes, dark and light" width="300"> |
+| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 28 themes, dark and light" width="300"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |

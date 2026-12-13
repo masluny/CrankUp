@@ -223,8 +223,8 @@ struct CrankUpApp: App {
         }
         let song = Studio(restore: false)
         song.replaceAll(songRig()); song.rig.switchScene(to: 2); song.selected = 1
-        song.theme = .dracula
-        themed(.dracula, ContentView().environment(song), size, "macos-song-rig.png")
+        song.theme = .vaporwave
+        themed(.vaporwave, ContentView().environment(song), size, "macos-song-rig.png")
         let delay = demo("Ambient Swell", ambientChain, select: 4)
         themed(.paper, ContentView().environment(delay), size, "macos-digital-delay.png")
         let hall = demo("Ambient Swell", ambientChain, select: 5)
@@ -232,8 +232,8 @@ struct CrankUpApp: App {
         themed(.ocean, ContentView().environment(hall), size, "macos-hall-ocean.png")
         let geq = demo("Modern Rhythm", [(0, [-50, 70, -75]), (29, [6, -6, 2]), (18, [5, 6.5, 5.5, 4, 6, 6, 0]), (4, [90, 7800, 0, 1, 0]),
                                          (20, [2, 0, -3, -1, 1, 2, 0, 0])], select: 4)
-        geq.theme = .tokyo
-        themed(.tokyo, ContentView().environment(geq), size, "macos-graphic-eq.png")
+        geq.theme = .neon
+        themed(.neon, ContentView().environment(geq), size, "macos-graphic-eq.png")
         let peq = demo("Tight Rhythm", [(0, [-48, 60, -75]), (18, [6, 7, 5, 6, 5.5, 6, 0]), (4, [95, 7600, 0, 1, 0]),
                                         (19, [80, 1, 420, -3, 2500, 1.5, 0, 9500])], select: 3)
         peq.audio.simulate(input: -14, output: -12)
@@ -245,22 +245,22 @@ struct CrankUpApp: App {
         loop.audio.simulate(looper: Audio.LooperStatus(state: .overdubbing, length: 8.0, position: 5.2, layers: 3, canUndo: true),
                             input: -16, output: -13, beat: 2, load: 0.05)
         loop.audio.metronomeOn = true
-        loop.theme = .gruvbox
-        themed(.gruvbox, ContentView().environment(loop), size, "macos-looper.png")
+        loop.theme = .sunset
+        themed(.sunset, ContentView().environment(loop), size, "macos-looper.png")
         loop.audio.metronomeOn = false; loop.showLooper = false
         // Live mode.
         let live = Studio(restore: false)
         live.replaceAll(songRig()); live.rig.switchScene(to: 2)
         live.showLive = true
         live.audio.simulate(looper: Audio.LooperStatus(state: .playing, length: 12, position: 3.5, layers: 2, canUndo: true), input: -15, output: -12)
-        live.theme = .mocha
-        themed(.mocha, ContentView().environment(live), size, "macos-live.png")
+        live.theme = .galaxy
+        themed(.galaxy, ContentView().environment(live), size, "macos-live.png")
         // Tuner.
         let tuner = Studio(restore: false)
         tuner.audio.simulate(pitch: 110.6)
         themed(.paper, TunerSheet().environment(tuner), CGSize(width: 560, height: 520), "macos-tuner.png")
-        tuner.theme = .nord
-        themed(.nord, TunerSheet().environment(tuner), CGSize(width: 560, height: 520), "macos-tuner-nord.png")
+        tuner.theme = .glacier
+        themed(.glacier, TunerSheet().environment(tuner), CGSize(width: 560, height: 520), "macos-tuner-glacier.png")
         // Settings pages and the effect picker.
         let set = Studio(restore: false)
         set.midi.setBindings([MidiBinding(cc: 11, target: .dial(kind: 30, index: 0)), MidiBinding(cc: 80, target: .action(.sceneA)),
