@@ -535,7 +535,8 @@ struct SettingsSheet: View {
                 if tab == .audio { Button("Refresh Devices") { audio.refreshDevices() }.buttonStyle(Pill(kind: .quiet)) }
                 Spacer()
                 Button("Cancel") { dismiss() }.buttonStyle(Pill(kind: .plain)).keyboardShortcut(.cancelAction)
-                Button("Apply") { apply() }.buttonStyle(Pill(kind: .ink)).keyboardShortcut(.defaultAction).disabled(output == nil && !audio.devices.isEmpty)
+                Button(tab == .audio ? "Apply" : "Done") { apply() }.buttonStyle(Pill(kind: .ink)).keyboardShortcut(.defaultAction)
+                    .disabled(tab == .audio && output == nil && !audio.devices.isEmpty)
             }
             .padding(.horizontal, 28).frame(height: 62)
             .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
@@ -773,7 +774,8 @@ struct SettingsSheet: View {
 
     private func apply() {
         let audio = studio.audio
-        if !audio.devices.isEmpty && choice != audio.choice {
+        let usable = audio.devices.contains { $0.uid == choice.outputUID && $0.outputs > 0 }
+        if usable && choice != audio.choice {
             let restart = audio.running
             var chosen = choice
             chosen.inputName = audio.devices.first { $0.uid == chosen.inputUID }?.name ?? chosen.inputName
@@ -825,7 +827,7 @@ struct EffectPicker: View {
                                             Text(catalog.effects[k].name).font(.ui(12.5, .medium)).lineLimit(1)
                                             Spacer(minLength: 0)
                                         }
-                                        .padding(.horizontal, 8).frame(height: 30).contentShape(Rectangle())
+                                        .padding(.horizontal, 8).frame(height: 28).contentShape(Rectangle())
                                     }
                                     .buttonStyle(HoverRow())
                                     .help(catalog.effects[k].about)

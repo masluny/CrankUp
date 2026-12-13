@@ -257,7 +257,7 @@ struct TunerSheet: View {
             VStack(spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(note?.name ?? "–").font(.system(size: 112, weight: .bold, design: .rounded))
-                        .foregroundStyle(inTune ? Palette.accent : Palette.ink)
+                        .foregroundStyle(note == nil ? Palette.ink3 : inTune ? Palette.accent : Palette.ink)
                     if let note { Text("\(note.octave)").font(.system(size: 34, weight: .semibold, design: .rounded)).foregroundStyle(Palette.ink2) }
                 }
                 .frame(height: 140)
