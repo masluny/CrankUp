@@ -3,7 +3,7 @@
 # Usage: macos/bundle.sh [version] [build-number]
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="${1:-2.8.2}"
+VERSION="${1:-3.0.0}"
 BUILD="${2:-1}"
 DIST="$(cd .. && pwd)/dist"
 ARCHS=(--arch arm64 --arch x86_64)

@@ -35,6 +35,10 @@ try {
         if ($LASTEXITCODE) { throw 'Effect test build failed.' }
         & .\EffectTests.exe
         if ($LASTEXITCODE) { throw 'Effect quality tests failed.' }
+        & cl @argsCPP '..\..\engine\tests\pro_tests.cpp' /Fe:ProTests.exe
+        if ($LASTEXITCODE) { throw '3.0 effect test build failed.' }
+        & .\ProTests.exe
+        if ($LASTEXITCODE) { throw '3.0 effect and tool tests failed.' }
         & $csc /nologo /noconfig /nostdlib+ /optimize+ /platform:x64 /target:exe /codepage:65001 /out:ModelTests.exe $catalog @refs @modelSources '..\tests\ModelTests.cs'
         if ($LASTEXITCODE) { throw 'Model test build failed.' }
         & .\ModelTests.exe
