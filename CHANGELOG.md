@@ -2,6 +2,34 @@
 
 Versions up to 2.2.0 were released as Copperline.
 
+## 3.0.0
+
+The biggest update since 2.0. New effects come to both apps; the player tools, scenes, MIDI and themes are in the macOS app.
+
+**New effects (Windows and macOS)**
+- **Tube Amp** with seven voicings: Clean, Chime, Crunch, Drive, Lead, Modern and Metal. Up to three oversampled triode stages with anti-aliased clipping, a bass, middle, treble and presence stack and a power stage that sags. Every voicing is level matched across its Gain range.
+- **Cabinet:** five built-in speakers and three microphones, all at the same loudness. Old presets keep the 2.x cabinet.
+- **Parametric EQ**, **Graphic EQ** and **Studio Compressor** (soft knee, attack, release, parallel mix).
+- **Digital Delay** with Digital, Analog, Tape, Ping-Pong and Reverse modes, modulation, spread and tempo sync.
+- **Hall Reverb** with shimmer, and **Spring Reverb**.
+- **Rotary Speaker**, **Pitch Shifter**, **Octaver**, **Bit Crusher**, **Clean Boost**, **Wah Pedal**, **Volume Pedal** and **Auto Swell**.
+- Effects can have up to eight controls (two rows of knobs; sliders for the Graphic EQ).
+- **Seventeen new factory tones** and an **Amp Collection** bank with one tone per amp voicing, all level matched with the other tones.
+
+**macOS**
+- **Seven themes:** Paper (light or dark), Studio, Midnight, Tube Amber, Carbon, Arctic and Sandstone.
+- **Scenes A to D** in every preset, switched instantly with ⌘1 to ⌘4.
+- **Undo and redo** for every change.
+- **Tempo** per preset with **tap tempo** and a **metronome**; the Digital Delay syncs to it.
+- **Tuner** with a ±50-cent scale, adjustable reference pitch and output mute.
+- **Looper:** one minute, overdub, undo and redo, reverse and half speed.
+- **Recording** to 32-bit float WAV, with an optional dry DI track for re-amping.
+- **Live mode** for the stage.
+- **MIDI:** MIDI Learn for every knob and for footswitch actions; program changes load favourites.
+- **Favourites**, search in the preset browser, previous and next preset (⌘← ⌘→), drag and drop on the signal path, an effect picker grouped in signal-chain order with search, an EQ curve over the live spectrum, input trim, and a DSP load and latency readout.
+
+**Files.** Presets keep their format. 3.0 adds the tempo and the other scenes; earlier versions ignore them and open the saved scene.
+
 ## 2.8.2
 
 - **Tidier preset browser.** The category is one choice, so it is now a two-row segmented board of equal cells. The effect filters sit under a "Filter by effect" heading in an even six-column grid, lined up with the board and the cards. The counting line at the top is gone, preset names may take two lines, and the empty chain moved to an **Empty Chain** button in the footer.

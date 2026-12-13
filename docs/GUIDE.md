@@ -25,12 +25,14 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 - **Selecting:** click a module to edit it in the panel below.
 - **Adding:** **+ Add Effect** inserts a new module after the selected one. A chain holds up to 24 modules, including several of the same effect.
 - **Bypassing:** the round power button on a tile switches that effect on or off without selecting it.
-- **Rearranging:** the arrows, **Duplicate** and **Remove** under the path reorder, copy and delete modules. Delete removes the selected module; on Windows, Alt+arrow keys move it.
+- **Rearranging:** the arrows, **Duplicate** and **Remove** under the path reorder, copy and delete modules. Delete removes the selected module; on Windows, Alt+arrow keys move it. On macOS you can also drag a tile onto another tile (it lands before it) or onto **Add Effect** (it goes last), and right-click a tile for more.
+- **Undo** (macOS): ⌘Z undoes any change to the chain, a knob or a scene, and ⇧⌘Z redoes it. Each knob gesture is one step.
 
 **Knobs.**
 - **Drag** a knob up or down to change it.
 - Hold **Shift** for fine control, or use the arrow keys.
-- **Double-click** a knob to restore its default.
+- **Double-click** a knob to restore its default. On macOS, right-click it for **Reset** and **MIDI Learn**; **Reset** next to the effect name resets every control of the effect.
+- Effects with six to eight controls show two rows of knobs; the Graphic EQ shows sliders.
 - The **On / Bypassed** switch under the effect name does the same as the tile button.
 - The **ⓘ** button next to the effect name shows what the effect does and how its controls work.
 - **Bypass** in the bottom bar compares the whole chain with your dry guitar at the same master level.
@@ -39,6 +41,30 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 - **Presets**, **Open** and **Save** sit next to the preset name. The arrow next to **Save** offers **Save as New Preset** and **Export to File**.
 - A sea-green dot after the name means unsaved changes.
 - **Settings** (⌘, on macOS) holds the appearance: **System**, **Light** or **Dark**. It changes at once. On macOS the same choice is also under **View → Appearance**.
+- **Themes** (macOS): **Settings → Appearance** offers seven: Paper (which follows light and dark), Studio, Midnight, Tube Amber, Carbon, Arctic and Sandstone. They are also under **View → Theme**.
+
+## Scenes, tempo and the player tools (macOS)
+
+**Scenes.** Every preset has four scenes, **A** to **D**, next to its name (⌘1 to ⌘4). A scene keeps its own on/off states and control values for the same chain: a clean verse on A, the same rig with the drive on and more delay on B. Switching is instant and does not mark the preset as changed. A scene you have not used yet starts as a copy of the one you leave; a dot under the letter shows the scenes that hold their own settings. Right-click a scene to copy the current one onto it, or to make all scenes the same again. Save stores every scene in the `.crankup` file. On Windows the preset opens with the scene it was saved in.
+
+**Tempo.** The tempo control in the top bar holds the preset's tempo. Click the number to set it, or tap **TAP** (⌘J) a few times in time. Set **Sync** on the Digital Delay to a note value (1/4, dotted 1/8 and so on) and its time follows the tempo. The metronome button (⌘K) starts a click with an accented first beat; the dots show the beat. Beats per bar and click level are in the tempo panel and **Settings → Tools**.
+
+**Tuner** (⌘T). Play one string; the note name turns sea green within 2 cents, and the scale shows the offset up to 50 cents either way. The output is muted while the tuner is open unless you untick it. The reference pitch is 440 Hz by default and goes from 415 to 466 Hz. The tuner reads the guitar while monitoring runs.
+
+**Looper** (⇧⌘L shows it). The big button records; press it again to close the loop and play it, then again to overdub and once more to stop overdubbing (⌘Y does the same). Play/Stop (⌘⏎), Undo and Redo of the last overdub, Reverse and Half Speed sit beside it, with a level control and Clear. A loop can be up to a minute long at 48 kHz. It records the processed guitar before the master level, so you can change presets and scenes and play over it.
+
+**Recording** (⇧⌘R). **Rec** in the top bar writes the output to a 32-bit float WAV file, and by default a second file with the dry guitar (DI) for re-amping later. Files are named after the preset and go to `~/Music/CrankUp Recordings`; change the folder in **Settings → Tools**.
+
+**Live mode** (⌘L). A stage view with the preset name in large type, four big scene buttons, previous and next preset, tempo with tap, the looper and the meters. Esc leaves it.
+
+**Favourites and browsing.** The star next to the preset name adds it to **★ Favorites** in the preset browser. ⌘← and ⌘→ step through the factory tones, or through My Presets while one of them is loaded. The browser has a search field that matches names, playing tips, banks and effect names.
+
+## MIDI (macOS)
+
+CrankUp listens to every connected MIDI input; **Settings → MIDI** lists them and shows the last message received.
+- **Effect controls:** right-click a knob and choose **MIDI Learn**, then move a controller. The knob shows its CC number. A mapping belongs to the effect type, so an expression pedal on the Wah Pedal's Position works in every preset that has a Wah Pedal.
+- **Footswitch actions:** in Settings, press **Learn** next to an action (next or previous preset, scenes A to D, bypass, tuner, tap tempo, metronome, looper record, play and undo) and press the switch. An action fires when the value reaches 64, once per press.
+- **Program changes** load your favourites in order (program 1 is the first favourite). Without favourites they load the factory tones in browser order.
 
 ## Presets and impulses
 
@@ -54,7 +80,16 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 
 **Coming from Copperline.** CrankUp was called Copperline up to version 2.2. **Open** still reads `.copper` presets. On first launch CrankUp copies your last chain, audio devices and appearance from Copperline once, and leaves the old folder as it was, so you can delete it. On Windows the CrankUp installer replaces Copperline in Apps and removes its program folder and shortcuts.
 
-To use your own cabinet, select **Cabinet** and load an **IR WAV**. The importer reads PCM 8/16/24/32-bit and float 32/64-bit, and sums stereo to mono. The engine converts the sample rate and uses the first 4096 samples, about 85 ms at 48 kHz.
+The **Cabinet** has five built-in speakers (4×12 Classic, 4×12 Modern, 2×12 Open, 1×12 Combo, 4×10 Vintage) and three microphones (Dynamic, Condenser, Ribbon), all at the same loudness. To use your own cabinet instead, select **Cabinet** and load an **IR WAV**; Speaker and Mic then have no effect. The importer reads PCM 8/16/24/32-bit and float 32/64-bit, and sums stereo to mono. The engine converts the sample rate and uses the first 4096 samples, about 85 ms at 48 kHz.
+
+## New effects in 3.0
+
+- **Tube Amp.** Pick a **Model**: Clean, Chime, Crunch, Drive, Lead, Modern or Metal. **Gain** sets how hard the preamp is pushed; loudness stays about the same across its range, so set the volume with **Master**. Bass, Middle and Treble are flat at 5; Presence lifts or softens the top. Put a Cabinet after it.
+- **Parametric EQ** and **Graphic EQ.** The curve beside the controls shows the response over the live spectrum of the output while monitoring.
+- **Studio Compressor.** Threshold, ratio and knee set how much it compresses; a slow attack lets the pick through. **Mix** below 100% blends the dry signal back in (parallel compression).
+- **Digital Delay.** **Mode** chooses Digital, Analog (darker, gritty repeats), Tape (wow and flutter), Ping-Pong or Reverse. **Mod** adds movement to the repeats and **Spread** widens them.
+- **Hall Reverb.** **Shimmer** feeds the tail an octave up back into the hall. Keep Mix low for chords; turn Decay up for pads.
+- **Spring Reverb**, **Rotary Speaker** (switch Speed between Slow and Fast while you play), **Pitch Shifter**, **Octaver** (single notes on the neck pickup), **Bit Crusher**, **Clean Boost**, **Wah Pedal**, **Volume Pedal** and **Auto Swell** (pick firmly and let each note fade in).
 
 ## Harmonizer
 

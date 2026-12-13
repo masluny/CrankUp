@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Low-latency guitar effects for Windows and macOS.</b><br>
-  18 effects · 54 factory tones · one C++ DSP engine · ASIO and CoreAudio
+  33 effects · 71 factory tones · tuner, looper and scenes · one C++ DSP engine · ASIO and CoreAudio
 </p>
 
 <p align="center">
@@ -24,22 +24,32 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.png" alt="CrankUp on macOS, light and dark appearance" width="900">
+  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Studio themes, with the Tube Amp selected" width="900">
 </p>
 
 ## Why CrankUp
 
 - **Low-latency monitoring.** CrankUp processes effects inside the audio driver's callback without adding another buffer. [See the latency measurements](#latency).
-- **Clean distortion.** Fuzz and Distortion run at eight times the sample rate with anti-derivative anti-aliasing, so aliasing stays near −90 dB even on high notes.
+- **A complete rig.** 33 effects, among them:
+  - a **Tube Amp** with seven voicings from sparkling clean to tight metal, level matched so Gain changes the character and Master the volume;
+  - a **Cabinet** with five built-in speakers and three microphones, or your own impulse;
+  - **Parametric** and **Graphic EQ** drawn over a live spectrum, and a **Studio Compressor** with parallel mix;
+  - a **Digital Delay** with Digital, Analog, Tape, Ping-Pong and Reverse modes that locks to the tempo;
+  - **Hall Reverb** with shimmer, **Spring Reverb**, **Rotary Speaker**, **Pitch Shifter**, **Octaver**, **Bit Crusher**, **Wah** and **Volume** pedals and **Auto Swell**.
+- **Player tools (macOS).** A chromatic tuner, a one-minute looper with overdub, undo, redo, reverse and half speed, a metronome with tap tempo, WAV recording with a dry DI track for re-amping, and a Live mode for the stage.
+- **Scenes and MIDI (macOS).** Four scenes per preset switch values and on/off states without a gap. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
+- **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
+- **Seven themes.** Paper in light or dark, Studio graphite, Midnight navy, Tube Amber, Carbon black for the stage, Arctic and Sandstone.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
-  - A signal path you read left to right.
-  - A round power button on every effect.
-  - Flat knobs.
-  - 54 tones with playing tips, including a Thrash bank for fast downpicked riffs.
-  - My Presets for your own sounds, and filters that find every preset using the effects you pick.
-- **Light and dark.** Follow the system, or pick an appearance in Settings.
+  - A signal path you read left to right; drag a tile to reorder it.
+  - Undo and redo for every change.
+  - 71 tones with playing tips, including an Amp Collection with one tone per amp voicing.
+  - My Presets, favourites, search, and filters that find every preset using the effects you pick.
+
+> [!NOTE]
+> **3.0 on Windows** brings every new effect, the new cabinets and all factory tones. The tuner, looper, metronome, scenes, MIDI, themes and recording are in the macOS app for now.
 
 ## Download
 
@@ -60,21 +70,33 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Screenshots
 
-| macOS · light | macOS · dark |
+| Studio | Midnight | Tube Amber |
+| :---: | :---: | :---: |
+| <img src="docs/theme-studio.png" alt="Studio theme: graphite with an orange accent"> | <img src="docs/theme-midnight.png" alt="Midnight theme with the Hall Reverb"> | <img src="docs/looper.png" alt="Tube Amber theme with the looper overdubbing"> |
+
+| Carbon · Live mode | Arctic | Sandstone |
+| :---: | :---: | :---: |
+| <img src="docs/live.png" alt="Live mode in the Carbon theme: four big scene buttons, tempo and looper"> | <img src="docs/theme-arctic.png" alt="Arctic theme"> | <img src="docs/theme-sand.png" alt="Sandstone theme"> |
+
+| Parametric EQ over the live spectrum | Graphic EQ | Digital Delay synced to the tempo |
+| :---: | :---: | :---: |
+| <img src="docs/parametric-eq.png" alt="Parametric EQ with its response curve"> | <img src="docs/graphic-eq.png" alt="Graphic EQ with seven band sliders"> | <img src="docs/digital-delay.png" alt="Digital Delay with Sync and five modes"> |
+
+| Tuner | Add an effect | Settings: themes |
+| :---: | :---: | :---: |
+| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: seven themes" width="360"> |
+
+| Presets | My Presets | Settings: MIDI |
+| :---: | :---: | :---: |
+| <img src="docs/presets.png" alt="Preset browser with search, favourites and effect filters" width="360"> | <img src="docs/my-presets.png" alt="My Presets with rename, duplicate and delete" width="360"> | <img src="docs/settings-midi.png" alt="MIDI Learn for footswitch actions and effect controls" width="360"> |
+
+| macOS · Paper light | macOS · Paper dark |
 | --- | --- |
-| <img src="docs/macos-light.png" alt="CrankUp on macOS, light"> | <img src="docs/macos-dark.png" alt="CrankUp on macOS, dark"> |
+| <img src="docs/macos-light.png" alt="CrankUp on macOS, Paper light"> | <img src="docs/macos-dark.png" alt="CrankUp on macOS, Paper dark"> |
 
 | Windows · light | Windows · dark |
 | --- | --- |
 | <img src="docs/windows-light.png" alt="CrankUp on Windows, light"> | <img src="docs/windows-dark.png" alt="CrankUp on Windows, dark"> |
-
-| Presets | My Presets |
-| :---: | :---: |
-| <img src="docs/presets.png" alt="Preset browser: categories across the top, effect filters and a grid of presets" width="440"> | <img src="docs/my-presets.png" alt="My Presets with rename, duplicate and delete" width="440"> |
-
-| Harmonizer | Add an effect | Settings |
-| :---: | :---: | :---: |
-| <img src="docs/harmonizer.png" alt="Harmonizer controls: key, scale, voice and mix" width="420"> | <img src="docs/add-effect.png" alt="Effect menu" width="190"> | <img src="docs/settings.png" alt="Settings on macOS: appearance and audio devices" width="300"> |
 
 ## Effects
 
@@ -82,22 +104,37 @@ The [user guide](docs/GUIDE.md) covers:
 | :---: | --- | --- |
 | <img src="docs/effects/noise-gate.png" width="28"> | **Noise Gate** | Silences hiss and hum between phrases |
 | <img src="docs/effects/compressor.png" width="28"> | **Compressor** | Evens out picking dynamics with stereo-linked detection |
+| <img src="docs/effects/studio-compressor.png" width="28"> | **Studio Compressor** | Soft knee, attack, release and a Mix control for parallel compression |
+| <img src="docs/effects/auto-swell.png" width="28"> | **Auto Swell** | Fades every new note in, like a violin bow |
 | <img src="docs/effects/auto-wah.png" width="28"> | **Auto-Wah** | Resonant filter driven by your picking, from envelope filter to nasal wah |
+| <img src="docs/effects/wah-pedal.png" width="28"> | **Wah Pedal** | A classic wah from 350 Hz to 2.2 kHz; map Position to an expression pedal |
+| <img src="docs/effects/octaver.png" width="28"> | **Octaver** | Analog-style divider one and two octaves down, plus a rectified octave up |
+| <img src="docs/effects/pitch-shifter.png" width="28"> | **Pitch Shifter** | Up to two octaves either way; Detune spreads a doubled guitar across the stereo field |
+| <img src="docs/effects/clean-boost.png" width="28"> | **Clean Boost** | Transparent level boost with bass and treble shelves |
 | <img src="docs/effects/overdrive.png" width="28"> | **Overdrive** | Asymmetric drive, or a boost in front of the amp |
 | <img src="docs/effects/distortion.png" width="28"> | **Distortion** | Op-amp gain stage into silicon diodes. **Tight** cuts the lows before the gain for articulate palm mutes |
 | <img src="docs/effects/fuzz.png" width="28"> | **Fuzz** | Two cascaded diode stages with the classic scooped tone stack and a mid control |
 | <img src="docs/effects/amp-head.png" width="28"> | **Amp Head** | Two-stage amplifier with gain and tone controls |
-| <img src="docs/effects/cabinet.png" width="28"> | **Cabinet** | Built-in 4×12, or your own WAV impulse through zero-latency partitioned convolution |
+| <img src="docs/effects/tube-amp.png" width="28"> | **Tube Amp** | Seven voicings (Clean, Chime, Crunch, Drive, Lead, Modern, Metal), up to three oversampled triode stages, bass, middle, treble, presence and a sagging power stage, level matched across Gain |
+| <img src="docs/effects/cabinet.png" width="28"> | **Cabinet** | Five built-in speakers (4×12 Classic and Modern, 2×12 Open, 1×12 Combo, 4×10 Vintage) and three microphones, or your own WAV impulse, through zero-latency partitioned convolution |
 | <img src="docs/effects/three-band-eq.png" width="28"> | **Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
+| <img src="docs/effects/parametric-eq.png" width="28"> | **Parametric EQ** | Low cut, low shelf, two sweepable bells, high shelf and high cut, drawn over the live spectrum |
+| <img src="docs/effects/graphic-eq.png" width="28"> | **Graphic EQ** | Seven octave bands from 100 Hz to 6.4 kHz on sliders |
 | <img src="docs/effects/harmonizer.png" width="28"> | **Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
 | <img src="docs/effects/stereo-chorus.png" width="28"> | **Stereo Chorus** | Two modulated delays with a phase offset between channels |
 | <img src="docs/effects/phaser.png" width="28"> | **Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
 | <img src="docs/effects/flanger.png" width="28"> | **Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
 | <img src="docs/effects/lamp-vibe.png" width="28"> | **Lamp Vibe** | Photocell phase stages driven by a modelled light bulb: chorus at half mix, vibrato at full |
+| <img src="docs/effects/rotary-speaker.png" width="28"> | **Rotary Speaker** | Horn and drum with their own inertia, Doppler shift and two microphones; Slow and Fast |
 | <img src="docs/effects/tremolo.png" width="28"> | **Tremolo** | Smooth volume modulation |
+| <img src="docs/effects/bit-crusher.png" width="28"> | **Bit Crusher** | Word-length and sample-rate reduction with a tone filter |
+| <img src="docs/effects/volume-pedal.png" width="28"> | **Volume Pedal** | Audio-taper volume for swells by hand or expression pedal |
 | <img src="docs/effects/tape-echo.png" width="28"> | **Tape Echo** | Echo whose repeats grow darker |
+| <img src="docs/effects/digital-delay.png" width="28"> | **Digital Delay** | Up to 2 s, synced to the tempo as a note value, in Digital, Analog, Tape, Ping-Pong and Reverse modes. The repeats ring out when you switch it off |
 | <img src="docs/effects/room-reverb.png" width="28"> | **Room Reverb** | Stereo room reverb |
 | <img src="docs/effects/plate-reverb.png" width="28"> | **Plate Reverb** | Dense modulated plate with pre-delay and a low cut. The tail rings out when you switch it off |
+| <img src="docs/effects/hall-reverb.png" width="28"> | **Hall Reverb** | Eight-line feedback network with modulation, up to 20 s, and Shimmer that adds a rising octave |
+| <img src="docs/effects/spring-reverb.png" width="28"> | **Spring Reverb** | Two dispersive springs for surf drip and amp-tank bounce |
 
 ## Under the hood
 
@@ -115,7 +152,23 @@ The [user guide](docs/GUIDE.md) covers:
 | Switching | S-curve crossfade, so effects switch on and off without clicks |
 | CPU on a MacBook Air M4 | Fuzz, the heaviest, takes 12 µs of a 667 µs buffer. The whole chain of newer effects plus amp and cabinet stays under 12% of the buffer |
 
-`tone_probe` renders all 54 factory tones at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
+[`engine/tests/pro_tests.cpp`](engine/tests/pro_tests.cpp) measures the 3.0 effects and player tools the same way:
+
+| Measurement | Result |
+| --- | --- |
+| Stability | 720 renders at random and extreme settings and four sample rates stay finite and bounded |
+| First response to an impulse | Sample 0 for every 3.0 effect except the Tube Amp (sample 3, its oversampler) and the Rotary Speaker (sample 2, its crossover) |
+| Tube Amp | All seven voicings within 0.1 dB of the dry guitar's loudness across the whole Gain range. Aliasing 52 to 62 dB below the signal at full Metal gain |
+| Cabinets | All fifteen speaker and microphone pairs within 0.1 dB of the 2.x cabinet |
+| Hall Reverb | Measured decay within 1% of the setting from 1 to 8 s; at full shimmer and 20 s the tail stays bounded and dies away |
+| Digital Delay | Echo time exact to the sample; Ping-Pong starts on the left; the repeats ring out after switching off |
+| Pitch | Pitch Shifter lands on the interval; the Octaver divides a held note by two |
+| Tuner | Within 0.25 cent from low B (41 Hz) to B5 (988 Hz) |
+| Looper | Overdub, undo, redo, reverse, stop and clear; an undone layer stays out after a new overdub |
+| Metronome | Clicks land within one sample of the beat |
+| CPU on a MacBook Air M4 | Tube Amp, the heaviest, takes 6 µs of a 667 µs buffer; the macOS host check runs eleven heavy effects at a 32-sample buffer with a 17% peak load |
+
+`tone_probe` renders all 71 factory tones at three input levels and enforces a loudness budget, so switching presets never jumps in volume.
 
 <p align="center">
   <picture>
@@ -138,15 +191,16 @@ At a **32-sample buffer**, a Focusrite Scarlett Solo measured **3.061 ms round t
 
 | Bank | Tones |
 | --- | --- |
+| Amp Collection | Glass Clean, Chime Cascade, Stack Crunch, Hot Channel, Singing Lead, Modern Chug, Metal Grid |
 | Vocal Melodies | Neon Vocal, Velvet Falsetto, Radio Double, Arena Voice, Amber Legato, Unison Glass, Neon Afterglow, Answering Voice |
-| Space & Ambient | Orbital Drift, Pulsar Steps, Europa Ice, Deep Space Swell, Parallax 3:2, Gravity Well, Tidal Relay, Lunar Harmonics, Halo Plate, Octave Halo |
-| Clean & Groove | Linen & Steel, Pocket Sixteen, Last Table, Split-Coil Chime, Liquid Chords |
-| Blues & Crunch | Borderline Breakup, Copper Slide, Dust Bowl Trem, Garage Broadcast, Orange Swirl |
-| Metal & Riffs | Gallop ’84, Bay Downstroke, Low String Brake, Doom Lantern, Jet Stream |
+| Space & Ambient | Orbital Drift, Pulsar Steps, Europa Ice, Deep Space Swell, Parallax 3:2, Gravity Well, Tidal Relay, Lunar Harmonics, Halo Plate, Octave Halo, Shimmer Cathedral, Backwards Dream |
+| Clean & Groove | Linen & Steel, Pocket Sixteen, Last Table, Split-Coil Chime, Liquid Chords, Doubled Clean |
+| Blues & Crunch | Borderline Breakup, Copper Slide, Dust Bowl Trem, Garage Broadcast, Orange Swirl, Spring Blues |
+| Metal & Riffs | Gallop ’84, Bay Downstroke, Low String Brake, Doom Lantern, Jet Stream, Djent Precision |
 | Thrash | Thrash Rhythm, Machine Downpick, Twin Harmony Lead, Clean Interlude, Twin Lead Thirds |
-| Indie & Vintage | Sunroom Slap, Dotted Wire, Cassette Double, Canyon Twang |
-| Fuzz & Psychedelia | Lamp Smoke, Velvet Sustain, Wall of Static, Garage Sputter |
-| Funk & Filters | Quack Sixteen, Talking Lead, Low Envelope, Glass Phase |
+| Indie & Vintage | Sunroom Slap, Dotted Wire, Cassette Double, Canyon Twang, Surf Spring, Rotary Organ |
+| Fuzz & Psychedelia | Lamp Smoke, Velvet Sustain, Wall of Static, Garage Sputter, Octave Up Fuzz, Lo-Fi Synth |
+| Funk & Filters | Quack Sixteen, Talking Lead, Low Envelope, Glass Phase, Cocked Wah Crunch |
 | Classic Tones | British Crunch, Glass Chorus, Iron Rhythm, Midnight Lead |
 
 Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/Presets` on macOS and `%LOCALAPPDATA%\CrankUp\Presets` on Windows), where you can rename, duplicate, export and delete them. Presets are `.crankup` XML files and open on both systems. They have their own icon in Finder and Explorer, and a double-click opens them in CrankUp. Presets saved as `.copper` by earlier versions still open.
@@ -167,7 +221,7 @@ swift run --package-path macos CrankUp    # run during development
 ```
 
 On every push, [GitHub Actions](.github/workflows/build.yml) runs on Windows and macOS:
-- the DSP quality tests
+- the DSP quality tests, including the 3.0 effects, looper, metronome and tuner
 - the factory-tone loudness checks
 - a simulated ASIO driver
 - the CoreAudio host check
