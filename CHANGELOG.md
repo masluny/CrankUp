@@ -16,7 +16,7 @@ The biggest update since 2.0. New effects come to both apps; the player tools, s
 - Effects can have up to eight controls (two rows of knobs; sliders for the Graphic EQ).
 
 **macOS**
-- **Thirteen themes:** Paper (light or dark), Deep Ocean, and the published palettes of Dracula, Nord, Catppuccin Mocha and Latte, Tokyo Night, Gruvbox and Gruvbox Light, Rosé Pine and Rosé Pine Dawn, Everforest and Solarized Light.
+- **29 themes:** Paper (light or dark) and the published palettes of popular editor themes. Dark: Deep Ocean, Dracula, Nord, Catppuccin Mocha, Tokyo Night, Gruvbox, Rosé Pine, Everforest, One Dark, Monokai Pro, Kanagawa, Synthwave ’84, Night Owl, Poimandres, GitHub Dimmed and Vesper. Light: Catppuccin Latte, Rosé Pine Dawn, Solarized Light, Gruvbox Light, GitHub Light, One Light, Tokyo Night Light, Nord Light, Everforest Light, Kanagawa Lotus, Flexoki Light and Light Owl.
 - **Scenes A to D** in every preset, switched with ⌘1 to ⌘4: versions of one preset that switch without a gap, or, chosen per preset, a preset of its own in each scene. Loading a preset then fills only the current scene. Scenes can be turned off; the window then holds one plain preset, named after what it plays.
 - **Undo and redo** for every change.
 - **Tempo** per preset with **tap tempo** and a **metronome**; the Digital Delay syncs to it.

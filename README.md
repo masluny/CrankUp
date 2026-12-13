@@ -40,7 +40,7 @@
 - **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches; or turn scenes off. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
-- **Thirteen themes.** Paper in light or dark, Deep Ocean, and the palettes of popular editor themes: Dracula, Nord, Catppuccin Mocha and Latte, Tokyo Night, Gruvbox and Gruvbox Light, Rosé Pine and Rosé Pine Dawn, Everforest and Solarized Light.
+- **29 themes.** Paper in light or dark, and the published palettes of popular editor themes. Dark: Deep Ocean, Dracula, Nord, Catppuccin Mocha, Tokyo Night, Gruvbox, Rosé Pine, Everforest, One Dark, Monokai Pro, Kanagawa, Synthwave ’84, Night Owl, Poimandres, GitHub Dimmed and Vesper. Light: Catppuccin Latte, Rosé Pine Dawn, Solarized Light, Gruvbox Light, GitHub Light, One Light, Tokyo Night Light, Nord Light, Everforest Light, Kanagawa Lotus, Flexoki Light and Light Owl.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
@@ -78,9 +78,13 @@ The [user guide](docs/GUIDE.md) covers:
 | :---: | :---: | :---: |
 | <img src="docs/looper.png" alt="Gruvbox theme with the looper overdubbing"> | <img src="docs/theme-nord.png" alt="Nord theme"> | <img src="docs/theme-rosepine.png" alt="Rosé Pine theme"> |
 
-| Everforest | Deep Ocean | Catppuccin Latte |
+| Synthwave ’84 | Vesper | Deep Ocean |
 | :---: | :---: | :---: |
-| <img src="docs/theme-everforest.png" alt="Everforest theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> | <img src="docs/theme-latte.png" alt="Catppuccin Latte theme"> |
+| <img src="docs/theme-synthwave.png" alt="Synthwave ’84 theme"> | <img src="docs/theme-vesper.png" alt="Vesper theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
+
+| Catppuccin Latte | Flexoki Light | GitHub Light |
+| :---: | :---: | :---: |
+| <img src="docs/theme-latte.png" alt="Catppuccin Latte theme"> | <img src="docs/theme-flexoki.png" alt="Flexoki Light theme"> | <img src="docs/theme-githubLight.png" alt="GitHub Light theme"> |
 
 | Parametric EQ over the live spectrum | Graphic EQ | Digital Delay synced to the tempo |
 | :---: | :---: | :---: |
@@ -88,7 +92,7 @@ The [user guide](docs/GUIDE.md) covers:
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: thirteen themes, dark and light" width="300"> |
+| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 29 themes, dark and light" width="300"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |

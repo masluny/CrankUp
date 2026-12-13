@@ -8,10 +8,13 @@ struct Tokens {
 
 /// Colour themes. Paper follows the light/dark appearance; the others have one fixed look.
 /// Apart from Paper and Deep Ocean they follow the published palettes of popular editor themes
-/// (Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine, Everforest, Solarized), mapped onto
+/// (Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, Rosé Pine, Everforest, Solarized, One Dark and One Light,
+/// Monokai Pro, Kanagawa, Synthwave '84, Night Owl and Light Owl, Poimandres, GitHub, Vesper, Flexoki), mapped onto
 /// CrankUp's tokens: base and layers, text levels, one accent, red for clipping.
 enum Theme: String, CaseIterable, Identifiable {
-    case paper, ocean, dracula, nord, mocha, tokyo, gruvbox, rosepine, everforest, latte, dawn, solarized, gruvboxLight
+    case paper, ocean, dracula, nord, mocha, tokyo, gruvbox, rosepine, everforest,
+         oneDark, monokai, kanagawa, synthwave, nightOwl, poimandres, githubDimmed, vesper,
+         latte, dawn, solarized, gruvboxLight, githubLight, oneLight, tokyoDay, nordLight, everforestLight, lotus, flexoki, lightOwl
     var id: String { rawValue }
     enum Scheme { case adaptive, light, dark }
 
@@ -42,12 +45,28 @@ enum Theme: String, CaseIterable, Identifiable {
         case .dawn: "Rosé Pine Dawn"
         case .solarized: "Solarized Light"
         case .gruvboxLight: "Gruvbox Light"
+        case .oneDark: "One Dark"
+        case .monokai: "Monokai Pro"
+        case .kanagawa: "Kanagawa"
+        case .synthwave: "Synthwave ’84"
+        case .nightOwl: "Night Owl"
+        case .poimandres: "Poimandres"
+        case .githubDimmed: "GitHub Dimmed"
+        case .vesper: "Vesper"
+        case .githubLight: "GitHub Light"
+        case .oneLight: "One Light"
+        case .tokyoDay: "Tokyo Night Light"
+        case .nordLight: "Nord Light"
+        case .everforestLight: "Everforest Light"
+        case .lotus: "Kanagawa Lotus"
+        case .flexoki: "Flexoki Light"
+        case .lightOwl: "Light Owl"
         }
     }
     var scheme: Scheme {
         switch self {
         case .paper: .adaptive
-        case .latte, .dawn, .solarized, .gruvboxLight: .light
+        case .latte, .dawn, .solarized, .gruvboxLight, .githubLight, .oneLight, .tokyoDay, .nordLight, .everforestLight, .lotus, .flexoki, .lightOwl: .light
         default: .dark
         }
     }
@@ -66,6 +85,22 @@ enum Theme: String, CaseIterable, Identifiable {
         case .dawn: Theme.dawnLight
         case .solarized: Theme.solarizedLight
         case .gruvboxLight: Theme.gruvboxLightTokens
+        case .oneDark: Theme.oneDarkTokens
+        case .monokai: Theme.monokaiPro
+        case .kanagawa: Theme.kanagawaWave
+        case .synthwave: Theme.synthwave84
+        case .nightOwl: Theme.nightOwlTokens
+        case .poimandres: Theme.poimandresTokens
+        case .githubDimmed: Theme.githubDimmedTokens
+        case .vesper: Theme.vesperTokens
+        case .githubLight: Theme.githubLightTokens
+        case .oneLight: Theme.oneLightTokens
+        case .tokyoDay: Theme.tokyoDayTokens
+        case .nordLight: Theme.nordLightTokens
+        case .everforestLight: Theme.everforestLightTokens
+        case .lotus: Theme.lotusTokens
+        case .flexoki: Theme.flexokiTokens
+        case .lightOwl: Theme.lightOwlTokens
         }
     }
     /// The appearance AppKit should use for menus, popovers and sheets.
@@ -138,6 +173,78 @@ enum Theme: String, CaseIterable, Identifiable {
     static let gruvboxLightTokens = Tokens(paper: 0xF2E5BC, surface: 0xFBF1C7, raised: 0xF9F5D7, well: 0xEBDBB2, line: 0xD5C4A1, ink: 0x3C3836, ink2: 0x665C54,
                                            ink3: 0x928374, accent: 0xAF3A03, accentSoft: 0xF0D9B5, clip: 0x9D0006, onInk: 0xFBF1C7, onAccent: 0xFBF1C7,
                                            disc: 0xFBF1C7, discEdge: 0xBDAE93, shadow: 0x3C3836, knob: 0xF9F5D7)
+
+    // One Dark: bg #282C34, darker #21252B, selection #3E4452, fg #ABB2BF, comment #5C6370, blue #61AFEF, red #E06C75.
+    static let oneDarkTokens = Tokens(paper: 0x21252B, surface: 0x282C34, raised: 0x31353F, well: 0x2C313A, line: 0x3E4452, ink: 0xD7DAE0, ink2: 0xABB2BF,
+                                      ink3: 0x5C6370, accent: 0x61AFEF, accentSoft: 0x223548, clip: 0xE06C75, onInk: 0x282C34, onAccent: 0x1B1F27,
+                                      disc: 0x31353F, discEdge: 0x4B5263, shadow: 0x000000, knob: 0xD7DAE0)
+    // Monokai Pro: #221F22 #2D2A2E #403E41 #5B595C #727072 #C1C0C0 #FCFCFA, yellow #FFD866, red #FF6188.
+    static let monokaiPro = Tokens(paper: 0x221F22, surface: 0x2D2A2E, raised: 0x3B383C, well: 0x343135, line: 0x48464A, ink: 0xFCFCFA, ink2: 0xC1C0C0,
+                                   ink3: 0x727072, accent: 0xFFD866, accentSoft: 0x4A4129, clip: 0xFF6188, onInk: 0x2D2A2E, onAccent: 0x2D2A2E,
+                                   disc: 0x403E41, discEdge: 0x5B595C, shadow: 0x000000, knob: 0xFCFCFA)
+    // Kanagawa (wave): sumiInk #16161D #1F1F28 #2A2A37 #363646 #54546D, fujiWhite #DCD7BA, oldWhite #C8C093, fujiGray #727169,
+    // crystalBlue #7E9CD8, waveRed #E46876.
+    static let kanagawaWave = Tokens(paper: 0x16161D, surface: 0x1F1F28, raised: 0x2A2A37, well: 0x24242F, line: 0x363646, ink: 0xDCD7BA, ink2: 0xC8C093,
+                                     ink3: 0x727169, accent: 0x7E9CD8, accentSoft: 0x263047, clip: 0xE46876, onInk: 0x1F1F28, onAccent: 0x16161D,
+                                     disc: 0x2A2A37, discEdge: 0x54546D, shadow: 0x000000, knob: 0xDCD7BA)
+    // Synthwave '84: editor #262335, sidebar #241B2F, comment #848BBD, pink #FF7EDB, red #FE4450.
+    static let synthwave84 = Tokens(paper: 0x1C1726, surface: 0x262335, raised: 0x34294F, well: 0x2A2139, line: 0x3B3155, ink: 0xF4EEFF, ink2: 0xB6B1D1,
+                                    ink3: 0x848BBD, accent: 0xFF7EDB, accentSoft: 0x4A2547, clip: 0xFE4450, onInk: 0x262335, onAccent: 0x241B2F,
+                                    disc: 0x34294F, discEdge: 0x495495, shadow: 0x000000, knob: 0xF4EEFF)
+    // Night Owl: bg #011627, highlight #0B2942, selection #1D3B53, fg #D6DEEB, sidebar text #89A4BB, comment #637777,
+    // purple #C792EA, red #EF5350.
+    static let nightOwlTokens = Tokens(paper: 0x010E1A, surface: 0x011627, raised: 0x0B2942, well: 0x0B253A, line: 0x1D3B53, ink: 0xD6DEEB, ink2: 0x89A4BB,
+                                       ink3: 0x637777, accent: 0xC792EA, accentSoft: 0x2E2445, clip: 0xEF5350, onInk: 0x011627, onAccent: 0x011627,
+                                       disc: 0x0B2942, discEdge: 0x2A4A63, shadow: 0x000000, knob: 0xD6DEEB)
+    // Poimandres: bg #1B1E28, darker #171922, selection #252B37, border #303340, fg #E4F0FB, text #A6ACCD, comment #767C9D,
+    // teal #5DE4C7, pink-red #D0679D.
+    static let poimandresTokens = Tokens(paper: 0x171922, surface: 0x1B1E28, raised: 0x252B37, well: 0x222631, line: 0x303340, ink: 0xE4F0FB, ink2: 0xA6ACCD,
+                                         ink3: 0x767C9D, accent: 0x5DE4C7, accentSoft: 0x1C3A39, clip: 0xD0679D, onInk: 0x1B1E28, onAccent: 0x171922,
+                                         disc: 0x252B37, discEdge: 0x506477, shadow: 0x000000, knob: 0xE4F0FB)
+    // GitHub dark dimmed: canvas #22272E, overlay #2D333B, inset #1C2128, border #444C56, fg #ADBAC7, muted #768390,
+    // accent #539BF5, danger #E5534B.
+    static let githubDimmedTokens = Tokens(paper: 0x1C2128, surface: 0x22272E, raised: 0x2D333B, well: 0x282E36, line: 0x444C56, ink: 0xCDD9E5, ink2: 0xADBAC7,
+                                           ink3: 0x768390, accent: 0x539BF5, accentSoft: 0x23354D, clip: 0xE5534B, onInk: 0x22272E, onAccent: 0x1C2128,
+                                           disc: 0x2D333B, discEdge: 0x545D68, shadow: 0x000000, knob: 0xCDD9E5)
+    // Vesper: bg #101010, line highlight #181818, selection #1E1E1E, fg #FFFFFF, secondary #A0A0A0, peach #FFC799, error #FF8080.
+    static let vesperTokens = Tokens(paper: 0x101010, surface: 0x161616, raised: 0x232323, well: 0x1C1C1C, line: 0x282828, ink: 0xFFFFFF, ink2: 0xA0A0A0,
+                                     ink3: 0x6E6E6E, accent: 0xFFC799, accentSoft: 0x3A2E24, clip: 0xFF8080, onInk: 0x101010, onAccent: 0x101010,
+                                     disc: 0x232323, discEdge: 0x3A3A3A, shadow: 0x000000, knob: 0xF5F5F5)
+    // GitHub light (Primer): canvas #FFFFFF, subtle #F6F8FA, border #D0D7DE, fg #1F2328, muted #59636E, accent #0969DA, danger #CF222E.
+    static let githubLightTokens = Tokens(paper: 0xF6F8FA, surface: 0xFFFFFF, raised: 0xFFFFFF, well: 0xEAEEF2, line: 0xD0D7DE, ink: 0x1F2328, ink2: 0x59636E,
+                                          ink3: 0x8C959F, accent: 0x0969DA, accentSoft: 0xDDF4FF, clip: 0xCF222E, onInk: 0xFFFFFF, onAccent: 0xFFFFFF,
+                                          disc: 0xF6F8FA, discEdge: 0xD0D7DE, shadow: 0x1F2328, knob: 0xFFFFFF)
+    // One Light: bg #FAFAFA, sidebar #EAEAEB, line #E5E5E6, fg #383A42, #696C77, comment #A0A1A7, purple #A626A4, red #E45649.
+    static let oneLightTokens = Tokens(paper: 0xEAEAEB, surface: 0xFAFAFA, raised: 0xFFFFFF, well: 0xE5E5E6, line: 0xDBDBDC, ink: 0x383A42, ink2: 0x696C77,
+                                       ink3: 0xA0A1A7, accent: 0xA626A4, accentSoft: 0xF3DDF2, clip: 0xE45649, onInk: 0xFAFAFA, onAccent: 0xFFFFFF,
+                                       disc: 0xFAFAFA, discEdge: 0xD3D3D4, shadow: 0x383A42, knob: 0xFFFFFF)
+    // Tokyo Night Light (VS Code): editor #E6E7ED, sidebar #D5D6DB, fg #343B58, comment #9699A3, blue #34548A, red #8C4351.
+    static let tokyoDayTokens = Tokens(paper: 0xD5D6DB, surface: 0xE6E7ED, raised: 0xF0F1F5, well: 0xDCDDE3, line: 0xCBCCD3, ink: 0x343B58, ink2: 0x4C5068,
+                                       ink3: 0x9699A3, accent: 0x34548A, accentSoft: 0xD5DCEA, clip: 0x8C4351, onInk: 0xE6E7ED, onAccent: 0xFFFFFF,
+                                       disc: 0xF0F1F5, discEdge: 0xB5B7C2, shadow: 0x343B58, knob: 0xFFFFFF)
+    // Nord, bright: Snow Storm #ECEFF4 #E5E9F0 #D8DEE9 as backgrounds, Polar Night #2E3440 #4C566A as text, Frost #5E81AC, red #BF616A.
+    static let nordLightTokens = Tokens(paper: 0xE5E9F0, surface: 0xECEFF4, raised: 0xF6F8FB, well: 0xDEE3EB, line: 0xD8DEE9, ink: 0x2E3440, ink2: 0x4C566A,
+                                        ink3: 0x7B88A1, accent: 0x5E81AC, accentSoft: 0xD9E3EE, clip: 0xBF616A, onInk: 0xECEFF4, onAccent: 0xFFFFFF,
+                                        disc: 0xF6F8FB, discEdge: 0xC5CDDA, shadow: 0x2E3440, knob: 0xFFFFFF)
+    // Everforest light (medium): bg0 #FDF6E3, bg1 #F4F0D9, bg2 #EFEBD4, bg4 #E0DCC7, bg5 #BDC3AF, fg #5C6A72, grey2 #829181,
+    // grey0 #A6B0A0, aqua #35A77C (deepened to #26805E so small labels stay legible), red #F85552.
+    static let everforestLightTokens = Tokens(paper: 0xEFEBD4, surface: 0xFDF6E3, raised: 0xFFFBEF, well: 0xF4F0D9, line: 0xE0DCC7, ink: 0x5C6A72, ink2: 0x829181,
+                                              ink3: 0xA6B0A0, accent: 0x26805E, accentSoft: 0xE1EFE3, clip: 0xF85552, onInk: 0xFDF6E3, onAccent: 0xFFFFFF,
+                                              disc: 0xFDF6E3, discEdge: 0xBDC3AF, shadow: 0x5C6A72, knob: 0xFFFFFF)
+    // Kanagawa lotus: lotusWhite #D5CEA3 #DCD5AC #E5DDB0 #F2ECBC #E7DBA0, lotusInk #545464, lotusGray #716E61 #8A8980,
+    // lotusViolet #624C83, lotusRed #C84053.
+    static let lotusTokens = Tokens(paper: 0xE5DDB0, surface: 0xF2ECBC, raised: 0xF7F2CE, well: 0xE7DBA0, line: 0xDCD5AC, ink: 0x545464, ink2: 0x716E61,
+                                    ink3: 0x8A8980, accent: 0x624C83, accentSoft: 0xE2D8E4, clip: 0xC84053, onInk: 0xF2ECBC, onAccent: 0xF2ECBC,
+                                    disc: 0xF7F2CE, discEdge: 0xD5CEA3, shadow: 0x545464, knob: 0xFFFDF0)
+    // Flexoki light: paper #FFFCF0, bg-2 #F2F0E5, ui #E6E4D9 #DAD8CE #CECDC3, tx-3 #B7B5AC, tx-2 #6F6E69, tx #100F0F,
+    // cyan #24837B, red #AF3029.
+    static let flexokiTokens = Tokens(paper: 0xF2F0E5, surface: 0xFFFCF0, raised: 0xFFFEF8, well: 0xE6E4D9, line: 0xDAD8CE, ink: 0x100F0F, ink2: 0x6F6E69,
+                                      ink3: 0xB7B5AC, accent: 0x24837B, accentSoft: 0xDDEEEA, clip: 0xAF3029, onInk: 0xFFFCF0, onAccent: 0xFFFCF0,
+                                      disc: 0xFFFCF0, discEdge: 0xCECDC3, shadow: 0x100F0F, knob: 0xFFFFFF)
+    // Light Owl: bg #FBFBFB, selection #E0E0E0, fg #403F53, comment #989FB1, purple #994CC3, red #DE3D3B.
+    static let lightOwlTokens = Tokens(paper: 0xF0F0F0, surface: 0xFBFBFB, raised: 0xFFFFFF, well: 0xE8E8E8, line: 0xD9D9D9, ink: 0x403F53, ink2: 0x60627A,
+                                       ink3: 0x989FB1, accent: 0x994CC3, accentSoft: 0xEFE2F6, clip: 0xDE3D3B, onInk: 0xFBFBFB, onAccent: 0xFFFFFF,
+                                       disc: 0xFBFBFB, discEdge: 0xD0D0D8, shadow: 0x403F53, knob: 0xFFFFFF)
 }
 
 /// A small preview of a theme for the Settings gallery: paper, a tile, a knob arc and the accent.
