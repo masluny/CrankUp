@@ -455,10 +455,11 @@ class App {
                 int kind=k;bool on=kinds.Contains(kind);string name=EffectType.All[kind].Name;
                 bool possible=on||Matching(here,new HashSet<int>(kinds){kind}).Count>0;
                 var content=new StackPanel{Orientation=Orientation.Horizontal};
-                var swatch=Swatch(EffectType.All[kind],16);swatch.ToolTip=null;swatch.Margin=new Thickness(0,0,6,0);content.Children.Add(swatch);
-                content.Children.Add(new TextBlock{Text=name,FontSize=12,FontWeight=FontWeights.Medium});
+                // 33 effects since 3.0: nine narrow columns, names trimmed if they must be.
+                var swatch=Swatch(EffectType.All[kind],14);swatch.ToolTip=null;swatch.Margin=new Thickness(0,0,5,0);content.Children.Add(swatch);
+                content.Children.Add(new TextBlock{Text=name,FontSize=11,FontWeight=FontWeights.Medium,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=78});
                 content.HorizontalAlignment=HorizontalAlignment.Center;
-                var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(3),Padding=new Thickness(8,0,8,0),HorizontalAlignment=HorizontalAlignment.Stretch};
+                var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(2),Padding=new Thickness(5,0,5,0),HorizontalAlignment=HorizontalAlignment.Stretch};
                 chip.ToolTip=on?"Show presets with or without "+name:"Show only presets that use "+name;
                 System.Windows.Automation.AutomationProperties.SetName(chip,name);
                 chip.Click+=delegate{if(on)kinds.Remove(kind);else kinds.Add(kind);refresh();};
