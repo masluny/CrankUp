@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Neon City themes, with the Tube Amp selected" width="900">
+  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Studio themes, with the Tube Amp selected" width="900">
 </p>
 
 ## Why CrankUp
@@ -40,7 +40,7 @@
 - **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches; or turn scenes off. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
-- **28 themes.** Paper in light or dark, Deep Ocean, and 26 two-tone themes: a tinted background and two accents that meet in gradients on the knobs, switches and signal chain. Dark: Deep Ocean, Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism.
+- **36 themes.** Paper in light or dark; eight classic themes with one accent: Studio, Session, Midnight, Tube Amber, Carbon, Deep Ocean, Arctic and Sandstone (Session follows the grey-and-orange look of a popular DAW); and 27 vivid two-tone themes whose two accents meet in gradients on the knobs, switches and signal chain. Dark: Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
@@ -70,21 +70,21 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Screenshots
 
-| Neon City | Vaporwave · a preset in each scene | Galaxy · Live mode |
+| Studio | Session | Neon City |
 | :---: | :---: | :---: |
-| <img src="docs/theme-neon.png" alt="Neon City theme"> | <img src="docs/song-rig.png" alt="Vaporwave theme with a different preset in each scene"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
+| <img src="docs/theme-studio.png" alt="Studio theme: graphite with an orange accent"> | <img src="docs/theme-session.png" alt="Session theme: grey panels, an orange accent and green meters"> | <img src="docs/theme-neon.png" alt="Neon City theme"> |
 
-| Sunset · looper | Aurora | Royal |
+| Studio · a preset in each scene | Midnight · looper | Session · Live mode |
 | :---: | :---: | :---: |
-| <img src="docs/looper.png" alt="Sunset theme with the looper overdubbing"> | <img src="docs/theme-aurora.png" alt="Aurora theme"> | <img src="docs/theme-royal.png" alt="Royal theme"> |
+| <img src="docs/song-rig.png" alt="Studio theme with a different preset in each scene"> | <img src="docs/looper.png" alt="Midnight theme with the looper overdubbing"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
 
-| Lava | Peacock | Deep Ocean |
+| Aurora | Lava | Deep Ocean |
 | :---: | :---: | :---: |
-| <img src="docs/theme-lava.png" alt="Lava theme"> | <img src="docs/theme-peacock.png" alt="Peacock theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
+| <img src="docs/theme-aurora.png" alt="Aurora theme"> | <img src="docs/theme-lava.png" alt="Lava theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
 
-| Coral Reef | Lilac | Tangerine |
+| Royal | Coral Reef | Tangerine |
 | :---: | :---: | :---: |
-| <img src="docs/theme-reef.png" alt="Coral Reef theme"> | <img src="docs/theme-lilac.png" alt="Lilac theme"> | <img src="docs/theme-tangerine.png" alt="Tangerine theme"> |
+| <img src="docs/theme-royal.png" alt="Royal theme"> | <img src="docs/theme-reef.png" alt="Coral Reef theme"> | <img src="docs/theme-tangerine.png" alt="Tangerine theme"> |
 
 | Parametric EQ over the live spectrum | Graphic EQ | Digital Delay synced to the tempo |
 | :---: | :---: | :---: |
@@ -92,7 +92,7 @@ The [user guide](docs/GUIDE.md) covers:
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 28 themes, dark and light" width="300"> |
+| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 36 themes in classic, vivid dark and vivid light groups" width="300"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |

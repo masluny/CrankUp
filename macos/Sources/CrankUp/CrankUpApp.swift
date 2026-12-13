@@ -53,7 +53,10 @@ struct CrankUpApp: App {
             }
             CommandGroup(after: .toolbar) {
                 Picker("Theme", selection: Binding(get: { studio.theme }, set: { studio.theme = $0 })) {
-                    ForEach(Theme.allCases) { Text($0.title).tag($0) }
+                    ForEach(Theme.groups.indices, id: \.self) { g in
+                        if g > 0 { Divider() }
+                        ForEach(Theme.groups[g].themes) { Text($0.title).tag($0) }
+                    }
                 }
                 Picker("Appearance", selection: Binding(get: { studio.appearance }, set: { studio.appearance = $0 })) {
                     ForEach(Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -223,8 +226,8 @@ struct CrankUpApp: App {
         }
         let song = Studio(restore: false)
         song.replaceAll(songRig()); song.rig.switchScene(to: 2); song.selected = 1
-        song.theme = .vaporwave
-        themed(.vaporwave, ContentView().environment(song), size, "macos-song-rig.png")
+        song.theme = .studio
+        themed(.studio, ContentView().environment(song), size, "macos-song-rig.png")
         let delay = demo("Ambient Swell", ambientChain, select: 4)
         themed(.paper, ContentView().environment(delay), size, "macos-digital-delay.png")
         let hall = demo("Ambient Swell", ambientChain, select: 5)
@@ -245,16 +248,16 @@ struct CrankUpApp: App {
         loop.audio.simulate(looper: Audio.LooperStatus(state: .overdubbing, length: 8.0, position: 5.2, layers: 3, canUndo: true),
                             input: -16, output: -13, beat: 2, load: 0.05)
         loop.audio.metronomeOn = true
-        loop.theme = .sunset
-        themed(.sunset, ContentView().environment(loop), size, "macos-looper.png")
+        loop.theme = .midnight
+        themed(.midnight, ContentView().environment(loop), size, "macos-looper.png")
         loop.audio.metronomeOn = false; loop.showLooper = false
         // Live mode.
         let live = Studio(restore: false)
         live.replaceAll(songRig()); live.rig.switchScene(to: 2)
         live.showLive = true
         live.audio.simulate(looper: Audio.LooperStatus(state: .playing, length: 12, position: 3.5, layers: 2, canUndo: true), input: -15, output: -12)
-        live.theme = .galaxy
-        themed(.galaxy, ContentView().environment(live), size, "macos-live.png")
+        live.theme = .session
+        themed(.session, ContentView().environment(live), size, "macos-live.png")
         // Tuner.
         let tuner = Studio(restore: false)
         tuner.audio.simulate(pitch: 110.6)
@@ -266,7 +269,7 @@ struct CrankUpApp: App {
         set.midi.setBindings([MidiBinding(cc: 11, target: .dial(kind: 30, index: 0)), MidiBinding(cc: 80, target: .action(.sceneA)),
                               MidiBinding(cc: 81, target: .action(.sceneB)), MidiBinding(cc: 64, target: .action(.looperRecord))])
         let sheet = CGSize(width: 780, height: 640)
-        themed(.paper, SettingsSheet(initialTab: .look, height: 1290).environment(set), CGSize(width: 780, height: 1290), "macos-settings-themes.png")
+        themed(.paper, SettingsSheet(initialTab: .look, height: 1560).environment(set), CGSize(width: 780, height: 1560), "macos-settings-themes.png")
         themed(.paper, SettingsSheet(initialTab: .midi).environment(set), sheet, "macos-settings-midi.png")
         themed(.paper, SettingsSheet(initialTab: .tools).environment(set), sheet, "macos-settings-tools.png")
         themed(.paper, EffectPicker { _ in }, CGSize(width: 600, height: 640), "macos-effect-picker.png")

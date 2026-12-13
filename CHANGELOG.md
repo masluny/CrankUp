@@ -16,7 +16,7 @@ The biggest update since 2.0. New effects come to both apps; the player tools, s
 - Effects can have up to eight controls (two rows of knobs; sliders for the Graphic EQ).
 
 **macOS**
-- **28 themes:** Paper (light or dark), Deep Ocean and 26 two-tone themes with gradients on the knobs, switches and signal chain. Dark: Deep Ocean, Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism.
+- **36 themes:** Paper (light or dark); eight classic one-accent themes (Studio, Session, Midnight, Tube Amber, Carbon, Deep Ocean, Arctic and Sandstone, Session after the grey-and-orange look of a popular DAW); and 27 vivid two-tone themes with gradients on the knobs, switches and signal chain. Dark: Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism.
 - **Scenes A to D** in every preset, switched with ⌘1 to ⌘4: versions of one preset that switch without a gap, or, chosen per preset, a preset of its own in each scene. Loading a preset then fills only the current scene. Scenes can be turned off; the window then holds one plain preset, named after what it plays.
 - **Undo and redo** for every change.
 - **Tempo** per preset with **tap tempo** and a **metronome**; the Digital Delay syncs to it.

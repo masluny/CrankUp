@@ -602,10 +602,10 @@ struct SettingsSheet: View {
                 .padding(.top, 4)
             }
         }
-        // The dark and the light themes, four to a row.
-        ForEach([("Dark themes", Theme.Scheme.dark), ("Light themes", .light)], id: \.0) { title, scheme in
-            section(title) {
-                let themes = Theme.allCases.filter { $0.scheme == scheme }
+        // The classic themes, then the vivid dark and light ones, four to a row.
+        ForEach(Theme.groups.dropFirst(), id: \.title) { group in
+            section(group.title) {
+                let themes = group.themes
                 let lines = stride(from: 0, to: themes.count, by: 4).map { Array(themes[$0..<min($0 + 4, themes.count)]) }
                 VStack(spacing: 10) {
                     ForEach(lines.indices, id: \.self) { r in

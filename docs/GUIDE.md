@@ -41,7 +41,7 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 - **Presets**, **Open** and **Save** sit next to the preset name. The arrow next to **Save** offers **Save as New Preset** and **Export to File**.
 - A sea-green dot after the name means unsaved changes.
 - **Settings** (⌘, on macOS) holds the appearance: **System**, **Light** or **Dark**. It changes at once. On macOS the same choice is also under **View → Appearance**.
-- **Themes** (macOS): **Settings → Appearance** offers 28: Paper (which follows light and dark); Deep Ocean, Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave (dark); Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism (light). Apart from Paper and Deep Ocean each one pairs two accents, which meet in gradients on the knobs, switches, power buttons and the cable. They are also under **View → Theme**.
+- **Themes** (macOS): **Settings → Appearance** offers 36. Paper follows light and dark. The eight classic themes have one accent: Studio, Session, Midnight, Tube Amber, Carbon, Deep Ocean, Arctic and Sandstone; Session follows the grey panels, orange accent and green meters of a popular DAW. The 27 vivid themes pair two accents, which meet in gradients on the knobs, switches, power buttons and the cable. Dark: Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism. All of them are also under **View → Theme**.
 
 ## Scenes, tempo and the player tools (macOS)
 

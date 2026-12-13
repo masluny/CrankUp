@@ -63,8 +63,6 @@ struct TopBar: View {
         HStack(spacing: 8) {
             LogoMark().frame(width: 28, height: 19)
             Text("CrankUp").font(.ui(17, .semibold)).tracking(-0.2)
-            Text("PRO").font(.mono(9.5, .bold)).tracking(1).foregroundStyle(Palette.onAccent)
-                .padding(.horizontal, 6).padding(.vertical, 2.5).background(Capsule().fill(Palette.gradient))
             Spacer(minLength: 12)
             TempoControl()
             ToolButton(icon: "tuningfork", title: "Tuner", on: studio.showTuner) { studio.showTuner.toggle() }

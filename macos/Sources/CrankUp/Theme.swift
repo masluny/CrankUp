@@ -8,10 +8,11 @@ struct Tokens {
 }
 
 /// Colour themes. Paper follows the light/dark appearance; the others have one fixed look.
-/// Apart from Paper and Deep Ocean every theme is two-tone: a tinted background and two accents that
-/// meet in gradients (knob arcs, switches, the cable, the selected tile) over a soft glow.
+/// The classic themes are flat with one accent. The vivid ones are two-tone: a tinted background and two
+/// accents that meet in gradients (knob arcs, switches, the cable, the selected tile) over a soft glow.
 enum Theme: String, CaseIterable, Identifiable {
-    case paper, ocean,
+    case paper,
+         studio, session, midnight, tube, carbon, ocean, arctic, sand,
          aurora, sunset, lava, neon, jungle, galaxy, ember, glacier, bubblegum, toxic, royal, peacock, cherry, solar, vaporwave,
          peach, mintLeaf, lilac, sky, lemon, reef, sakura, tangerine, lagoon, candy, desert, prism
     var id: String { rawValue }
@@ -23,16 +24,32 @@ enum Theme: String, CaseIterable, Identifiable {
     /// Themes from earlier 3.0 builds map to the nearest new one.
     static func saved(_ raw: String) -> Theme? {
         if let t = Theme(rawValue: raw) { return t }
-        let older: [String: Theme] = ["studio": .ember, "midnight": .neon, "tube": .solar, "carbon": .toxic, "forest": .jungle, "crimson": .cherry, "synthwave": .vaporwave, "slate": .glacier, "arctic": .sky, "sand": .desert, "tweed": .desert, "mint": .mintLeaf, "lavender": .lilac, "dracula": .galaxy, "nord": .glacier, "mocha": .galaxy, "tokyo": .neon, "gruvbox": .ember, "rosepine": .sunset, "everforest": .jungle, "oneDark": .royal, "monokai": .solar, "kanagawa": .peacock, "nightOwl": .aurora, "poimandres": .aurora, "githubDimmed": .glacier, "vesper": .ember, "latte": .lilac, "dawn": .peach, "solarized": .desert, "gruvboxLight": .tangerine, "githubLight": .sky, "oneLight": .candy, "tokyoDay": .sky, "nordLight": .sky, "everforestLight": .mintLeaf, "lotus": .lemon, "flexoki": .desert, "lightOwl": .lilac]
+        let older: [String: Theme] = ["forest": .jungle, "crimson": .cherry, "synthwave": .vaporwave, "slate": .glacier, "tweed": .desert, "mint": .mintLeaf, "lavender": .lilac, "dracula": .galaxy, "nord": .glacier, "mocha": .galaxy, "tokyo": .neon, "gruvbox": .ember, "rosepine": .sunset, "everforest": .jungle, "oneDark": .royal, "monokai": .solar, "kanagawa": .peacock, "nightOwl": .aurora, "poimandres": .aurora, "githubDimmed": .glacier, "vesper": .ember, "latte": .lilac, "dawn": .peach, "solarized": .desert, "gruvboxLight": .tangerine, "githubLight": .sky, "oneLight": .candy, "tokyoDay": .sky, "nordLight": .sky, "everforestLight": .mintLeaf, "lotus": .lemon, "flexoki": .desert, "lightOwl": .lilac]
         return older[raw]
     }
-    /// Two-tone themes draw gradients and a background glow; Paper and Deep Ocean stay flat.
-    var glow: Bool { self != .paper && self != .ocean }
+    /// The flat, one-accent themes.
+    var classic: Bool { [.studio, .session, .midnight, .tube, .carbon, .ocean, .arctic, .sand].contains(self) }
+    /// Two-tone themes draw gradients and a background glow; Paper and the classic themes stay flat.
+    var glow: Bool { self != .paper && !classic }
+    /// Paper, the classic themes, then the vivid dark and light ones: the order of the menu and of Settings.
+    static let groups: [(title: String, themes: [Theme])] = [
+        ("Paper", [.paper]),
+        ("Classic", allCases.filter(\.classic)),
+        ("Vivid · dark", allCases.filter { $0.glow && $0.scheme == .dark }),
+        ("Vivid · light", allCases.filter { $0.glow && $0.scheme == .light }),
+    ]
 
     var title: String {
         switch self {
         case .paper: "Paper"
+        case .studio: "Studio"
+        case .session: "Session"
+        case .midnight: "Midnight"
+        case .tube: "Tube Amber"
+        case .carbon: "Carbon"
         case .ocean: "Deep Ocean"
+        case .arctic: "Arctic"
+        case .sand: "Sandstone"
         case .aurora: "Aurora"
         case .sunset: "Sunset"
         case .lava: "Lava"
@@ -65,14 +82,21 @@ enum Theme: String, CaseIterable, Identifiable {
     var scheme: Scheme {
         switch self {
         case .paper: .adaptive
-        case .peach, .mintLeaf, .lilac, .sky, .lemon, .reef, .sakura, .tangerine, .lagoon, .candy, .desert, .prism: .light
+        case .arctic, .sand, .peach, .mintLeaf, .lilac, .sky, .lemon, .reef, .sakura, .tangerine, .lagoon, .candy, .desert, .prism: .light
         default: .dark
         }
     }
     func tokens(dark: Bool) -> Tokens {
         switch self {
         case .paper: dark ? Theme.paperDark : Theme.paperLight
+        case .studio: Theme.studioDark
+        case .session: Theme.sessionDark
+        case .midnight: Theme.midnightDark
+        case .tube: Theme.tubeDark
+        case .carbon: Theme.carbonDark
         case .ocean: Theme.oceanDark
+        case .arctic: Theme.arcticLight
+        case .sand: Theme.sandLight
         case .aurora: Theme.auroraTokens
         case .sunset: Theme.sunsetTokens
         case .lava: Theme.lavaTokens
@@ -120,6 +144,29 @@ enum Theme: String, CaseIterable, Identifiable {
     static let oceanDark = Tokens(paper: 0x0A1A1F, surface: 0x0F242B, raised: 0x163039, well: 0x173139, line: 0x21404A, ink: 0xE3F2F4, ink2: 0x94B4BA,
                                   ink3: 0x5A7A80, accent: 0xFF7A6B, accent2: 0xFF7A6B, accentMid: 0xFF7A6B, accentSoft: 0x3A1E1C, clip: 0xFF4D6A, onInk: 0x0A1A1F, onAccent: 0x2A0A06,
                                   disc: 0x18343C, discEdge: 0x2E525C, shadow: 0x000000, knob: 0xEEF7F8, meter: 0xE3F2F4)
+    // The classic themes of the first 3.0 builds: one accent, no gradient.
+    static let studioDark = Tokens(paper: 0x15171A, surface: 0x1C1F23, raised: 0x262A30, well: 0x2A2E34, line: 0x33383F, ink: 0xECEEF1, ink2: 0xA3A9B2,
+                                   ink3: 0x6C737D, accent: 0xFF8A3D, accent2: 0xFF8A3D, accentMid: 0xFF8A3D, accentSoft: 0x3A2618, clip: 0xFF4D4D, onInk: 0x15171A, onAccent: 0x1A1006,
+                                   disc: 0x2B3037, discEdge: 0x454C55, shadow: 0x000000, knob: 0xF3F4F6, meter: 0xECEEF1)
+    // Session follows the default dark look of a popular DAW: neutral grey panels, an orange accent, green meters.
+    static let sessionDark = Tokens(paper: 0x2A2A2A, surface: 0x363636, raised: 0x3E3E3E, well: 0x1E1E1E, line: 0x262626, ink: 0xE2E2E2, ink2: 0xB5B5B5,
+                                    ink3: 0x858585, accent: 0xFFAD56, accent2: 0xFFAD56, accentMid: 0xFFAD56, accentSoft: 0x62503D, clip: 0xFF5559, onInk: 0x2A2A2A, onAccent: 0x070707,
+                                    disc: 0x2C2C2C, discEdge: 0x5D5D5D, shadow: 0x000000, knob: 0xD9D9D9, meter: 0x00D38D)
+    static let midnightDark = Tokens(paper: 0x0C1120, surface: 0x121A2E, raised: 0x1A2440, well: 0x1C2742, line: 0x26314F, ink: 0xE6ECF8, ink2: 0x9AA7C2,
+                                     ink3: 0x5F6C8A, accent: 0x4FD1E8, accent2: 0x4FD1E8, accentMid: 0x4FD1E8, accentSoft: 0x10314A, clip: 0xFF5C7A, onInk: 0x0C1120, onAccent: 0x04202A,
+                                     disc: 0x1C2744, discEdge: 0x34416A, shadow: 0x000000, knob: 0xEEF3FB, meter: 0xE6ECF8)
+    static let tubeDark = Tokens(paper: 0x16120E, surface: 0x1E1915, raised: 0x29221C, well: 0x2B241D, line: 0x3A3027, ink: 0xF2E8D8, ink2: 0xBFAE95,
+                                 ink3: 0x85745E, accent: 0xF2A93B, accent2: 0xF2A93B, accentMid: 0xF2A93B, accentSoft: 0x3D2A10, clip: 0xE8543A, onInk: 0x16120E, onAccent: 0x2A1803,
+                                 disc: 0x2E261F, discEdge: 0x52443A, shadow: 0x000000, knob: 0xF6EDDC, meter: 0xF2E8D8)
+    static let carbonDark = Tokens(paper: 0x000000, surface: 0x0B0B0C, raised: 0x151517, well: 0x18181A, line: 0x232326, ink: 0xF4F4F5, ink2: 0xA1A1AA,
+                                   ink3: 0x63636B, accent: 0xB7F34A, accent2: 0xB7F34A, accentMid: 0xB7F34A, accentSoft: 0x1F2A0C, clip: 0xFF3B3B, onInk: 0x000000, onAccent: 0x0B1200,
+                                   disc: 0x1A1A1D, discEdge: 0x3A3A40, shadow: 0x000000, knob: 0xF4F4F5, meter: 0xF4F4F5)
+    static let arcticLight = Tokens(paper: 0xE8EDF3, surface: 0xF5F8FB, raised: 0xFFFFFF, well: 0xDDE4EC, line: 0xCCD5E0, ink: 0x14202E, ink2: 0x4B5B6E,
+                                    ink3: 0x8794A6, accent: 0x2F6BFF, accent2: 0x2F6BFF, accentMid: 0x2F6BFF, accentSoft: 0xDCE6FF, clip: 0xE0352B, onInk: 0xF5F8FB, onAccent: 0xFFFFFF,
+                                    disc: 0xF5F8FB, discEdge: 0xC3CCD8, shadow: 0x14202E, knob: 0xFFFFFF, meter: 0x14202E)
+    static let sandLight = Tokens(paper: 0xEFE7DC, surface: 0xFAF6F0, raised: 0xFFFFFF, well: 0xE6DCCD, line: 0xD8CBB8, ink: 0x2A1E16, ink2: 0x6E5C4D,
+                                  ink3: 0xA8968A, accent: 0xB4462B, accent2: 0xB4462B, accentMid: 0xB4462B, accentSoft: 0xF3DDD3, clip: 0xC0281B, onInk: 0xFAF6F0, onAccent: 0xFFFFFF,
+                                  disc: 0xFAF6F0, discEdge: 0xD3C4B0, shadow: 0x2A1E16, knob: 0xFFFFFF, meter: 0x2A1E16)
     // Generated from a background hue and two accents (macos/themes.py), every pair checked for contrast:
     // accents at least 5:1 on dark and 3.5:1 on light surfaces, text at least 12:1. The middle colour of each
     // gradient is mixed in OKLCH, so the blend stays vivid instead of passing through grey.
