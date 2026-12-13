@@ -281,8 +281,15 @@ struct PresetHeader: View {
                 RoundIcon(icon: "chevron.left") { studio.step(-1) }.help("Previous preset (⌘←)")
                 RoundIcon(icon: "chevron.right") { studio.step(1) }.help("Next preset (⌘→)")
             }
-            Text(studio.rig.name).font(.ui(30, .semibold)).tracking(-0.6).lineLimit(1).truncationMode(.tail)
-                .onTapGesture { showPresets = true }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(studio.rig.name).font(.ui(studio.rig.separate ? 26 : 30, .semibold)).tracking(-0.6).lineLimit(1).truncationMode(.tail)
+                // With a preset of its own in each scene, the live scene's sound is named under the rig.
+                if studio.rig.separate {
+                    Text("SCENE \(Rig.scenes[studio.rig.scene]) · \(studio.soundName.uppercased())").font(.mono(11, .semibold)).tracking(0.6)
+                        .foregroundStyle(Palette.accent).lineLimit(1)
+                }
+            }
+            .onTapGesture { showPresets = true }
             if studio.dirty {
                 Circle().fill(Palette.accent).frame(width: 8, height: 8).padding(.top, 4).help("Unsaved changes")
             }
@@ -336,19 +343,40 @@ struct SceneBar: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Scene \(Rig.scenes[i]) (⌘\(i + 1))")
-                .contextMenu {
-                    ForEach(Rig.scenes.indices.filter { $0 != studio.rig.scene }, id: \.self) { j in
-                        Button("Copy Scene \(Rig.scenes[studio.rig.scene]) to \(Rig.scenes[j])") { studio.copyScene(to: j) }
-                    }
-                    Divider()
-                    Button("Make All Scenes Like This One") { studio.clearScenes() }
-                }
+                .help(studio.rig.separate ? "Scene \(Rig.scenes[i]): \(studio.rig.soundName(i)) (⌘\(i + 1))" : "Scene \(Rig.scenes[i]) (⌘\(i + 1))")
+                .contextMenu { SceneMenu() }
             }
+            Menu { SceneMenu() } label: {
+                Image(systemName: "chevron.down").font(.system(size: 9.5, weight: .bold)).foregroundStyle(Palette.ink2)
+                    .frame(width: 24, height: 30).contentShape(Rectangle())
+            }
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .help("Scene options: one preset in four versions, or a preset of its own in each scene")
+            .accessibilityLabel("Scene options")
         }
         .padding(3)
         .background(Capsule().fill(Palette.surface))
         .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
+    }
+}
+
+/// What the scenes hold, and copying between them.
+struct SceneMenu: View {
+    @Environment(Studio.self) private var studio
+    var body: some View {
+        let separate = studio.rig.separate
+        Button { studio.setSeparateScenes(false) } label: {
+            Label("Scenes: Versions of One Preset", systemImage: separate ? "circle" : "checkmark.circle.fill")
+        }
+        Button { studio.setSeparateScenes(true) } label: {
+            Label("Scenes: A Preset of Their Own", systemImage: separate ? "checkmark.circle.fill" : "circle")
+        }
+        Divider()
+        ForEach(Rig.scenes.indices.filter { $0 != studio.rig.scene }, id: \.self) { j in
+            Button("Copy Scene \(Rig.scenes[studio.rig.scene]) to \(Rig.scenes[j])") { studio.copyScene(to: j) }
+        }
+        Divider()
+        Button("Make All Scenes Like This One") { studio.clearScenes() }
     }
 }
 

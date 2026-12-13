@@ -14,11 +14,11 @@ The biggest update since 2.0. New effects come to both apps; the player tools, s
 - **Hall Reverb** with shimmer, and **Spring Reverb**.
 - **Rotary Speaker**, **Pitch Shifter**, **Octaver**, **Bit Crusher**, **Clean Boost**, **Wah Pedal**, **Volume Pedal** and **Auto Swell**.
 - Effects can have up to eight controls (two rows of knobs; sliders for the Graphic EQ).
-- **Seventeen new factory tones** and an **Amp Collection** bank with one tone per amp voicing, all level matched with the other tones.
+- **42 new factory tones**: an **Amp Collection** bank with one tone per amp voicing, new tones in every bank and four **Song Rigs** with a preset in each scene (a verse, a chorus, a solo and an outro). All are level matched with the other tones, every scene included.
 
 **macOS**
-- **Seven themes:** Paper (light or dark), Studio, Midnight, Tube Amber, Carbon, Arctic and Sandstone.
-- **Scenes A to D** in every preset, switched instantly with ⌘1 to ⌘4.
+- **Fifteen themes:** Paper (light or dark); Studio, Midnight, Tube Amber, Carbon, Deep Ocean, Forest, Crimson, Synthwave and Nordic Slate; Arctic, Sandstone, Tweed, Mint and Lavender.
+- **Scenes A to D** in every preset, switched with ⌘1 to ⌘4: versions of one preset that switch without a gap, or, chosen per preset, a preset of its own in each scene. Loading a preset then fills only the current scene.
 - **Undo and redo** for every change.
 - **Tempo** per preset with **tap tempo** and a **metronome**; the Digital Delay syncs to it.
 - **Tuner** with a ±50-cent scale, adjustable reference pitch and output mute.

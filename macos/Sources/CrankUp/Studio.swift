@@ -80,7 +80,9 @@ enum Appearance: String, CaseIterable {
         if defaults.string(forKey: "appearance") == nil, let old = legacy?.string(forKey: "appearance") { defaults.set(old, forKey: "appearance") }
         return Appearance(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .system
     }
-    var factoryIndex: Int? { Catalog.shared.tones.firstIndex { $0.name == rig.name } }
+    var factoryIndex: Int? { Catalog.shared.tones.firstIndex { $0.name == soundName } ?? Catalog.shared.tones.firstIndex { $0.name == rig.name } }
+    /// What the live scene plays: its own preset when the scenes hold separate presets, otherwise the rig.
+    var soundName: String { rig.soundName(rig.scene) }
     var current: Pedal? { selected.flatMap { rig.pedals.indices.contains($0) ? rig.pedals[$0] : nil } }
 
     init(restore: Bool = true, library: PresetLibrary? = nil, folder custom: URL? = nil) {
@@ -208,10 +210,11 @@ enum Appearance: String, CaseIterable {
         rig.switchScene(to: index); publish()
     }
     func copyScene(to index: Int) { checkpoint(); rig.copyScene(to: index); dirty = true }
-    func clearScenes() {
-        checkpoint()
-        for i in rig.pedals.indices { rig.pedals[i].stash.removeAll() }
-        dirty = true
+    func clearScenes() { checkpoint(); rig.resetScenes(); dirty = true }
+    /// Turns "each scene has its own preset" on or off for this rig.
+    func setSeparateScenes(_ on: Bool) {
+        guard on != rig.separate else { return }
+        checkpoint(); rig.setSeparate(on); dirty = true; publish()
     }
 
     // MARK: Tempo
@@ -234,6 +237,19 @@ enum Appearance: String, CaseIterable {
     // MARK: Browsing
     /// Previous and Next step through My Presets while one of them is loaded, otherwise through the factory tones.
     func step(_ delta: Int) {
+        if rig.separate {
+            // Step from the sound in this scene: through My Presets if it came from there, else the factory tones.
+            library.reload()
+            let items = library.items
+            if let i = items.firstIndex(where: { $0.name == soundName }) {
+                if let next = try? Rig.read(from: items[((i + delta) % items.count + items.count) % items.count].url) { load(next) }
+                return
+            }
+            let tones = Catalog.shared.tones.indices.filter { !Catalog.shared.tones[$0].pedals.isEmpty }
+            let i = Catalog.shared.tones.firstIndex { $0.name == soundName }.flatMap { tones.firstIndex(of: $0) } ?? (delta > 0 ? -1 : 0)
+            load(Rig.factory(tones[((i + delta) % tones.count + tones.count) % tones.count]))
+            return
+        }
         if linkedPreset != nil {
             library.reload()
             let items = library.items
@@ -309,8 +325,22 @@ enum Appearance: String, CaseIterable {
         do { try r.start(rate: audio.rate, name: rig.name) } catch { notice = error.localizedDescription }
     }
 
-    /// Loads a sound. `from` is set for a preset from My Presets, which Save then updates.
+    /// Loads a sound. With separate scenes it goes into the current scene only; otherwise it replaces
+    /// the whole rig. `from` is set for a preset from My Presets, which Save then updates.
     func load(_ next: Rig, from url: URL? = nil) {
+        if rig.separate { loadIntoScene(next); return }
+        replaceAll(next, from: url)
+    }
+    /// Puts a preset's sound into the current scene; the other scenes keep theirs.
+    func loadIntoScene(_ next: Rig) {
+        checkpoint()
+        if !rig.separate { rig.setSeparate(true) }
+        rig.loadIntoScene(next); dirty = true
+        selected = rig.pedals.isEmpty ? nil : 0
+        publish()
+    }
+    /// Replaces the whole rig, every scene included.
+    func replaceAll(_ next: Rig, from url: URL? = nil) {
         checkpoint()
         rig = next; dirty = false; bypass = false; linked = url
         selected = rig.pedals.isEmpty ? nil : 0
@@ -327,7 +357,7 @@ enum Appearance: String, CaseIterable {
         panel.allowedContentTypes = [Studio.presetType, Studio.legacyPresetType]
         panel.title = "Open a CrankUp preset"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        open(url)
+        openWhole(url)
     }
     /// Save: a sound from My Presets is updated in place; any other sound is first given a name.
     func savePreset() {
@@ -378,6 +408,10 @@ enum Appearance: String, CaseIterable {
     /// Opens a preset file. One that lives in My Presets stays linked, so Save updates it.
     func open(_ url: URL) {
         do { load(try Rig.read(from: url), from: library.item(at: url)?.url) } catch { notice = error.localizedDescription }
+    }
+    /// Opens a preset as the whole rig, whatever the scene mode.
+    func openWhole(_ url: URL) {
+        do { replaceAll(try Rig.read(from: url), from: library.item(at: url)?.url) } catch { notice = error.localizedDescription }
     }
     func loadImpulse() {
         guard let i = selected, rig.pedals[i].kind == 4 else { return }

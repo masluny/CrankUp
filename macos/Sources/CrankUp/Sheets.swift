@@ -136,6 +136,7 @@ struct PresetBrowser: View {
     enum Pick: Hashable { case factory(Int), user(String) }
     struct Entry: Identifiable {
         let pick: Pick, name: String, detail: String, kinds: [Int], caption: String
+        var scenes = 0
         var id: Pick { pick }
     }
     @Environment(Studio.self) private var studio
@@ -161,7 +162,9 @@ struct PresetBrowser: View {
             Entry(pick: .user($0.url.path), name: $0.name, detail: "Saved \(PresetBrowser.date.string(from: $0.modified))", kinds: $0.kinds, caption: "My preset")
         }
         let factory = catalog.tones.indices.filter { !catalog.tones[$0].pedals.isEmpty }.map { i in
-            Entry(pick: .factory(i), name: catalog.tones[i].name, detail: catalog.tones[i].hint, kinds: catalog.tones[i].pedals.map(\.kind), caption: catalog.tones[i].bank)
+            Entry(pick: .factory(i), name: catalog.tones[i].name, detail: catalog.tones[i].hint,
+                  kinds: Array(NSOrderedSet(array: (catalog.tones[i].pedals + catalog.tones[i].scenes.flatMap(\.pedals)).map(\.kind))) as? [Int] ?? [],
+                  caption: catalog.tones[i].bank, scenes: catalog.tones[i].scenes.isEmpty ? 0 : catalog.tones[i].scenes.count + 1)
         }
         switch source {
         case .mine: return mine
@@ -252,7 +255,13 @@ struct PresetBrowser: View {
             }
             Spacer()
             Button("Cancel") { dismiss() }.buttonStyle(Pill(kind: .plain)).keyboardShortcut(.cancelAction)
-            Button("Load Preset") { choose() }.buttonStyle(Pill(kind: .ink)).keyboardShortcut(.defaultAction)
+            if studio.rig.separate {
+                Button("Replace Whole Preset") { choose(whole: true) }.buttonStyle(Pill(kind: .plain))
+                    .help("Load it as the whole preset, every scene included")
+                    .disabled(pick == nil || !list.contains { $0.pick == pick })
+            }
+            Button(studio.rig.separate ? "Load to Scene \(Rig.scenes[studio.rig.scene])" : "Load Preset") { choose() }
+                .buttonStyle(Pill(kind: .ink)).keyboardShortcut(.defaultAction)
                 .disabled(pick == nil || !list.contains { $0.pick == pick })
         }
         .frame(width: 1040, height: 720)
@@ -347,7 +356,15 @@ struct PresetBrowser: View {
         let user: UserPreset? = { if case .user(let path) = e.pick { return studio.library.item(at: URL(fileURLWithPath: path)) }; return nil }()
         return Button { pick = e.pick } label: {
             VStack(alignment: .leading, spacing: 6) {
-                if source == .all || source == .favorites { Caps(e.caption, size: 10) }
+                if source == .all || source == .favorites || e.scenes > 0 {
+                    HStack(spacing: 6) {
+                        if source == .all || source == .favorites { Caps(e.caption, size: 10) }
+                        if e.scenes > 0 {
+                            Text("\(e.scenes) SCENES").font(.mono(9, .bold)).tracking(0.6).foregroundStyle(Palette.onAccent)
+                                .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Palette.accent))
+                        }
+                    }
+                }
                 HStack(alignment: .top) {
                     Text(e.name).font(.ui(14.5, .semibold)).lineLimit(2).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
@@ -409,10 +426,10 @@ struct PresetBrowser: View {
         dismiss()
     }
 
-    private func choose() {
+    private func choose(whole: Bool = false) {
         switch pick {
-        case .factory(let t)?: studio.load(Rig.factory(t))
-        case .user(let path)?: studio.open(URL(fileURLWithPath: path))
+        case .factory(let t)?: if whole { studio.replaceAll(Rig.factory(t)) } else { studio.load(Rig.factory(t)) }
+        case .user(let path)?: if whole { studio.openWhole(URL(fileURLWithPath: path)) } else { studio.open(URL(fileURLWithPath: path)) }
         case nil: return
         }
         dismiss()
@@ -493,6 +510,8 @@ struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.snapshot) private var snapshot
     var initialTab: Tab = .look
+    /// Documentation renders show a whole page at once.
+    var height: CGFloat = 640
     @State private var tab: Tab = .look
     @State private var choice = AudioChoice()
     @State private var started = false
@@ -541,7 +560,7 @@ struct SettingsSheet: View {
             .padding(.horizontal, 28).frame(height: 62)
             .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
         }
-        .frame(width: 780, height: 640)
+        .frame(width: 780, height: height)
         .background(Palette.paper)
         .foregroundStyle(Palette.ink)
         .onAppear {
@@ -571,23 +590,31 @@ struct SettingsSheet: View {
 
     // MARK: Appearance
     @ViewBuilder private var look: some View {
-        section("Theme") {
-            let themes = Theme.allCases
-            let lines = stride(from: 0, to: themes.count, by: 4).map { Array(themes[$0..<min($0 + 4, themes.count)]) }
-            VStack(spacing: 10) {
-                ForEach(lines.indices, id: \.self) { r in
-                    HStack(spacing: 10) {
-                        ForEach(lines[r]) { t in themeCard(t) }
-                        ForEach(0..<(4 - lines[r].count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+        section("Paper · follows light and dark") {
+            HStack(alignment: .top, spacing: 16) {
+                themeCard(.paper).frame(width: 128)
+                VStack(alignment: .leading, spacing: 8) {
+                    AppearancePicker().disabled(studio.theme.scheme != .adaptive).opacity(studio.theme.scheme == .adaptive ? 1 : 0.45)
+                    Text(studio.theme.scheme == .adaptive ? "Paper follows this choice." : "\(studio.theme.title) is always \(studio.theme.scheme == .dark ? "dark" : "light"). Choose Paper to switch between light and dark.")
+                        .font(.ui(12)).foregroundStyle(Palette.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 4)
+            }
+        }
+        // The dark and the light themes, four to a row.
+        ForEach([("Dark themes", Theme.Scheme.dark), ("Light themes", .light)], id: \.0) { title, scheme in
+            section(title) {
+                let themes = Theme.allCases.filter { $0.scheme == scheme }
+                let lines = stride(from: 0, to: themes.count, by: 4).map { Array(themes[$0..<min($0 + 4, themes.count)]) }
+                VStack(spacing: 10) {
+                    ForEach(lines.indices, id: \.self) { r in
+                        HStack(spacing: 10) {
+                            ForEach(lines[r]) { t in themeCard(t) }
+                            ForEach(0..<(4 - lines[r].count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                        }
                     }
                 }
             }
-        }
-        divider
-        section("Light and dark") {
-            AppearancePicker().disabled(studio.theme.scheme != .adaptive).opacity(studio.theme.scheme == .adaptive ? 1 : 0.45)
-            Text(studio.theme.scheme == .adaptive ? "Paper follows this choice." : "\(studio.theme.title) is always \(studio.theme.scheme == .dark ? "dark" : "light"). Choose Paper to switch between light and dark.")
-                .font(.ui(12)).foregroundStyle(Palette.ink2).padding(.top, 4)
         }
     }
     private func themeCard(_ t: Theme) -> some View {

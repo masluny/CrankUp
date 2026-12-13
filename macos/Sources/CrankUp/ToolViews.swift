@@ -367,7 +367,8 @@ struct LiveView: View {
                             Circle().fill(on ? Palette.accent : Palette.line).frame(width: 16, height: 16)
                                 .shadow(color: on ? Palette.accent.opacity(0.7) : .clear, radius: 8)
                             Text(Rig.scenes[i]).font(.system(size: 54, weight: .bold, design: .rounded))
-                            Text("SCENE").font(.mono(11, .bold)).tracking(1.5).foregroundStyle(on ? Palette.onInk.opacity(0.8) : Palette.ink3)
+                            Text(studio.rig.separate ? studio.rig.soundName(i).uppercased() : "SCENE").font(.mono(11, .bold)).tracking(studio.rig.separate ? 0.4 : 1.5)
+                                .foregroundStyle(on ? Palette.onInk.opacity(0.8) : Palette.ink3).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 10)
                         }
                         .foregroundStyle(on ? Palette.onInk : Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 170)
@@ -486,12 +487,12 @@ struct WhatsNewSheet: View {
     @Environment(Studio.self) private var studio
     @Environment(\.dismiss) private var dismiss
     static let items: [(String, String, String)] = [
-        ("hifispeaker.2", "15 new effects", "A Tube Amp with seven voicings, studio EQs and compressor, a tempo-synced delay, hall, spring, rotary, pitch tools and more. The Cabinet has five speakers and three microphones."),
-        ("square.grid.2x2", "Scenes A–D", "Four versions of one preset, switched instantly with ⌘1 to ⌘4 or a footswitch."),
+        ("hifispeaker.2", "15 new effects, 42 new tones", "A Tube Amp with seven voicings, studio EQs and compressor, a tempo-synced delay, hall, spring, rotary, pitch tools and more. The Cabinet has five speakers and three microphones."),
+        ("square.grid.2x2", "Scenes A–D", "Four versions of one preset, or a preset of its own in each scene (the arrow next to D). Switch with ⌘1 to ⌘4 or a footswitch; Song Rigs show how."),
         ("tuningfork", "Tuner, metronome and tap tempo", "In the top bar. The Digital Delay can follow the tempo."),
         ("repeat.circle", "Looper and recording", "A one-minute looper with overdub and undo, and WAV recording with a DI track."),
         ("pianokeys", "MIDI", "Right-click any knob for MIDI Learn; map footswitches in Settings → MIDI."),
-        ("paintpalette", "Seven themes", "Settings → Appearance. Live mode (⌘L) turns the window into a stage view."),
+        ("paintpalette", "Fifteen themes", "Settings → Appearance, dark and light. Live mode (⌘L) turns the window into a stage view."),
         ("arrow.uturn.backward", "Undo, favourites and search", "⌘Z for any change, a star for favourite presets, search in the preset browser."),
     ]
     var body: some View {

@@ -244,6 +244,7 @@
  <menu order="0 1 21 32 11 30 27 26 17 29 2 16 10 3 18 4 5 19 20 6 12 13 14 25 7 28 31 8 22 9 15 23 24"/>
  <banks>
   <bank name="Amp Collection"/>
+  <bank name="Song Rigs"/>
   <bank name="Vocal Melodies"/>
   <bank name="Space &amp; Ambient"/>
   <bank name="Clean &amp; Groove"/>
@@ -807,6 +808,287 @@
    <pedal kind="18" values="1 6 5.5 5.5 5 5 0"/>
    <pedal kind="4" values="70 9000 0 3 2"/>
    <pedal kind="24" values="40 2 50 25"/>
+  </tone>
+  <tone bank="Clean &amp; Groove" name="Studio Jangle" master="3.5">
+   <hint>A bright, compressed jangle with a light chorus and a small plate. Strum open chords high on the neck.</hint>
+   <pedal kind="21" values="-26 3 15 180 6 3 70"/>
+   <pedal kind="18" values="1 3 5 5 6.5 6 0"/>
+   <pedal kind="4" values="80 12000 0 2 1"/>
+   <pedal kind="6" values="0.6 2.5 22"/>
+   <pedal kind="15" values="1.6 40 15 14"/>
+  </tone>
+  <tone bank="Clean &amp; Groove" name="Neo-Soul Glass" master="1.5">
+   <hint>A warm, round clean with a slow lamp vibe for extended chords and double stops. Neck pickup, fingers.</hint>
+   <pedal kind="21" values="-28 2.5 20 200 6 3 60"/>
+   <pedal kind="18" values="0 3.5 6 5 4.5 4.5 0"/>
+   <pedal kind="4" values="70 9000 0 3 2"/>
+   <pedal kind="14" values="1.4 60 40"/>
+   <pedal kind="9" values="1.4 55 14"/>
+  </tone>
+  <tone bank="Funk &amp; Filters" name="Funk Squeeze" master="0.5">
+   <hint>Heavy compression into an envelope filter for tight sixteenth-note scratching on the middle pickup.</hint>
+   <pedal kind="21" values="-30 8 1 80 3 6 100"/>
+   <pedal kind="11" values="20 380 60 40"/>
+   <pedal kind="18" values="0 2.5 4.5 5.5 6.5 6 0"/>
+   <pedal kind="4" values="90 10000 0 2 0"/>
+  </tone>
+  <tone bank="Funk &amp; Filters" name="Talking Wah" master="1">
+   <hint>A sharp, resonant wah set low for a vocal, talking lead. Map Position to an expression pedal and sweep it with the phrase.</hint>
+   <pedal kind="30" values="40 85 100"/>
+   <pedal kind="18" values="2 5.5 5 6 5 5 0"/>
+   <pedal kind="4" values="80 9000 0 0 0"/>
+   <pedal kind="9" values="1 50 10"/>
+  </tone>
+  <tone bank="Blues &amp; Crunch" name="Tweed Push" master="-2">
+   <hint>A clean boost hits a chimey little amp into a warm, hairy breakup with a touch of spring.</hint>
+   <pedal kind="29" values="6 2 -1"/>
+   <pedal kind="18" values="1 7 5.5 6 5 4.5 0"/>
+   <pedal kind="4" values="75 8500 0 4 0"/>
+   <pedal kind="24" values="40 1.8 45 22"/>
+  </tone>
+  <tone bank="Blues &amp; Crunch" name="Smoky Lead" master="1.5">
+   <hint>An overdrive pushes a crunch amp for a vocal blues lead with a slapback echo and a room around it.</hint>
+   <pedal kind="2" values="8 3500 -4"/>
+   <pedal kind="18" values="2 5 5 6.5 5 5 0"/>
+   <pedal kind="4" values="75 8500 0 3 2"/>
+   <pedal kind="8" values="420 30 20"/>
+   <pedal kind="9" values="1.8 55 16"/>
+  </tone>
+  <tone bank="Metal &amp; Riffs" name="Drop Tuned Wall" master="3.5">
+   <hint>A wall of tight gain for drop tunings: the boost and the low cut keep the bottom string from smearing.</hint>
+   <pedal kind="0" values="-46 60 -78"/>
+   <pedal kind="29" values="8 -8 0"/>
+   <pedal kind="18" values="6 8 5.5 5 5.5 6 0"/>
+   <pedal kind="4" values="100 7600 0 1 0"/>
+   <pedal kind="19" values="90 0 500 -2.5 2800 1 0 9000"/>
+  </tone>
+  <tone bank="Metal &amp; Riffs" name="Modern Lead Glide" master="2.5">
+   <hint>A smooth modern lead with a slightly detuned double, ping-pong repeats and a hall. Legato and wide bends.</hint>
+   <pedal kind="0" values="-52 120 -70"/>
+   <pedal kind="18" values="5 6.5 5 6 5 5.5 0"/>
+   <pedal kind="4" values="90 8000 0 1 1"/>
+   <pedal kind="26" values="0 9 35"/>
+   <pedal kind="22" values="375 2 30 20 3 5500 15 60"/>
+   <pedal kind="23" values="3 70 25 40 150 30 0 16"/>
+  </tone>
+  <tone bank="Thrash" name="Thrash Lead Scream" master="2">
+   <hint>A distortion-boosted lead amp that screams on fast alternate picking, with a quarter-note echo.</hint>
+   <pedal kind="0" values="-50 100 -72"/>
+   <pedal kind="16" values="55 140 5000 -8"/>
+   <pedal kind="18" values="4 6 5 6.5 5.5 5.5 0"/>
+   <pedal kind="4" values="90 8200 0 1 0"/>
+   <pedal kind="22" values="500 3 28 18 0 6000 10 20"/>
+   <pedal kind="23" values="2.5 60 20 45 160 25 0 14"/>
+  </tone>
+  <tone bank="Space &amp; Ambient" name="Ambient Pad Swell" master="0">
+   <hint>Every note swells in, an octave above shimmers and ping-pong repeats spread into a long hall. Play slowly.</hint>
+   <pedal kind="32" values="700 -48"/>
+   <pedal kind="18" values="0 3 5 5 6 5 0"/>
+   <pedal kind="4" values="60 11000 0 2 1"/>
+   <pedal kind="26" values="12 0 25"/>
+   <pedal kind="22" values="560 2 45 30 3 5000 20 70"/>
+   <pedal kind="23" values="12 95 50 35 200 50 70 40"/>
+  </tone>
+  <tone bank="Space &amp; Ambient" name="Reverse Horizon" master="0.5">
+   <hint>A clean guitar with long reverse repeats under it and a dark plate. Leave room between phrases.</hint>
+   <pedal kind="18" values="0 3.5 5 5 6 5 0"/>
+   <pedal kind="4" values="65 11000 0 2 1"/>
+   <pedal kind="22" values="700 0 30 45 4 8000 10 50"/>
+   <pedal kind="15" values="4 30 40 25"/>
+  </tone>
+  <tone bank="Space &amp; Ambient" name="Frozen Lake" master="-1">
+   <hint>A slow chorus into a huge, bright hall with a little shimmer. Let open strings ring.</hint>
+   <pedal kind="21" values="-28 3 20 200 6 3 80"/>
+   <pedal kind="18" values="0 3 5 5 6 5 0"/>
+   <pedal kind="4" values="60 12000 0 2 1"/>
+   <pedal kind="6" values="0.3 4 30"/>
+   <pedal kind="23" values="15 100 60 30 250 40 30 45"/>
+  </tone>
+  <tone bank="Indie &amp; Vintage" name="Surf Tremolo" master="-0.5">
+   <hint>A bright clean with fast tremolo and a deep, dripping spring. Pick hard near the bridge.</hint>
+   <pedal kind="18" values="0 4.5 4.5 5 7 6 0"/>
+   <pedal kind="4" values="80 10500 0 2 0"/>
+   <pedal kind="7" values="6 60"/>
+   <pedal kind="24" values="80 3 70 40"/>
+  </tone>
+  <tone bank="Indie &amp; Vintage" name="Garage Rotary" master="-0.5">
+   <hint>A gritty fuzz and amp through a fast rotating speaker. Switch the rotor to Slow for the verses.</hint>
+   <pedal kind="10" values="35 55 0 -6"/>
+   <pedal kind="18" values="2 4 5 6 5 5 0"/>
+   <pedal kind="4" values="75 9000 0 3 0"/>
+   <pedal kind="25" values="1 35 55 100"/>
+   <pedal kind="9" values="1 45 12"/>
+  </tone>
+  <tone bank="Indie &amp; Vintage" name="Lo-Fi Bedroom" master="1">
+   <hint>A soft clean through a little bit crushing and a short tape echo, like a demo on an old sampler.</hint>
+   <pedal kind="21" values="-24 3 15 150 6 3 70"/>
+   <pedal kind="18" values="0 3 5 5 4 4 0"/>
+   <pedal kind="4" values="80 7000 0 3 2"/>
+   <pedal kind="28" values="10 16000 6000 35"/>
+   <pedal kind="8" values="300 25 18"/>
+   <pedal kind="9" values="1.2 60 14"/>
+  </tone>
+  <tone bank="Fuzz &amp; Psychedelia" name="Octave Fuzz Wah" master="0">
+   <hint>A wah in front of an octave-up fuzz for wild, ringing leads. Single notes from the twelfth fret up.</hint>
+   <pedal kind="30" values="60 70 100"/>
+   <pedal kind="27" values="0 0 70 100 600"/>
+   <pedal kind="10" values="70 55 2 -6"/>
+   <pedal kind="18" values="2 4 5 6 5 5 0"/>
+   <pedal kind="4" values="75 9000 0 0 0"/>
+  </tone>
+  <tone bank="Fuzz &amp; Psychedelia" name="Sub Bass Fuzz" master="-2.5">
+   <hint>Two octaves down into a fuzz: a synth-bass growl from the low strings. Play slowly and mute cleanly.</hint>
+   <pedal kind="27" values="70 40 0 40 400"/>
+   <pedal kind="10" values="55 35 3 -6"/>
+   <pedal kind="4" values="60 6000 0 4 2"/>
+   <pedal kind="20" values="3 2 0 -2 -3 -4 -6 0"/>
+  </tone>
+  <tone bank="Vocal Melodies" name="Doubled Melody" master="3">
+   <hint>A singing drive doubled a few cents apart on each side, with an eighth-note echo. Play the vocal line.</hint>
+   <pedal kind="21" values="-24 3 15 150 6 3 80"/>
+   <pedal kind="18" values="3 4 5 6 5.5 5 0"/>
+   <pedal kind="4" values="75 9500 0 0 1"/>
+   <pedal kind="26" values="0 8 45"/>
+   <pedal kind="22" values="250 6 20 15 0 6000 10 30"/>
+   <pedal kind="23" values="2.2 60 20 45 150 25 0 15"/>
+  </tone>
+  <tone bank="Vocal Melodies" name="Harmonized Hook" master="1">
+   <hint>A lead with a harmony a third above in A major. Play the hook in single notes; change Key for your song.</hint>
+   <pedal kind="21" values="-24 3 15 150 6 3 80"/>
+   <pedal kind="18" values="4 5.5 5 6.5 5 5 0"/>
+   <pedal kind="4" values="80 9000 0 0 2"/>
+   <pedal kind="17" values="9 0 5 60"/>
+   <pedal kind="22" values="380 3 25 18 2 5000 20 40"/>
+   <pedal kind="23" values="2.8 70 25 40 150 30 0 16"/>
+  </tone>
+  <tone bank="Classic Tones" name="American Clean" master="1">
+   <hint>A big, sparkling clean with deep lows and a short spring.</hint>
+   <pedal kind="18" values="0 4 6 4.5 6 6 0"/>
+   <pedal kind="4" values="75 11000 0 2 0"/>
+   <pedal kind="24" values="30 1.8 55 20"/>
+  </tone>
+  <tone bank="Classic Tones" name="British Stack" master="2">
+   <hint>A cranked British stack for classic rock riffs.</hint>
+   <pedal kind="18" values="3 7 5 6 6 5.5 0"/>
+   <pedal kind="4" values="80 8500 0 0 0"/>
+   <pedal kind="9" values="1.2 50 10"/>
+  </tone>
+  <tone bank="Classic Tones" name="Hot Rod Lead" master="3.5">
+   <hint>A boosted lead amp with tape echo and plate for soaring solos.</hint>
+   <pedal kind="29" values="6 -2 1"/>
+   <pedal kind="18" values="4 8 5 6 5.5 5.5 0"/>
+   <pedal kind="4" values="85 8500 0 1 2"/>
+   <pedal kind="8" values="380 32 22"/>
+   <pedal kind="15" values="2.5 40 20 15"/>
+  </tone>
+  <tone bank="Song Rigs" name="Rock Song in Four Scenes" master="3.5" sceneName="Verse Clean">
+   <hint>A whole song in one preset: a clean verse, a crunchy chorus, a solo with echo and an ambient outro. Each scene holds its own preset; switch with ⌘1 to ⌘4 or a footswitch.</hint>
+   <pedal kind="21" values="-26 3 15 180 6 3 70"/>
+   <pedal kind="18" values="0 3.5 5 5 6 5.5 0"/>
+   <pedal kind="4" values="75 11000 0 2 1"/>
+   <pedal kind="6" values="0.6 2.5 20"/>
+   <pedal kind="9" values="1.4 50 14"/>
+   <scene index="1" name="Chorus Crunch" master="1.5">
+    <pedal kind="0" values="-56 120 -65"/>
+    <pedal kind="18" values="2 6.5 5.5 6 5.5 5.5 0"/>
+    <pedal kind="4" values="80 8800 0 0 0"/>
+    <pedal kind="9" values="1.2 50 10"/>
+   </scene>
+   <scene index="2" name="Solo Lead" master="2">
+    <pedal kind="0" values="-56 150 -65"/>
+    <pedal kind="29" values="4 0 1"/>
+    <pedal kind="18" values="4 7.5 5 6.5 5 5 0"/>
+    <pedal kind="4" values="80 8500 0 0 2"/>
+    <pedal kind="22" values="500 3 30 22 2 5200 25 35"/>
+    <pedal kind="23" values="3 70 25 40 150 30 0 16"/>
+   </scene>
+   <scene index="3" name="Outro Swell" master="0.5">
+    <pedal kind="32" values="600 -48"/>
+    <pedal kind="18" values="0 3 5 5 6 5 0"/>
+    <pedal kind="4" values="60 11000 0 2 1"/>
+    <pedal kind="22" values="560 2 45 30 3 5000 20 70"/>
+    <pedal kind="23" values="10 95 50 35 200 50 50 40"/>
+   </scene>
+  </tone>
+  <tone bank="Song Rigs" name="Metal Song in Four Scenes" master="3.5" sceneName="Intro Clean">
+   <hint>A clean intro, a tight riff, a harmonised lead in E minor and a compressed breakdown, one preset per scene.</hint>
+   <pedal kind="18" values="0 3 5 5 6 5 0"/>
+   <pedal kind="4" values="70 11000 0 2 1"/>
+   <pedal kind="6" values="0.5 3 25"/>
+   <pedal kind="15" values="2.5 35 20 18"/>
+   <scene index="1" name="Riff" master="2">
+    <pedal kind="0" values="-48 60 -75"/>
+    <pedal kind="29" values="7 -8 0"/>
+    <pedal kind="18" values="6 7 5 6 5.5 6 0"/>
+    <pedal kind="4" values="95 7600 0 1 0"/>
+   </scene>
+   <scene index="2" name="Harmony Lead" master="1.5">
+    <pedal kind="0" values="-52 120 -70"/>
+    <pedal kind="18" values="4 7 5 6.5 5 5.5 0"/>
+    <pedal kind="4" values="90 8200 0 1 0"/>
+    <pedal kind="17" values="4 1 5 55"/>
+    <pedal kind="22" values="450 0 25 18 0 6000 10 30"/>
+    <pedal kind="23" values="2.5 60 20 45 160 25 0 14"/>
+   </scene>
+   <scene index="3" name="Breakdown" master="3">
+    <pedal kind="0" values="-46 50 -78"/>
+    <pedal kind="21" values="-20 4 8 120 6 3 100"/>
+    <pedal kind="18" values="6 8 5.5 4.5 6 6 0"/>
+    <pedal kind="4" values="100 7400 0 1 0"/>
+    <pedal kind="20" values="2 0 -3 -1 1 2 0 0"/>
+   </scene>
+  </tone>
+  <tone bank="Song Rigs" name="Blues Night in Four Scenes" master="0" sceneName="Rhythm Shuffle">
+   <hint>A shuffle rhythm, crunchy fills, a slow solo and a tremolo ballad: a blues set on four switches.</hint>
+   <pedal kind="18" values="1 5 5.5 5.5 5 5 0"/>
+   <pedal kind="4" values="70 9000 0 3 0"/>
+   <pedal kind="24" values="35 1.8 50 20"/>
+   <scene index="1" name="Crunch Fills" master="-1">
+    <pedal kind="2" values="6 3500 -3"/>
+    <pedal kind="18" values="1 6.5 5.5 6 5 5 0"/>
+    <pedal kind="4" values="70 9000 0 3 0"/>
+    <pedal kind="24" values="35 1.8 50 20"/>
+   </scene>
+   <scene index="2" name="Slow Solo" master="2">
+    <pedal kind="2" values="10 3000 -4"/>
+    <pedal kind="18" values="2 6.5 5 6.5 5 4.5 0"/>
+    <pedal kind="4" values="75 8500 0 4 2"/>
+    <pedal kind="8" values="420 30 22"/>
+    <pedal kind="9" values="1.8 55 16"/>
+   </scene>
+   <scene index="3" name="Tremolo Ballad" master="1">
+    <pedal kind="18" values="0 4 5 5 5.5 5 0"/>
+    <pedal kind="4" values="70 9500 0 3 2"/>
+    <pedal kind="7" values="4.5 50"/>
+    <pedal kind="24" values="50 2.5 50 30"/>
+   </scene>
+  </tone>
+  <tone bank="Song Rigs" name="Ambient Set in Four Scenes" master="0.5" sceneName="Glass Arpeggio">
+   <hint>Glassy arpeggios, a swelling pad, a reverse lead and an octave shimmer for long ambient pieces.</hint>
+   <pedal kind="21" values="-28 3 20 200 6 3 80"/>
+   <pedal kind="18" values="0 3 5 5 6 5 0"/>
+   <pedal kind="4" values="60 12000 0 2 1"/>
+   <pedal kind="22" values="375 2 35 30 3 6000 15 60"/>
+   <pedal kind="23" values="4 80 30 35 200 40 0 25"/>
+   <scene index="1" name="Swell Pad" master="-0.5">
+    <pedal kind="32" values="700 -48"/>
+    <pedal kind="18" values="0 3 5 5 6 5 0"/>
+    <pedal kind="4" values="60 11000 0 2 1"/>
+    <pedal kind="22" values="560 2 45 30 3 5000 20 70"/>
+    <pedal kind="23" values="12 95 50 35 200 50 70 40"/>
+   </scene>
+   <scene index="2" name="Reverse Lead" master="1">
+    <pedal kind="18" values="3 5 5 6 5.5 5 0"/>
+    <pedal kind="4" values="75 9500 0 2 1"/>
+    <pedal kind="22" values="600 0 35 45 4 8000 10 50"/>
+    <pedal kind="23" values="3.5 75 20 40 150 30 0 25"/>
+   </scene>
+   <scene index="3" name="Octave Shimmer" master="-5.5">
+    <pedal kind="18" values="0 3 5 5 6 5 0"/>
+    <pedal kind="4" values="60 11000 0 2 1"/>
+    <pedal kind="26" values="12 0 30"/>
+    <pedal kind="23" values="15 100 60 30 250 40 60 45"/>
+   </scene>
   </tone>
  </tones>
 </catalog>

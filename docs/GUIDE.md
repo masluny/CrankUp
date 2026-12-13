@@ -41,11 +41,15 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 - **Presets**, **Open** and **Save** sit next to the preset name. The arrow next to **Save** offers **Save as New Preset** and **Export to File**.
 - A sea-green dot after the name means unsaved changes.
 - **Settings** (⌘, on macOS) holds the appearance: **System**, **Light** or **Dark**. It changes at once. On macOS the same choice is also under **View → Appearance**.
-- **Themes** (macOS): **Settings → Appearance** offers seven: Paper (which follows light and dark), Studio, Midnight, Tube Amber, Carbon, Arctic and Sandstone. They are also under **View → Theme**.
+- **Themes** (macOS): **Settings → Appearance** offers fifteen: Paper (which follows light and dark); Studio, Midnight, Tube Amber, Carbon, Deep Ocean, Forest, Crimson, Synthwave and Nordic Slate (dark); Arctic, Sandstone, Tweed, Mint and Lavender (light). They are also under **View → Theme**.
 
 ## Scenes, tempo and the player tools (macOS)
 
-**Scenes.** Every preset has four scenes, **A** to **D**, next to its name (⌘1 to ⌘4). A scene keeps its own on/off states and control values for the same chain: a clean verse on A, the same rig with the drive on and more delay on B. Switching is instant and does not mark the preset as changed. A scene you have not used yet starts as a copy of the one you leave; a dot under the letter shows the scenes that hold their own settings. Right-click a scene to copy the current one onto it, or to make all scenes the same again. Save stores every scene in the `.crankup` file. On Windows the preset opens with the scene it was saved in.
+**Scenes.** Every preset has four scenes, **A** to **D**, next to its name (⌘1 to ⌘4). The arrow after **D** chooses what they hold:
+- **Versions of One Preset** (the default). The scenes share one chain of effects and each keeps its own on/off states and control values: a clean verse on A, the same rig with the drive on and more delay on B. Switching has no gap at all, and delay and reverb tails carry on. Loading a preset replaces the whole preset, every scene with it.
+- **A Preset of Their Own.** Every scene holds a whole preset, with its own effects and master level, and its name shows under the preset name and on the Live mode buttons. Loading a preset from the browser, with ⌘← ⌘→ or by a program change fills only the current scene; **Replace Whole Preset** in the browser and **Open** load a preset with all its scenes. Switching between scenes with different effects takes a 3 ms glide, so a tail from the scene you leave stops. The **Song Rigs** bank has four examples: a verse, a chorus, a solo and an outro, one preset each.
+
+A scene you have not used yet starts as a copy of the one you leave; a dot under the letter shows the scenes that hold their own settings. Switching scenes does not mark the preset as changed. The same menu, or a right-click on a scene, copies the current scene onto another or makes all scenes the same again. Save stores every scene in the `.crankup` file. On Windows the preset opens with the scene it was saved in.
 
 **Tempo.** The tempo control in the top bar holds the preset's tempo. Click the number to set it, or tap **TAP** (⌘J) a few times in time. Set **Sync** on the Digital Delay to a note value (1/4, dotted 1/8 and so on) and its time follows the tempo. The metronome button (⌘K) starts a click with an accented first beat; the dots show the beat. Beats per bar and click level are in the tempo panel and **Settings → Tools**.
 

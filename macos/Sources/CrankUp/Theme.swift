@@ -8,7 +8,7 @@ struct Tokens {
 
 /// Colour themes. Paper follows the light/dark appearance; the others have one fixed look.
 enum Theme: String, CaseIterable, Identifiable {
-    case paper, studio, midnight, tube, carbon, arctic, sand
+    case paper, studio, midnight, tube, carbon, ocean, forest, crimson, synthwave, slate, arctic, sand, tweed, mint, lavender
     var id: String { rawValue }
     enum Scheme { case adaptive, light, dark }
 
@@ -24,6 +24,14 @@ enum Theme: String, CaseIterable, Identifiable {
         case .carbon: "Carbon"
         case .arctic: "Arctic"
         case .sand: "Sandstone"
+        case .ocean: "Deep Ocean"
+        case .forest: "Forest"
+        case .crimson: "Crimson"
+        case .synthwave: "Synthwave"
+        case .slate: "Nordic Slate"
+        case .tweed: "Tweed"
+        case .mint: "Mint"
+        case .lavender: "Lavender"
         }
     }
     var subtitle: String {
@@ -32,15 +40,23 @@ enum Theme: String, CaseIterable, Identifiable {
         case .studio: "Graphite with an orange accent"
         case .midnight: "Deep navy with cyan"
         case .tube: "Dark tolex with amber glow"
-        case .carbon: "True black with neon lime, for the stage"
+        case .carbon: "True black with neon lime"
         case .arctic: "Cool white with royal blue"
         case .sand: "Warm sand with terracotta"
+        case .ocean: "Dark teal with coral"
+        case .forest: "Pine green with gold"
+        case .crimson: "Black cherry with red"
+        case .synthwave: "Night purple with neon pink"
+        case .slate: "Cool slate with frost blue"
+        case .tweed: "Vintage tweed with leather brown"
+        case .mint: "Fresh white with green"
+        case .lavender: "Soft lilac with violet"
         }
     }
     var scheme: Scheme {
         switch self {
         case .paper: .adaptive
-        case .arctic, .sand: .light
+        case .arctic, .sand, .tweed, .mint, .lavender: .light
         default: .dark
         }
     }
@@ -53,6 +69,14 @@ enum Theme: String, CaseIterable, Identifiable {
         case .carbon: Theme.carbonDark
         case .arctic: Theme.arcticLight
         case .sand: Theme.sandLight
+        case .ocean: Theme.oceanDark
+        case .forest: Theme.forestDark
+        case .crimson: Theme.crimsonDark
+        case .synthwave: Theme.synthwaveDark
+        case .slate: Theme.slateDark
+        case .tweed: Theme.tweedLight
+        case .mint: Theme.mintLight
+        case .lavender: Theme.lavenderLight
         }
     }
     /// The appearance AppKit should use for menus, popovers and sheets.
@@ -88,6 +112,33 @@ enum Theme: String, CaseIterable, Identifiable {
     static let sandLight = Tokens(paper: 0xEFE7DC, surface: 0xFAF6F0, raised: 0xFFFFFF, well: 0xE6DCCD, line: 0xD8CBB8, ink: 0x2A1E16, ink2: 0x6E5C4D,
                                   ink3: 0xA8968A, accent: 0xB4462B, accentSoft: 0xF3DDD3, clip: 0xC0281B, onInk: 0xFAF6F0, onAccent: 0xFFFFFF,
                                   disc: 0xFAF6F0, discEdge: 0xD3C4B0, shadow: 0x2A1E16, knob: 0xFFFFFF)
+}
+
+extension Theme {
+    static let oceanDark = Tokens(paper: 0x0A1A1F, surface: 0x0F242B, raised: 0x163039, well: 0x173139, line: 0x21404A, ink: 0xE3F2F4, ink2: 0x94B4BA,
+                                  ink3: 0x5A7A80, accent: 0xFF7A6B, accentSoft: 0x3A1E1C, clip: 0xFF4D6A, onInk: 0x0A1A1F, onAccent: 0x2A0A06,
+                                  disc: 0x18343C, discEdge: 0x2E525C, shadow: 0x000000, knob: 0xEEF7F8)
+    static let forestDark = Tokens(paper: 0x0F1712, surface: 0x15201A, raised: 0x1D2B23, well: 0x1E2C24, line: 0x2A3B30, ink: 0xE6EFE6, ink2: 0x9FB3A3,
+                                   ink3: 0x64786A, accent: 0xD9B44A, accentSoft: 0x33290F, clip: 0xF05A4F, onInk: 0x0F1712, onAccent: 0x241B04,
+                                   disc: 0x1F2E25, discEdge: 0x3B5143, shadow: 0x000000, knob: 0xF1F5EE)
+    static let crimsonDark = Tokens(paper: 0x160D10, surface: 0x1F1216, raised: 0x2A181E, well: 0x2C1A20, line: 0x3D242B, ink: 0xF4E6E9, ink2: 0xC2A1A8,
+                                    ink3: 0x87666D, accent: 0xFF4F5E, accentSoft: 0x3F1419, clip: 0xFFC23D, onInk: 0x160D10, onAccent: 0x2A0507,
+                                    disc: 0x2E1A20, discEdge: 0x553039, shadow: 0x000000, knob: 0xF8ECEE)
+    static let synthwaveDark = Tokens(paper: 0x130B24, surface: 0x1C1033, raised: 0x261645, well: 0x281848, line: 0x36225C, ink: 0xF2E9FF, ink2: 0xB9A6DA,
+                                      ink3: 0x7C6A9E, accent: 0xFF4FD8, accentSoft: 0x3D1240, clip: 0xFF5C5C, onInk: 0x130B24, onAccent: 0x2A0526,
+                                      disc: 0x2A1A4C, discEdge: 0x4A3478, shadow: 0x000000, knob: 0xF7F0FF)
+    static let slateDark = Tokens(paper: 0x1E2430, surface: 0x252C3A, raised: 0x2E3646, well: 0x303849, line: 0x3B4457, ink: 0xE5E9F0, ink2: 0xA6AFBF,
+                                  ink3: 0x6D778A, accent: 0x88C0D0, accentSoft: 0x22394A, clip: 0xBF616A, onInk: 0x1E2430, onAccent: 0x0F2430,
+                                  disc: 0x333C4E, discEdge: 0x4C566A, shadow: 0x000000, knob: 0xECEFF4)
+    static let tweedLight = Tokens(paper: 0xEDE3CC, surface: 0xF7F0DE, raised: 0xFFFBEF, well: 0xE3D6B9, line: 0xD2C29E, ink: 0x2B2416, ink2: 0x6B5D43,
+                                   ink3: 0xA3926F, accent: 0x8C5A2B, accentSoft: 0xEAD9BF, clip: 0xB3261E, onInk: 0xF7F0DE, onAccent: 0xFFF8EA,
+                                   disc: 0xF7F0DE, discEdge: 0xCDBB95, shadow: 0x2B2416, knob: 0xFFFBEF)
+    static let mintLight = Tokens(paper: 0xE6F1EC, surface: 0xF4FAF7, raised: 0xFFFFFF, well: 0xD9E9E1, line: 0xC5DCD0, ink: 0x13261E, ink2: 0x4A6559,
+                                  ink3: 0x86A094, accent: 0x0E9F6E, accentSoft: 0xD3F0E4, clip: 0xD93A3A, onInk: 0xF4FAF7, onAccent: 0xFFFFFF,
+                                  disc: 0xF4FAF7, discEdge: 0xBCD3C7, shadow: 0x13261E, knob: 0xFFFFFF)
+    static let lavenderLight = Tokens(paper: 0xECE8F4, surface: 0xF7F5FB, raised: 0xFFFFFF, well: 0xE1DBEE, line: 0xD2CAE4, ink: 0x1F1830, ink2: 0x5C5275,
+                                      ink3: 0x9890B0, accent: 0x6B4EE6, accentSoft: 0xE3DCFB, clip: 0xD6336C, onInk: 0xF7F5FB, onAccent: 0xFFFFFF,
+                                      disc: 0xF7F5FB, discEdge: 0xC9C0DD, shadow: 0x1F1830, knob: 0xFFFFFF)
 }
 
 /// A small preview of a theme for the Settings gallery: paper, a tile, a knob arc and the accent.
