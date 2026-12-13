@@ -10,35 +10,36 @@ extension Color {
     init(css: String) { self.init(hex: UInt32(css.dropFirst(), radix: 16) ?? 0x999999) }
 }
 
-/// Every colour has a light and a dark value; the window's appearance picks one.
-/// The same tokens drive the Windows app (windows/src/App.cs, Palette).
+/// Every colour comes from the current theme (Theme.swift); Paper also follows light and dark.
+/// The colours are resolved when they are drawn, so a theme switch only needs a redraw.
+/// The same tokens drive the Windows app (windows/src/App.cs, Palette) for the Paper theme.
 enum Palette {
-    static func dynamic(_ light: UInt32, _ dark: UInt32, alpha: Double = 1) -> Color {
-        func ns(_ hex: UInt32) -> NSColor {
-            NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
-        }
-        return Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? ns(dark) : ns(light)
+    static func token(_ key: KeyPath<Tokens, UInt32>) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            let hex = Theme.current.tokens(dark: dark)[keyPath: key]
+            return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
         })
     }
-    static let paper = dynamic(0xECE8E0, 0x171716)
-    static let surface = dynamic(0xF8F6F1, 0x1F1F1D)
-    static let raised = dynamic(0xFFFFFF, 0x2A2A27)
-    static let well = dynamic(0xE4DFD5, 0x2E2E2B)
-    static let line = dynamic(0xD6D0C4, 0x363531)
-    static let ink = dynamic(0x1C1B19, 0xEDEAE3)
-    static let ink2 = dynamic(0x5F5B53, 0xABA79E)
-    static let ink3 = dynamic(0x9C968A, 0x78756D)
-    static let accent = dynamic(0x0C7F79, 0x3DBDB3)          // sea green
-    static let accentSoft = dynamic(0xD4ECE9, 0x16302E)
-    static let clip = dynamic(0xD3301F, 0xF0553F)
-    static let onInk = dynamic(0xFBF8F3, 0x171716)           // text on ink-filled buttons
-    static let onAccent = dynamic(0xFFFFFF, 0x0D1F1D)        // text on accent-filled buttons
-    static let disc = dynamic(0xF8F6F1, 0x2C2C29)            // knob face
-    static let discEdge = dynamic(0xCFC8BB, 0x4A4943)
-    static let shadow = dynamic(0x1C1B19, 0x000000)
-    static let glyph = Color(hex: 0x1C1B19)                  // effect glyphs sit on pastel squares in both modes
-    static let knob = dynamic(0xFFFFFF, 0xF2EFE9)            // switch knobs stay light in both modes
+    static let paper = token(\.paper)
+    static let surface = token(\.surface)
+    static let raised = token(\.raised)
+    static let well = token(\.well)
+    static let line = token(\.line)
+    static let ink = token(\.ink)
+    static let ink2 = token(\.ink2)
+    static let ink3 = token(\.ink3)
+    static let accent = token(\.accent)
+    static let accentSoft = token(\.accentSoft)
+    static let clip = token(\.clip)
+    static let onInk = token(\.onInk)                  // text on ink-filled buttons
+    static let onAccent = token(\.onAccent)            // text on accent-filled buttons
+    static let disc = token(\.disc)                    // knob face
+    static let discEdge = token(\.discEdge)
+    static let shadow = token(\.shadow)
+    static let glyph = Color(hex: 0x1C1B19)            // effect glyphs sit on pastel squares in every theme
+    static let knob = token(\.knob)                    // switch knobs stay light
+    static let warn = Color(hex: 0xE8A93A)
 }
 
 extension Font {
@@ -194,49 +195,69 @@ struct LogoMark: View {
 
 // MARK: Controls
 
-/// Flat knob: an orange value arc around a paper disc with an ink pointer.
-/// Drag up/down (Shift for fine), arrow keys, double-click for the default.
+/// Flat knob: an accent value arc with scale marks around a disc with an ink pointer.
+/// Drag up/down (Shift for fine), arrow keys, double-click for the default, right-click for MIDI Learn.
 struct Knob: View {
     let dial: Dial
     let value: Double
+    var size: CGFloat = 86
+    /// Shown under the value, e.g. "CC 11" when the knob follows a MIDI controller.
+    var badge: String? = nil
+    var learning = false
+    var dimmed = false
     let set: (Double) -> Void
+    /// Called once when a drag or key press starts, so undo can group one gesture.
+    var begin: () -> Void = {}
+    var learn: (() -> Void)? = nil
+    var forget: (() -> Void)? = nil
     @State private var origin: Double?
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(spacing: 10) {
-            Text(dial.name.uppercased()).font(.mono(10, .semibold)).tracking(0.8).foregroundStyle(Palette.accent)
+        VStack(spacing: size < 80 ? 7 : 10) {
+            Text(dial.name.uppercased()).font(.mono(size < 80 ? 9.5 : 10, .semibold)).tracking(0.8).foregroundStyle(Palette.accent)
                 .multilineTextAlignment(.center).lineLimit(2).frame(height: 26, alignment: .bottom)
-            Canvas { ctx, size in Knob.draw(ctx, size: size, fraction: dial.normal(value), focused: focused) }
-                .frame(width: 86, height: 86)
+            Canvas { ctx, s in Knob.draw(ctx, size: s, fraction: dial.normal(value), focused: focused || learning) }
+                .frame(width: size, height: size)
+                .overlay { if learning { Circle().strokeBorder(Palette.accent, style: StrokeStyle(lineWidth: 2, dash: [4, 3])).padding(2) } }
                 .contentShape(Circle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { g in
                     let start = origin ?? dial.normal(value)
-                    if origin == nil { origin = start }
+                    if origin == nil { origin = start; begin() }
                     let scale = NSEvent.modifierFlags.contains(.shift) ? 900.0 : 150.0
                     set(dial.actual(start + (-g.translation.height + g.translation.width * 0.45) / scale))
                 }.onEnded { _ in origin = nil })
-                .onTapGesture(count: 2) { set(dial.defaultValue) }
+                .onTapGesture(count: 2) { begin(); set(dial.defaultValue) }
                 .focusable().focused($focused).focusEffectDisabled()
-                .onKeyPress(.upArrow) { set(value + dial.step); return .handled }
-                .onKeyPress(.rightArrow) { set(value + dial.step); return .handled }
-                .onKeyPress(.downArrow) { set(value - dial.step); return .handled }
-                .onKeyPress(.leftArrow) { set(value - dial.step); return .handled }
+                .onKeyPress(.upArrow) { begin(); set(value + dial.step); return .handled }
+                .onKeyPress(.rightArrow) { begin(); set(value + dial.step); return .handled }
+                .onKeyPress(.downArrow) { begin(); set(value - dial.step); return .handled }
+                .onKeyPress(.leftArrow) { begin(); set(value - dial.step); return .handled }
+                .contextMenu {
+                    Button("Reset to \(dial.number(dial.defaultValue))\(dial.unit.isEmpty ? "" : " " + dial.unit)") { begin(); set(dial.defaultValue) }
+                    if let learn { Divider(); Button(learning ? "Cancel MIDI Learn" : "MIDI Learn") { learn() } }
+                    if badge != nil, let forget { Button("Forget \(badge!)") { forget() } }
+                }
                 .accessibilityElement().accessibilityLabel(dial.name).accessibilityValue(dial.unit.isEmpty ? dial.number(value) : dial.number(value) + " " + dial.unit)
-                .accessibilityAdjustableAction { $0 == .increment ? set(value + dial.step) : set(value - dial.step) }
-                .help("Drag up or down. Shift: fine. Double-click: default value.")
+                .accessibilityAdjustableAction { begin(); $0 == .increment ? set(value + dial.step) : set(value - dial.step) }
+                .help("Drag up or down. Shift: fine. Double-click: default value. Right-click: MIDI Learn.")
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 // Stepped choices show their name, a little smaller so "Mixolydian" fits under the knob.
-                Text(dial.number(value)).font(.mono(dial.labels.isEmpty ? 16 : 14, .semibold)).foregroundStyle(Palette.accent)
+                Text(dial.number(value)).font(.mono(dial.labels.isEmpty ? (size < 80 ? 14 : 16) : 13, .semibold)).foregroundStyle(Palette.accent)
                 if !dial.unit.isEmpty { Text(dial.unit).font(.mono(10.5, .medium)).foregroundStyle(Palette.accent) }
             }
             .lineLimit(1).fixedSize()
+            if let badge {
+                Text(badge).font(.mono(9, .bold)).foregroundStyle(Palette.onAccent)
+                    .padding(.horizontal, 5).padding(.vertical, 1.5).background(Capsule().fill(Palette.accent))
+            }
         }
-        .frame(width: 108)
+        .opacity(dimmed ? 0.4 : 1)
+        .frame(width: size + 22)
     }
 
     static func draw(_ ctx: GraphicsContext, size: CGSize, fraction: Double, focused: Bool) {
-        let c = CGPoint(x: size.width / 2, y: size.height / 2), r = min(size.width, size.height) / 2 - 4
+        let c = CGPoint(x: size.width / 2, y: size.height / 2), r = min(size.width, size.height) / 2 - 7
         func arc(_ to: Double) -> Path {
             var p = Path()
             let a0 = 135.0 * .pi / 180, sweep = 270.0 * .pi / 180 * to
@@ -244,6 +265,14 @@ struct Knob: View {
             return p
         }
         let stroke = StrokeStyle(lineWidth: 4, lineCap: .round)
+        // Eleven scale marks outside the arc, like the numbers on an amp's panel.
+        for k in 0...10 {
+            let a = CGFloat((135 + 27 * Double(k)) * .pi / 180), outer = r + 5.5, inner = r + (k % 5 == 0 ? 2 : 3)
+            var tick = Path()
+            tick.move(to: CGPoint(x: c.x + cos(a) * inner, y: c.y + sin(a) * inner))
+            tick.addLine(to: CGPoint(x: c.x + cos(a) * outer, y: c.y + sin(a) * outer))
+            ctx.stroke(tick, with: .color(Palette.ink3.opacity(k % 5 == 0 ? 0.9 : 0.55)), lineWidth: 1)
+        }
         ctx.stroke(arc(1), with: .color(Palette.line), style: stroke)
         if fraction > 0.002 { ctx.stroke(arc(min(1, fraction)), with: .color(Palette.accent), style: stroke) }
         let disc = Path(ellipseIn: CGRect(x: c.x - r + 11, y: c.y - r + 11, width: 2 * (r - 11), height: 2 * (r - 11)))

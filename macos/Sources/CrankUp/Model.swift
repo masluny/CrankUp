@@ -70,13 +70,21 @@ struct Impulse: Equatable {
     }
 }
 
-struct Pedal: Identifiable {
+/// The on/off state and control values of one pedal in one scene.
+struct SceneState: Equatable {
+    var enabled: Bool
+    var values: [Double]
+}
+
+struct Pedal: Identifiable, Equatable {
     private static var serial: Int32 = 0
     let id: Int32
     var kind: Int
     var enabled = true
     var values: [Double]
     var ir: Impulse?
+    /// The pedal's state in the other scenes of the rig. A scene it has never been set in uses the live values.
+    var stash: [Int: SceneState] = [:]
 
     var type: EffectType { Catalog.shared.effects[kind] }
 
@@ -87,16 +95,43 @@ struct Pedal: Identifiable {
         let dials = Catalog.shared.effects[kind].dials
         values = dials.enumerated().map { i, d in i < initial.count ? d.limit(initial[i]) : d.defaultValue }
     }
-    func duplicate() -> Pedal { var p = Pedal(kind: kind, values: values); p.enabled = enabled; p.ir = ir; return p }
+    func duplicate() -> Pedal { var p = Pedal(kind: kind, values: values); p.enabled = enabled; p.ir = ir; p.stash = stash; return p }
+    var live: SceneState { SceneState(enabled: enabled, values: values) }
 }
 
 /// A chain of pedals with a master level, stored as the same .crankup XML as on Windows.
 /// Presets from before the rename (.copper, root element `copperline`) still open.
-struct Rig {
+struct Rig: Equatable {
     static let limit = 24
+    static let scenes = ["A", "B", "C", "D"]
     var name: String
     var master: Double = -6
     var pedals: [Pedal] = []
+    /// The scene the live values belong to (0...3).
+    var scene = 0
+    /// Tempo for synced delays and the metronome, in beats per minute.
+    var tempo: Double = 120
+    /// Scenes that hold their own settings (the current one always counts).
+    var usedScenes: Set<Int> { Set(pedals.flatMap { $0.stash.keys }).union([scene]) }
+
+    /// Makes `index` the live scene: the current values go to the stash, the chosen scene's come out.
+    mutating func switchScene(to index: Int) {
+        guard index != scene, Rig.scenes.indices.contains(index) else { return }
+        for i in pedals.indices {
+            pedals[i].stash[scene] = pedals[i].live
+            if let s = pedals[i].stash[index] {
+                pedals[i].enabled = s.enabled
+                pedals[i].values = pedals[i].type.dials.enumerated().map { j, d in j < s.values.count ? d.limit(s.values[j]) : d.defaultValue }
+            }
+            pedals[i].stash[index] = nil
+        }
+        scene = index
+    }
+    /// Copies the live scene over another one.
+    mutating func copyScene(to index: Int) {
+        guard index != scene else { return }
+        for i in pedals.indices { pedals[i].stash[index] = pedals[i].live }
+    }
 
     static func factory(_ index: Int) -> Rig {
         let tone = Catalog.shared.tones[index]
@@ -108,11 +143,21 @@ struct Rig {
         root.addAttribute(XMLNode.attribute(withName: "version", stringValue: "1") as! XMLNode)
         root.addAttribute(XMLNode.attribute(withName: "name", stringValue: name) as! XMLNode)
         root.addAttribute(XMLNode.attribute(withName: "master", stringValue: String(master)) as! XMLNode)
+        // 3.0: tempo and scenes. Older versions ignore them and load the live scene.
+        root.addAttribute(XMLNode.attribute(withName: "tempo", stringValue: String(tempo)) as! XMLNode)
+        if scene != 0 { root.addAttribute(XMLNode.attribute(withName: "scene", stringValue: String(scene)) as! XMLNode) }
         for p in pedals {
             let e = XMLElement(name: "pedal")
             e.addAttribute(XMLNode.attribute(withName: "kind", stringValue: String(p.kind)) as! XMLNode)
             e.addAttribute(XMLNode.attribute(withName: "on", stringValue: p.enabled ? "true" : "false") as! XMLNode)
             for v in p.values { e.addChild(XMLElement(name: "value", stringValue: String(v))) }
+            for (index, state) in p.stash.sorted(by: { $0.key < $1.key }) {
+                let sc = XMLElement(name: "scene")
+                sc.addAttribute(XMLNode.attribute(withName: "index", stringValue: String(index)) as! XMLNode)
+                sc.addAttribute(XMLNode.attribute(withName: "on", stringValue: state.enabled ? "true" : "false") as! XMLNode)
+                sc.addAttribute(XMLNode.attribute(withName: "values", stringValue: state.values.map { String($0) }.joined(separator: " ")) as! XMLNode)
+                e.addChild(sc)
+            }
             if let ir = p.ir {
                 let data = ir.data.withUnsafeBufferPointer { Data(buffer: $0) }
                 let i = XMLElement(name: "impulse", stringValue: data.base64EncodedString())
@@ -135,6 +180,14 @@ struct Rig {
         var rig = Rig(name: String((root.attribute(forName: "name")?.stringValue ?? "My Preset").trimmingCharacters(in: .whitespaces).prefix(100)),
                       master: Double(root.attribute(forName: "master")?.stringValue ?? "-6") ?? .nan)
         guard rig.master.isFinite, (-60...6).contains(rig.master) else { throw ModelError.invalid("Invalid output level.") }
+        if let t = root.attribute(forName: "tempo")?.stringValue {
+            guard let v = Double(t), v.isFinite, (20...320).contains(v) else { throw ModelError.invalid("Invalid tempo.") }
+            rig.tempo = v
+        }
+        if let sc = root.attribute(forName: "scene")?.stringValue {
+            guard let v = Int(sc), Rig.scenes.indices.contains(v) else { throw ModelError.invalid("Invalid scene.") }
+            rig.scene = v
+        }
         for e in root.elements(forName: "pedal") {
             guard let k = Int(e.attribute(forName: "kind")?.stringValue ?? ""), Catalog.shared.effects.indices.contains(k), rig.pedals.count < limit else {
                 throw ModelError.invalid("Invalid effect chain.")
@@ -145,6 +198,18 @@ struct Rig {
             }
             var p = Pedal(kind: k, values: values)
             p.enabled = (e.attribute(forName: "on")?.stringValue ?? "true").lowercased() != "false"
+            for sc in e.elements(forName: "scene") {
+                guard let index = Int(sc.attribute(forName: "index")?.stringValue ?? ""), Rig.scenes.indices.contains(index), index != rig.scene else {
+                    throw ModelError.invalid("Invalid scene in the preset.")
+                }
+                let numbers = try (sc.attribute(forName: "values")?.stringValue ?? "").split(separator: " ").map { v -> Double in
+                    guard let d = Double(v), d.isFinite else { throw ModelError.invalid("Invalid parameter value.") }
+                    return d
+                }
+                let dials = p.type.dials
+                p.stash[index] = SceneState(enabled: (sc.attribute(forName: "on")?.stringValue ?? "true").lowercased() != "false",
+                                            values: dials.enumerated().map { j, d in j < numbers.count ? d.limit(numbers[j]) : d.defaultValue })
+            }
             if let i = e.elements(forName: "impulse").first {
                 guard k == 4, let rate = Int(i.attribute(forName: "rate")?.stringValue ?? ""), (8000...384000).contains(rate),
                       let data = Data(base64Encoded: i.stringValue ?? ""), data.count >= 4, data.count % 4 == 0, data.count <= 65536 * 4 else {
