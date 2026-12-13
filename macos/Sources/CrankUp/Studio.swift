@@ -51,6 +51,8 @@ enum Appearance: String, CaseIterable {
     var showLooper = UserDefaults.standard.bool(forKey: "showLooper") { didSet { UserDefaults.standard.set(showLooper, forKey: "showLooper") } }
     var showLive = false
     var showShortcuts = false
+    /// "What's new in 3.0", shown once after the update.
+    var showWhatsNew = false
     let midi = Midi()
     /// Favourite presets: "factory:<name>" or "mine:<file name>".
     private(set) var favorites: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "favorites") ?? [])
@@ -99,6 +101,9 @@ enum Appearance: String, CaseIterable {
         audio.tempo = rig.tempo
         audio.refreshDevices()
         audio.publish(rig: rig, bypass: bypass)
+        if custom == nil && !UserDefaults.standard.bool(forKey: "seenWhatsNew3") {
+            showWhatsNew = true; UserDefaults.standard.set(true, forKey: "seenWhatsNew3")
+        }
         midi.onControl = { [weak self] target, value in self?.midiControl(target, value) }
         midi.onProgram = { [weak self] n in self?.program(n) }
         midi.start()

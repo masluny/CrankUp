@@ -90,6 +90,7 @@ struct CrankUpApp: App {
             }
             CommandGroup(replacing: .help) {
                 Button("Keyboard Shortcuts") { studio.showShortcuts = true }.keyboardShortcut("/")
+                Button("What's New in CrankUp 3.0") { studio.showWhatsNew = true }
             }
         }
     }
@@ -239,6 +240,7 @@ struct CrankUpApp: App {
         themed(.paper, SettingsSheet(initialTab: .tools).environment(set), sheet, "macos-settings-tools.png")
         themed(.paper, EffectPicker { _ in }, CGSize(width: 600, height: 640), "macos-effect-picker.png")
         themed(.paper, ShortcutsSheet(), CGSize(width: 480, height: 640), "macos-shortcuts.png")
+        themed(.paper, WhatsNewSheet().environment(set), CGSize(width: 540, height: 640), "macos-whats-new.png")
         Theme.current = .paper
         return ok
     }

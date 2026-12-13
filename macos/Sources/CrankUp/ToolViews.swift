@@ -478,3 +478,57 @@ struct Check: View {
         .accessibilityAddTraits(.isToggle).accessibilityValue(on ? "On" : "Off")
     }
 }
+
+// MARK: What's new
+
+/// Shown once after updating to 3.0, and from Help.
+struct WhatsNewSheet: View {
+    @Environment(Studio.self) private var studio
+    @Environment(\.dismiss) private var dismiss
+    static let items: [(String, String, String)] = [
+        ("hifispeaker.2", "15 new effects", "A Tube Amp with seven voicings, studio EQs and compressor, a tempo-synced delay, hall, spring, rotary, pitch tools and more. The Cabinet has five speakers and three microphones."),
+        ("square.grid.2x2", "Scenes A–D", "Four versions of one preset, switched instantly with ⌘1 to ⌘4 or a footswitch."),
+        ("tuningfork", "Tuner, metronome and tap tempo", "In the top bar. The Digital Delay can follow the tempo."),
+        ("repeat.circle", "Looper and recording", "A one-minute looper with overdub and undo, and WAV recording with a DI track."),
+        ("pianokeys", "MIDI", "Right-click any knob for MIDI Learn; map footswitches in Settings → MIDI."),
+        ("paintpalette", "Seven themes", "Settings → Appearance. Live mode (⌘L) turns the window into a stage view."),
+        ("arrow.uturn.backward", "Undo, favourites and search", "⌘Z for any change, a star for favourite presets, search in the preset browser."),
+    ]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                LogoMark().frame(width: 34, height: 23)
+                VStack(alignment: .leading, spacing: 2) {
+                    Caps("What's new", size: 11)
+                    Text("CrankUp 3.0").font(.ui(24, .semibold)).tracking(-0.4)
+                }
+            }
+            .padding(.horizontal, 28).padding(.top, 24).padding(.bottom, 16)
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(WhatsNewSheet.items.indices, id: \.self) { i in
+                    let (icon, title, text) = WhatsNewSheet.items[i]
+                    HStack(alignment: .top, spacing: 14) {
+                        Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.accent)
+                            .frame(width: 34, height: 34).background(Circle().fill(Palette.accentSoft))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(title).font(.ui(13.5, .semibold))
+                            Text(text).font(.ui(12.5)).foregroundStyle(Palette.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 28)
+            Spacer(minLength: 16)
+            HStack {
+                Button("Keyboard Shortcuts") { dismiss(); DispatchQueue.main.async { studio.showShortcuts = true } }.buttonStyle(Pill(kind: .quiet))
+                Spacer()
+                Button("Start Playing") { dismiss() }.buttonStyle(Pill(kind: .ink)).keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 28).frame(height: 64)
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        }
+        .frame(width: 540, height: 640)
+        .background(Palette.paper)
+        .foregroundStyle(Palette.ink)
+    }
+}

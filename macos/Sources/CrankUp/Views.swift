@@ -36,6 +36,7 @@ struct ContentView: View {
         .sheet(isPresented: Bindable(studio).showSettings) { SettingsSheet().environment(studio) }
         .sheet(isPresented: Bindable(studio).showTuner) { TunerSheet().environment(studio) }
         .sheet(isPresented: Bindable(studio).showShortcuts) { ShortcutsSheet() }
+        .sheet(isPresented: Bindable(studio).showWhatsNew) { WhatsNewSheet().environment(studio) }
         .foregroundStyle(Palette.ink)
         // A theme change redraws every view with the new colours.
         .id(studio.theme)
