@@ -14,18 +14,22 @@ extension Color {
 /// The colours are resolved when they are drawn, so a theme switch only needs a redraw.
 /// The same tokens drive the Windows app (windows/src/App.cs, Palette) for the Paper theme.
 enum Palette {
-    static func token(_ key: KeyPath<Tokens, UInt32>) -> Color {
+    /// A colour token; `alpha` names the token's opacity, which only glass themes set below 1.
+    static func token(_ key: KeyPath<Tokens, UInt32>, alpha: KeyPath<Tokens, Double>? = nil) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
             let dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            let hex = Theme.current.tokens(dark: dark)[keyPath: key]
-            return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+            let tokens = Theme.current.tokens(dark: dark), hex = tokens[keyPath: key]
+            return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255,
+                           alpha: CGFloat(alpha.map { tokens[keyPath: $0] } ?? 1))
         })
     }
     static let paper = token(\.paper)
-    static let surface = token(\.surface)
-    static let raised = token(\.raised)
-    static let well = token(\.well)
-    static let line = token(\.line)
+    static let surface = token(\.surface, alpha: \.panel)
+    static let raised = token(\.raised, alpha: \.panel)
+    static let well = token(\.well, alpha: \.panel)
+    /// Effect tiles and other insets inside a panel: the background colour, translucent in glass themes.
+    static let inset = token(\.paper, alpha: \.panel)
+    static let line = token(\.line, alpha: \.lineAlpha)
     static let ink = token(\.ink)
     static let ink2 = token(\.ink2)
     static let ink3 = token(\.ink3)
@@ -39,7 +43,7 @@ enum Palette {
     static let clip = token(\.clip)
     static let onInk = token(\.onInk)                  // text on ink-filled buttons
     static let onAccent = token(\.onAccent)            // text on accent-filled buttons
-    static let disc = token(\.disc)                    // knob face
+    static let disc = token(\.disc, alpha: \.panel)    // knob face
     static let discEdge = token(\.discEdge)
     static let shadow = token(\.shadow)
     static let glyph = Color(hex: 0x1C1B19)            // effect glyphs sit on pastel squares in every theme

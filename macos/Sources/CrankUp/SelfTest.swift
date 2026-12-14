@@ -261,6 +261,8 @@ enum SelfTest {
         fav.step(1)
         check(fav.rig.name != "Iron Rhythm", "next preset")
         // Themes: every theme has distinct ink and paper.
+        let numbers = Theme.allCases.compactMap { Theme.table[$0]?.number }
+        check(numbers.count == Theme.allCases.count && Set(numbers).count == numbers.count, "every theme has its own number")
         for t in Theme.allCases { for dark in [false, true] { let k = t.tokens(dark: dark); check(k.ink != k.paper && k.accent != k.paper, "\(t.title) contrast") } }
         // Analyser: a 1 kHz sine peaks in the band around 1 kHz.
         let sine = (0..<Audio.analyserSize).map { Float(0.5 * sin(2 * Double.pi * 1000 * Double($0) / 48000)) }

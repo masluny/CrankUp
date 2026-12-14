@@ -40,7 +40,7 @@
 - **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches; or turn scenes off. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
-- **36 themes.** Paper in light or dark; eight classic themes with one accent: Studio, Session, Midnight, Tube Amber, Carbon, Deep Ocean, Arctic and Sandstone (Session follows the grey-and-orange look of a popular DAW); and 27 vivid two-tone themes whose two accents meet in gradients on the knobs, switches and signal chain. Dark: Aurora, Sunset, Lava, Neon City, Jungle, Galaxy, Ember, Glacier, Bubblegum, Toxic, Royal, Peacock, Cherry, Solar Flare and Vaporwave. Light: Peach, Mint Leaf, Lilac, Sky, Lemon Lime, Coral Reef, Sakura, Tangerine, Lagoon, Candy, Desert and Prism.
+- **104 numbered themes** in five groups: Paper, which follows light and dark; 68 classic themes with one accent (46 dark, 22 light, among them Studio, Session, Midnight, Carbon and Arctic); 8 glass themes whose translucent panels float over soft colour fields; and 27 vivid two-tone themes with gradients. Each has a number, shown in Settings and in **View → Theme**.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
@@ -92,7 +92,7 @@ The [user guide](docs/GUIDE.md) covers:
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 36 themes in classic, vivid dark and vivid light groups" width="300"> |
+| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: numbered themes in classic, glass and vivid groups" width="300"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |

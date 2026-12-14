@@ -114,14 +114,138 @@ LIGHT = [
 
 out_dark = [(c, title) + dark(c, hue, sat, a1, a2, *clip) for c, title, hue, sat, a1, a2, *clip in DARK]
 out_light = [(c, title) + light(c, hue, sat, a1, a2, *clip) for c, title, hue, sat, a1, a2, *clip in LIGHT]
+
+# ---------------------------------------------------------------- Classic themes
+# Flat, one accent, a lightly tinted background: the look of Studio, Midnight and Arctic.
+def classic_dark(hue, sat, depth, accent):
+    L = depth; t = {}
+    t['paper'] = hsl(hue, sat, L); t['surface'] = hsl(hue, sat, L + .04); t['raised'] = hsl(hue, sat * .95, L + .085)
+    t['well'] = hsl(hue, sat * .9, L + .1); t['line'] = hsl(hue, sat * .8, L + .14)
+    t['ink'] = hsl(hue, min(.25, sat + .05), .94); t['ink2'] = hsl(hue, sat * .6 + .05, .68); t['ink3'] = hsl(hue, sat * .5 + .04, .54)
+    t['accent'] = toward(accent, t['surface'], 5.0, True)
+    t['accent2'] = t['accentMid'] = t['accent']; t['accentSoft'] = mix(t['surface'], t['accent'], .2)
+    t['clip'] = 'FFC23D' if min(apart(t['accent'], 'E5242B'), apart(t['accent'], 'FF4D4D')) < 30 else 'FF4D4D'
+    t['onInk'] = t['paper']; t['onAccent'] = max([t['paper'], 'FFFFFF'], key=lambda c: contrast(c, t['accent']))
+    t['disc'] = hsl(hue, sat * .9, L + .105); t['discEdge'] = hsl(hue, sat * .7, L + .22)
+    t['shadow'] = '000000'; t['knob'] = hsl(hue, .1, .95); t['meter'] = t['ink']
+    return t
+
+def classic_light(hue, sat, accent):
+    t = {}
+    t['paper'] = hsl(hue, sat, .925); t['surface'] = hsl(hue, sat, .97); t['raised'] = 'FFFFFF'
+    t['well'] = hsl(hue, sat * .9, .895); t['line'] = hsl(hue, sat * .6, .84)
+    t['ink'] = hsl(hue, .3, .13); t['ink2'] = hsl(hue, .16, .37); t['ink3'] = hsl(hue, .1, .5)
+    t['accent'] = toward(accent, t['surface'], 4.5, False)
+    t['accent2'] = t['accentMid'] = t['accent']; t['accentSoft'] = mix(t['surface'], t['accent'], .14)
+    t['clip'] = '9B1D20' if min(apart(t['accent'], 'E5242B'), apart(t['accent'], 'D7263D')) < 30 else 'D7263D'
+    t['onInk'] = t['surface']; t['onAccent'] = max(['FFFFFF', t['ink']], key=lambda c: contrast(c, t['accent']))
+    t['disc'] = t['surface']; t['discEdge'] = hsl(hue, sat * .5, .78)
+    t['shadow'] = t['ink']; t['knob'] = 'FFFFFF'; t['meter'] = t['ink']
+    return t
+
+A = dict(orange='FF8A3D', amber='F2A93B', gold='FFC857', yellow='F5D547', lime='B7F34A', green='4ADE80', mint='3DDC97', teal='2DD4BF',
+         cyan='4FD1E8', sky='60A5FA', blue='4C8DFF', violet='A78BFA', magenta='E879F9', pink='F472B6', rose='FB7185', red='FF5C5C',
+         coral='FF7A6B', copper='E0915F', ice='A5D8FF', sand='E5C07B', silver='D4D8DE')
+BG_DARK = dict(graphite=(215, .08, .085), charcoal=(30, .06, .08), slate=(215, .18, .10), navy=(225, .42, .075), pine=(160, .25, .07),
+               plum=(300, .18, .08), espresso=(25, .25, .07), onyx=(0, 0, .025), grey=(0, 0, .165), oxblood=(355, .32, .07),
+               abyss=(190, .35, .07), olive=(70, .18, .075))
+CLASSIC_DARK = [('graphite', x) for x in ('amber', 'cyan', 'lime', 'rose', 'violet', 'blue')] + \
+    [('charcoal', x) for x in ('gold', 'teal', 'coral', 'mint')] + [('slate', x) for x in ('sky', 'orange', 'mint', 'pink')] + \
+    [('navy', x) for x in ('gold', 'coral', 'ice', 'lime')] + [('pine', x) for x in ('gold', 'mint', 'copper')] + \
+    [('plum', x) for x in ('pink', 'gold', 'teal')] + [('espresso', x) for x in ('amber', 'sand', 'teal')] + \
+    [('onyx', x) for x in ('red', 'cyan', 'silver', 'magenta')] + [('grey', x) for x in ('yellow', 'blue', 'green')] + \
+    [('oxblood', x) for x in ('gold', 'rose')] + [('abyss', x) for x in ('coral', 'amber')] + [('olive', x) for x in ('sand', 'orange')]
+AL = dict(blue='2F6BFF', orange='F07020', teal='0E9F8E', red='E0352B', violet='7C4DFF', green='2E9E4F', indigo='4F46E5', coral='F25F5C',
+          copper='B4602B', pink='DB2777', plum='8E44AD')
+BG_LIGHT = dict(ivory=(42, .55), cloud=(0, 0), frost=(212, .35), sage=(110, .18), blush=(350, .4), lavender=(262, .35), dune=(32, .35),
+                spearmint=(155, .3), mist=(205, .5))
+CLASSIC_LIGHT = [('ivory', x) for x in ('orange', 'teal', 'red')] + [('cloud', x) for x in ('blue', 'orange', 'green')] + \
+    [('frost', x) for x in ('indigo', 'coral')] + [('sage', x) for x in ('green', 'copper')] + [('blush', x) for x in ('plum', 'teal')] + \
+    [('lavender', x) for x in ('violet', 'teal')] + [('dune', x) for x in ('blue', 'green')] + [('spearmint', x) for x in ('teal', 'pink')] + \
+    [('mist', x) for x in ('blue', 'orange')]
+
+# ---------------------------------------------------------------- Glass themes
+# Translucent panels over three soft colour fields. `panel` is the panels' opacity; text is checked
+# against the panel over the brightest field, and the top bar's text against the field alone.
+BLOB = .85   # opacity at the centre of a colour field
+def glass(dark, hue, sat, blobs, accent):
+    t = {}
+    if dark:
+        t['paper'] = hsl(hue, sat, .06); t['surface'] = hsl(hue, sat, .1); t['raised'] = hsl(hue, sat, .16); t['well'] = hsl(hue, sat, .05)
+        t['line'] = 'FFFFFF'; t['lineAlpha'] = .16; t['panel'] = .6
+        t['ink'] = 'F5F7FA'; t['ink2'] = hsl(hue, .15, .8); t['ink3'] = hsl(hue, .12, .62)
+        t['disc'] = hsl(hue, sat, .14); t['discEdge'] = hsl(hue, sat * .5, .42); t['shadow'] = '000000'; t['knob'] = 'F5F7FA'
+    else:
+        t['paper'] = hsl(hue, sat, .9); t['surface'] = 'FFFFFF'; t['raised'] = 'FFFFFF'; t['well'] = hsl(hue, sat * .6, .82)
+        t['line'] = hsl(hue, .3, .2); t['lineAlpha'] = .14; t['panel'] = .55
+        t['ink'] = hsl(hue, .35, .11); t['ink2'] = hsl(hue, .2, .3); t['ink3'] = hsl(hue, .12, .45)
+        t['disc'] = 'FFFFFF'; t['discEdge'] = hsl(hue, sat * .4, .7); t['shadow'] = t['ink']; t['knob'] = 'FFFFFF'
+    t['blobs'] = blobs
+    bright = max(blobs, key=lum) if dark else min(blobs, key=lum)
+    field = mix(t['paper'], bright, BLOB)
+    t['field'] = field; t['onPanel'] = mix(field, t['surface'], t['panel'])
+    t['accent'] = toward(accent, t['onPanel'], 4.5 if dark else 4.0, dark)
+    t['accent2'] = t['accentMid'] = t['accent']; t['accentSoft'] = mix(t['surface'], t['accent'], .25)
+    t['clip'] = 'FF4D4D' if dark else 'C0281B'
+    t['onInk'] = t['paper']; t['onAccent'] = max([t['paper'], 'FFFFFF', t['ink']], key=lambda c: contrast(c, t['accent']))
+    t['meter'] = t['ink']
+    return t
+GLASS = [  # case, title, dark, hue, saturation, colour fields, accent
+    ('smokeGlass', 'Smoke Glass', True, 220, .12, ['3A4A6A', '4A3F66', '2E5A5E'], '7DD3FC'),
+    ('oceanGlass', 'Ocean Glass', True, 205, .6, ['0B4F78', '0C5E58', '312E81'], '5EEAD4'),
+    ('sunsetGlass', 'Sunset Glass', True, 280, .4, ['9A3412', '9D174D', '5B21B6'], 'FDBA74'),
+    ('midnightGlass', 'Midnight Glass', True, 235, .5, ['1E3A8A', '581C87', '155E75'], 'A5B4FC'),
+    ('emberGlass', 'Ember Glass', True, 10, .3, ['7F1D1D', '9A3412', '713F12'], 'FCD34D'),
+    ('frostGlass', 'Frost Glass', False, 210, .35, ['BFDBFE', 'DDD6FE', 'A5F3FC'], '2563EB'),
+    ('mintGlass', 'Mint Glass', False, 150, .3, ['A7F3D0', 'BAE6FD', 'D9F99D'], '047857'),
+    ('roseGlass', 'Rose Glass', False, 340, .4, ['FBCFE8', 'FED7AA', 'DDD6FE'], 'BE185D'),
+]
+
+def camel(*words): return words[0] + ''.join(w[0].upper() + w[1:] for w in words[1:])
+classic_dark_out = [(camel(bg, ac), f'{bg.title()} {ac.title()}', classic_dark(*BG_DARK[bg], A[ac])) for bg, ac in CLASSIC_DARK]
+classic_light_out = [(camel(bg, ac), f'{"Spearmint" if bg == "spearmint" else bg.title()} {ac.title()}', classic_light(*BG_LIGHT[bg], AL[ac])) for bg, ac in CLASSIC_LIGHT]
+glass_out = [(c, title, glass(dk, h, s, b, a)) for c, title, dk, h, s, b, a in GLASS]
+
+# Display order fixes the numbers: Paper, Classic dark, Classic light, Glass, Vivid dark, Vivid light.
+HAND = {'paper': ('Paper', 'paperLight'), 'studio': ('Studio', 'studioDark'), 'session': ('Session', 'sessionDark'),
+        'midnight': ('Midnight', 'midnightDark'), 'tube': ('Tube Amber', 'tubeDark'), 'carbon': ('Carbon', 'carbonDark'),
+        'ocean': ('Deep Ocean', 'oceanDark'), 'arctic': ('Arctic', 'arcticLight'), 'sand': ('Sandstone', 'sandLight')}
+entries = [('paper', 'paper', '.adaptive', None)]
+entries += [(c, 'classicDark', '.dark', None) for c in ('studio', 'session', 'midnight', 'tube', 'carbon', 'ocean')]
+entries += [(c, 'classicDark', '.dark', (title, t)) for c, title, t in classic_dark_out]
+entries += [(c, 'classicLight', '.light', None) for c in ('arctic', 'sand')]
+entries += [(c, 'classicLight', '.light', (title, t)) for c, title, t in classic_light_out]
+entries += [(c, 'glass', '.dark' if dk else '.light', (title, t)) for (c, title, t), (_, _, dk, *_) in zip(glass_out, GLASS)]
+entries += [(c, 'vividDark', '.dark', (title, t)) for c, title, _, t in out_dark]
+entries += [(c, 'vividLight', '.light', (title, t)) for c, title, _, t in out_light]
+assert len({e[0] for e in entries}) == len(entries), 'duplicate theme case'
+
 order = ['paper', 'surface', 'raised', 'well', 'line', 'ink', 'ink2', 'ink3', 'accent', 'accent2', 'accentMid', 'accentSoft', 'clip',
          'onInk', 'onAccent', 'disc', 'discEdge', 'shadow', 'knob', 'meter']
+def tokens(t):
+    args = ', '.join(f'{k}: 0x{t[k]}' for k in order)
+    if 'panel' in t: args += f", panel: {t['panel']}, lineAlpha: {t['lineAlpha']}, blobs: [{', '.join('0x' + b for b in t['blobs'])}]"
+    return f'Tokens({args})'
+
 if '--check' in sys.argv:
-    for c, title, _, t in out_dark + out_light:
-        print(f"{title:12} accent {contrast(t['accent'], t['surface']):4.1f} accent2 {contrast(t['accent2'], t['surface']):4.1f} mid {contrast(t['accentMid'], t['surface']):4.1f} "
-              f"ink {contrast(t['ink'], t['surface']):4.1f} ink2 {contrast(t['ink2'], t['surface']):4.1f} onAccent {contrast(t['onAccent'], t['accent']):4.1f} "
-              f"meter {t['meter']} clip {contrast(t['clip'], t['surface']):4.1f}  {t['accent']} {t['accentMid']} {t['accent2']}")
+    for c, group, scheme, made in entries:
+        if not made: continue
+        title, t = made; surf = t.get('onPanel', t['surface'])
+        line = (f"{title:18} {group:12} accent {contrast(t['accent'], surf):4.1f} ink {contrast(t['ink'], surf):4.1f} "
+                f"ink2 {contrast(t['ink2'], surf):4.1f} ink3 {contrast(t['ink3'], surf):4.1f} onAccent {contrast(t['onAccent'], t['accent']):4.1f}")
+        if 'field' in t: line += f"  top-bar ink {contrast(t['ink'], t['field']):4.1f} ink2 {contrast(t['ink2'], t['field']):4.1f}"
+        print(line)
+elif '--cases' in sys.argv:
+    print(', '.join(e[0] for e in entries))
 else:
-    for c, title, _, t in out_dark + out_light:
-        args = ', '.join(f'{k}: 0x{t[k]}' for k in order)
-        print(f'    static let {c}Tokens = Tokens({args})')
+    out = ['// Generated by macos/themes.py: the number, name, group and colours of every theme. Do not edit by hand;',
+           '// change the palettes in the script and run `python3 macos/themes.py > macos/Sources/CrankUp/ThemeTable.swift`.', '',
+           'extension Theme {', '    static let table: [Theme: Info] = [']
+    for n, (c, group, scheme, made) in enumerate(entries, 1):
+        title, ref = (HAND[c][0], f'Theme.{HAND[c][1]}') if not made else (made[0], f'Theme.{c}Tokens')
+        out.append(f'        .{c}: Info(number: {n}, title: "{title}", group: .{group}, scheme: {scheme}, tokens: {ref}),')
+    out.append('    ]')
+    for c, group, scheme, made in entries:
+        if made: out.append(f'    static let {c}Tokens = {tokens(made[1])}')
+    out.append('}')
+    print('\n'.join(out))

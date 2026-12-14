@@ -623,8 +623,11 @@ struct SettingsSheet: View {
         return Button { studio.theme = t } label: {
             VStack(alignment: .leading, spacing: 8) {
                 ThemeSwatch(theme: t, dark: t.scheme == .dark || (t.scheme == .adaptive && studio.appearance == .dark)).frame(height: 72)
-                Text(t.title).font(.ui(13, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 6) {
+                    Text(t.code).font(.mono(11, .bold)).foregroundStyle(on ? Palette.accent : Palette.ink3)
+                    Text(t.title).font(.ui(13, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(9)
             .frame(maxWidth: .infinity, alignment: .top)
@@ -633,7 +636,7 @@ struct SettingsSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(t.title) theme")
+        .accessibilityLabel("Theme \(t.code), \(t.title)")
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 

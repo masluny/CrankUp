@@ -52,10 +52,11 @@ struct CrankUpApp: App {
                 Button("Redo") { studio.redo() }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!studio.canRedo)
             }
             CommandGroup(after: .toolbar) {
-                Picker("Theme", selection: Binding(get: { studio.theme }, set: { studio.theme = $0 })) {
+                Menu("Theme") {
                     ForEach(Theme.groups.indices, id: \.self) { g in
-                        if g > 0 { Divider() }
-                        ForEach(Theme.groups[g].themes) { Text($0.title).tag($0) }
+                        Picker(Theme.groups[g].title, selection: Binding(get: { studio.theme }, set: { studio.theme = $0 })) {
+                            ForEach(Theme.groups[g].themes) { Text("\($0.code)  \($0.title)").tag($0) }
+                        }
                     }
                 }
                 Picker("Appearance", selection: Binding(get: { studio.appearance }, set: { studio.appearance = $0 })) {
@@ -269,7 +270,7 @@ struct CrankUpApp: App {
         set.midi.setBindings([MidiBinding(cc: 11, target: .dial(kind: 30, index: 0)), MidiBinding(cc: 80, target: .action(.sceneA)),
                               MidiBinding(cc: 81, target: .action(.sceneB)), MidiBinding(cc: 64, target: .action(.looperRecord))])
         let sheet = CGSize(width: 780, height: 640)
-        themed(.paper, SettingsSheet(initialTab: .look, height: 1560).environment(set), CGSize(width: 780, height: 1560), "macos-settings-themes.png")
+        themed(.paper, SettingsSheet(initialTab: .look, height: 6500).environment(set), CGSize(width: 780, height: 6500), "macos-settings-themes.png")
         themed(.paper, SettingsSheet(initialTab: .midi).environment(set), sheet, "macos-settings-midi.png")
         themed(.paper, SettingsSheet(initialTab: .tools).environment(set), sheet, "macos-settings-tools.png")
         themed(.paper, EffectPicker { _ in }, CGSize(width: 600, height: 640), "macos-effect-picker.png")
