@@ -270,7 +270,7 @@ struct CrankUpApp: App {
         set.midi.setBindings([MidiBinding(cc: 11, target: .dial(kind: 30, index: 0)), MidiBinding(cc: 80, target: .action(.sceneA)),
                               MidiBinding(cc: 81, target: .action(.sceneB)), MidiBinding(cc: 64, target: .action(.looperRecord))])
         let sheet = CGSize(width: 780, height: 640)
-        themed(.paper, SettingsSheet(initialTab: .look, height: 6500).environment(set), CGSize(width: 780, height: 6500), "macos-settings-themes.png")
+        themed(.paper, SettingsSheet(initialTab: .look, height: 8100).environment(set), CGSize(width: 780, height: 8100), "macos-settings-themes.png")
         themed(.paper, SettingsSheet(initialTab: .midi).environment(set), sheet, "macos-settings-midi.png")
         themed(.paper, SettingsSheet(initialTab: .tools).environment(set), sheet, "macos-settings-tools.png")
         themed(.paper, EffectPicker { _ in }, CGSize(width: 600, height: 640), "macos-effect-picker.png")

@@ -201,6 +201,44 @@ GLASS = [  # case, title, dark, hue, saturation, colour fields, accent
     ('roseGlass', 'Rose Glass', False, 340, .4, ['FBCFE8', 'FED7AA', 'DDD6FE'], 'BE185D'),
 ]
 
+# ---------------------------------------------------------------- Dual themes
+# A calm classic background and two separate colours, without gradients or glow: the first for knobs,
+# labels and values, the second for everything switched on (switches, power buttons, the scene) and the meters.
+def dual(dark, hue, sat, depth, a1, a2):
+    t = classic_dark(hue, sat, depth, a1) if dark else classic_light(hue, sat, a1)
+    t['accent2'] = toward(a2, t['surface'], 5.0 if dark else 4.5, dark)
+    t['accentMid'] = t['accent']
+    reds = ('E5242B', 'FF4D4D', 'D7263D')
+    near = lambda c: min(apart(c, r) for r in reds) < 30
+    if near(t['accent']) or near(t['accent2']): t['clip'] = 'FFC23D' if dark else '9B1D20'
+    t['meter'] = t['accent2'] if not near(t['accent2']) else (t['accent'] if not near(t['accent']) else t['ink'])
+    choices = [t['paper'], 'FFFFFF'] if dark else ['FFFFFF', t['ink']]
+    t['onAccent'] = max(choices, key=lambda c: min(contrast(c, t['accent']), contrast(c, t['accent2'])))
+    return t
+DUAL_DARK = [  # title, background hue, saturation, depth, first colour, second colour
+    ('Teal & Coral', 215, .08, .085, '2DD4BF', 'FF7A6B'), ('Amber & Sky', 215, .18, .10, 'F2A93B', '60A5FA'),
+    ('Lime & Violet', 260, .06, .05, 'B7F34A', 'A78BFA'), ('Cyan & Pink', 225, .42, .075, '4FD1E8', 'F472B6'),
+    ('Gold & Rose', 300, .18, .08, 'FFC857', 'FB7185'), ('Mint & Orange', 30, .06, .08, '3DDC97', 'FF8A3D'),
+    ('Ice & Gold', 220, .5, .06, 'A5D8FF', 'FFC857'), ('Magenta & Teal', 230, .1, .08, 'E879F9', '2DD4BF'),
+    ('Orange & Blue', 0, 0, .15, 'FF9F43', '5B9CFF'), ('Yellow & Purple', 270, .15, .07, 'F5D547', 'C084FC'),
+    ('Green & Pink', 160, .25, .07, '4ADE80', 'F472B6'), ('Coral & Mint', 190, .35, .07, 'FF7A6B', '3DDC97'),
+    ('Sky & Lime', 0, 0, .03, '60A5FA', 'B7F34A'), ('Lavender & Peach', 250, .2, .09, 'C4B5FD', 'FDBA74'),
+    ('Red & Cyan', 215, .08, .06, 'FF5C5C', '4FD1E8'),
+]
+DUAL_LIGHT = [  # title, background hue, saturation, first colour, second colour
+    ('Blue & Orange', 0, 0, '2F6BFF', 'F07020'), ('Teal & Raspberry', 42, .55, '0E9F8E', 'D6336C'),
+    ('Violet & Amber', 262, .35, '7C4DFF', 'D98E04'), ('Green & Purple', 110, .18, '2E9E4F', '8E44AD'),
+    ('Crimson & Navy', 32, .35, 'D7263D', '1F3A93'), ('Indigo & Coral', 212, .35, '4F46E5', 'F25F5C'),
+    ('Emerald & Rose', 155, .3, '059669', 'E11D48'), ('Cobalt & Gold', 45, .4, '1D4ED8', 'C99400'),
+    ('Fuchsia & Teal', 350, .4, 'C026D3', '0E9F8E'), ('Orange & Teal', 30, .15, 'F07020', '0E8F9E'),
+    ('Plum & Olive', 80, .2, '8E44AD', '6B8E23'), ('Sky & Coral', 205, .5, '0284C7', 'F25F5C'),
+    ('Forest & Copper', 110, .18, '2F7D32', 'B4602B'), ('Berry & Blue', 290, .3, 'A21CAF', '2563EB'),
+    ('Rust & Slate', 32, .35, 'B7472A', '3E5C76'),
+]
+def duo_case(title): return 'duo' + ''.join(w[0].upper() + w[1:] for w in title.replace('&', ' ').split())
+dual_dark_out = [(duo_case(n), n, dual(True, h, s, d, a1, a2)) for n, h, s, d, a1, a2 in DUAL_DARK]
+dual_light_out = [(duo_case(n), n, dual(False, h, s, None, a1, a2)) for n, h, s, a1, a2 in DUAL_LIGHT]
+
 def camel(*words): return words[0] + ''.join(w[0].upper() + w[1:] for w in words[1:])
 classic_dark_out = [(camel(bg, ac), f'{bg.title()} {ac.title()}', classic_dark(*BG_DARK[bg], A[ac])) for bg, ac in CLASSIC_DARK]
 classic_light_out = [(camel(bg, ac), f'{"Spearmint" if bg == "spearmint" else bg.title()} {ac.title()}', classic_light(*BG_LIGHT[bg], AL[ac])) for bg, ac in CLASSIC_LIGHT]
@@ -218,6 +256,9 @@ entries += [(c, 'classicLight', '.light', (title, t)) for c, title, t in classic
 entries += [(c, 'glass', '.dark' if dk else '.light', (title, t)) for (c, title, t), (_, _, dk, *_) in zip(glass_out, GLASS)]
 entries += [(c, 'vividDark', '.dark', (title, t)) for c, title, _, t in out_dark]
 entries += [(c, 'vividLight', '.light', (title, t)) for c, title, _, t in out_light]
+# Added later, after every earlier number: Dual dark, then Dual light.
+entries += [(c, 'dualDark', '.dark', (title, t)) for c, title, t in dual_dark_out]
+entries += [(c, 'dualLight', '.light', (title, t)) for c, title, t in dual_light_out]
 assert len({e[0] for e in entries}) == len(entries), 'duplicate theme case'
 
 order = ['paper', 'surface', 'raised', 'well', 'line', 'ink', 'ink2', 'ink3', 'accent', 'accent2', 'accentMid', 'accentSoft', 'clip',
@@ -233,6 +274,7 @@ if '--check' in sys.argv:
         title, t = made; surf = t.get('onPanel', t['surface'])
         line = (f"{title:18} {group:12} accent {contrast(t['accent'], surf):4.1f} ink {contrast(t['ink'], surf):4.1f} "
                 f"ink2 {contrast(t['ink2'], surf):4.1f} ink3 {contrast(t['ink3'], surf):4.1f} onAccent {contrast(t['onAccent'], t['accent']):4.1f}")
+        if group.startswith('dual'): line += f"  accent2 {contrast(t['accent2'], surf):4.1f} onAccent2 {contrast(t['onAccent'], t['accent2']):4.1f} meter {t['meter']} clip {t['clip']}"
         if 'field' in t: line += f"  top-bar ink {contrast(t['ink'], t['field']):4.1f} ink2 {contrast(t['ink2'], t['field']):4.1f}"
         print(line)
 elif '--cases' in sys.argv:

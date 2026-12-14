@@ -362,7 +362,7 @@ struct SceneBar: View {
     @Environment(Studio.self) private var studio
     var body: some View {
         let used = studio.rig.usedScenes
-        let onChip = Theme.current.glow ? Palette.onAccent : Palette.onInk
+        let coloured = Theme.current.glow || Theme.current.dual, onChip = coloured ? Palette.onAccent : Palette.onInk
         HStack(spacing: 0) {
             Text("SCENE").font(.mono(9.5, .bold)).tracking(0.8).foregroundStyle(Palette.accent).padding(.leading, 12).padding(.trailing, 6)
             ForEach(Rig.scenes.indices, id: \.self) { i in
@@ -375,7 +375,7 @@ struct SceneBar: View {
                     .foregroundStyle(on ? onChip : Palette.ink)
                     .frame(width: 32, height: 30)
                     .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(on ? (Theme.current.glow ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(Palette.ink)) : AnyShapeStyle(Color.clear)))
+                        .fill(on ? (coloured ? Palette.onFill : AnyShapeStyle(Palette.ink)) : AnyShapeStyle(Color.clear)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -597,7 +597,7 @@ struct PowerButton: View {
             Image(systemName: "power").font(.system(size: 10.5, weight: .bold))
                 .foregroundStyle(on ? Palette.onAccent : hover ? Palette.ink : Palette.ink3)
                 .frame(width: 24, height: 24)
-                .background(Circle().fill(on ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(hover ? Palette.well : Color.clear)))
+                .background(Circle().fill(on ? Palette.onFill : AnyShapeStyle(hover ? Palette.well : Color.clear)))
                 .overlay(Circle().strokeBorder(on ? Color.clear : hover ? Palette.ink2 : Palette.ink3, lineWidth: 1.5))
                 .contentShape(Circle())
         }

@@ -41,7 +41,7 @@ The signal flows from **IN** to **OUT** through the modules on the signal path.
 - **Presets**, **Open** and **Save** sit next to the preset name. The arrow next to **Save** offers **Save as New Preset** and **Export to File**.
 - A sea-green dot after the name means unsaved changes.
 - **Settings** (⌘, on macOS) holds the appearance: **System**, **Light** or **Dark**. It changes at once. On macOS the same choice is also under **View → Appearance**.
-- **Themes** (macOS): **Settings → Appearance** offers 104, each with a number. Paper (001) follows light and dark. Classic themes (002–069) have one accent; Session (003) follows the grey panels, orange accent and green meters of a popular DAW. Glass themes (070–077) float translucent panels over soft colour fields. Vivid themes (078–104) pair two accents, which meet in gradients on the knobs, switches, power buttons and the cable. **View → Theme** lists them by group with their numbers.
+- **Themes** (macOS): **Settings → Appearance** offers 134, each with a number. Paper (001) follows light and dark. Classic themes (002–069) have one accent; Session (003) follows the grey panels, orange accent and green meters of a popular DAW. Glass themes (070–077) float translucent panels over soft colour fields. Vivid themes (078–104) pair two accents, which meet in gradients on the knobs, switches, power buttons and the cable. Dual themes (105–134) keep two colours apart: the first on knobs, labels and values, the second on switches, power buttons, the chosen scene and the meters. **View → Theme** lists them by group with their numbers.
 
 ## Scenes, tempo and the player tools (macOS)
 

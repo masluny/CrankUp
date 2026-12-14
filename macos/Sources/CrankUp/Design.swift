@@ -39,6 +39,8 @@ enum Palette {
     static let meter = token(\.meter)                   // quiet meter segments
     /// Accent into the second accent; one colour for Paper and Deep Ocean.
     static var gradient: LinearGradient { LinearGradient(colors: [accent, accentMid, accent2], startPoint: .leading, endPoint: .trailing) }
+    /// The fill of switched-on controls: the second colour in dual themes, the gradient (or the one accent) elsewhere.
+    static var onFill: AnyShapeStyle { Theme.current.dual ? AnyShapeStyle(accent2) : AnyShapeStyle(gradient) }
     static let accentSoft = token(\.accentSoft)
     static let clip = token(\.clip)
     static let onInk = token(\.onInk)                  // text on ink-filled buttons
@@ -87,7 +89,7 @@ struct Pill: ButtonStyle {
         @State private var hover = false
         var body: some View {
             let fill: AnyShapeStyle = switch kind {
-            case .primary: AnyShapeStyle(Palette.gradient)
+            case .primary: Palette.onFill
             case .ink: AnyShapeStyle(Palette.ink)
             case .plain: AnyShapeStyle(hover ? Palette.well : Palette.surface)
             case .quiet: AnyShapeStyle(hover ? Palette.well : Color.clear)
@@ -284,7 +286,10 @@ struct Knob: View {
         }
         ctx.stroke(arc(1), with: .color(Palette.line), style: stroke)
         // The value arc runs from the accent into the second accent, a quarter turn short of the full circle.
-        if fraction > 0.002 {
+        // Dual themes keep the second colour for switched-on controls, so their arc is the first colour alone.
+        if fraction > 0.002, Theme.current.dual {
+            ctx.stroke(arc(min(1, fraction)), with: .color(Palette.accent), style: stroke)
+        } else if fraction > 0.002 {
             // The stops end on the accent again so the round cap at the start of the arc does not pick up the far colour.
             let colours = Gradient(stops: [.init(color: Palette.accent, location: 0), .init(color: Palette.accentMid, location: 0.375),
                                            .init(color: Palette.accent2, location: 0.75), .init(color: Palette.accent, location: 1)])
@@ -364,7 +369,7 @@ struct Switch: View {
         Button(action: toggle) {
             HStack(spacing: 10) {
                 ZStack(alignment: on ? .trailing : .leading) {
-                    Capsule().fill(on ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(hover ? Palette.line : Palette.well))
+                    Capsule().fill(on ? Palette.onFill : AnyShapeStyle(hover ? Palette.line : Palette.well))
                         .overlay(Capsule().strokeBorder(on ? Color.clear : Palette.line, lineWidth: 1))
                         .frame(width: 44, height: 24)
                     Circle().fill(Palette.knob).frame(width: 18, height: 18)
