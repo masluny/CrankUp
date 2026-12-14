@@ -236,8 +236,8 @@ struct CrankUpApp: App {
         themed(.ocean, ContentView().environment(hall), size, "macos-hall-ocean.png")
         let geq = demo("Modern Rhythm", [(0, [-50, 70, -75]), (29, [6, -6, 2]), (18, [5, 6.5, 5.5, 4, 6, 6, 0]), (4, [90, 7800, 0, 1, 0]),
                                          (20, [2, 0, -3, -1, 1, 2, 0, 0])], select: 4)
-        geq.theme = .neon
-        themed(.neon, ContentView().environment(geq), size, "macos-graphic-eq.png")
+        geq.theme = .aurora
+        themed(.aurora, ContentView().environment(geq), size, "macos-graphic-eq.png")
         let peq = demo("Tight Rhythm", [(0, [-48, 60, -75]), (18, [6, 7, 5, 6, 5.5, 6, 0]), (4, [95, 7600, 0, 1, 0]),
                                         (19, [80, 1, 420, -3, 2500, 1.5, 0, 9500])], select: 3)
         peq.audio.simulate(input: -14, output: -12)
@@ -249,8 +249,8 @@ struct CrankUpApp: App {
         loop.audio.simulate(looper: Audio.LooperStatus(state: .overdubbing, length: 8.0, position: 5.2, layers: 3, canUndo: true),
                             input: -16, output: -13, beat: 2, load: 0.05)
         loop.audio.metronomeOn = true
-        loop.theme = .midnight
-        themed(.midnight, ContentView().environment(loop), size, "macos-looper.png")
+        loop.theme = .duoTealCoral
+        themed(.duoTealCoral, ContentView().environment(loop), size, "macos-looper.png")
         loop.audio.metronomeOn = false; loop.showLooper = false
         // Live mode.
         let live = Studio(restore: false)
@@ -270,7 +270,7 @@ struct CrankUpApp: App {
         set.midi.setBindings([MidiBinding(cc: 11, target: .dial(kind: 30, index: 0)), MidiBinding(cc: 80, target: .action(.sceneA)),
                               MidiBinding(cc: 81, target: .action(.sceneB)), MidiBinding(cc: 64, target: .action(.looperRecord))])
         let sheet = CGSize(width: 780, height: 640)
-        themed(.paper, SettingsSheet(initialTab: .look, height: 8100).environment(set), CGSize(width: 780, height: 8100), "macos-settings-themes.png")
+        themed(.paper, SettingsSheet(initialTab: .look, height: 1990).environment(set), CGSize(width: 780, height: 1990), "macos-settings-themes.png")
         themed(.paper, SettingsSheet(initialTab: .midi).environment(set), sheet, "macos-settings-midi.png")
         themed(.paper, SettingsSheet(initialTab: .tools).environment(set), sheet, "macos-settings-tools.png")
         themed(.paper, EffectPicker { _ in }, CGSize(width: 600, height: 640), "macos-effect-picker.png")

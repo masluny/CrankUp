@@ -263,6 +263,8 @@ enum SelfTest {
         // Themes: every theme has distinct ink and paper.
         let numbers = Theme.allCases.compactMap { Theme.table[$0]?.number }
         check(numbers.count == Theme.allCases.count && Set(numbers).count == numbers.count, "every theme has its own number")
+        check(Theme.saved("midnight") != nil && Theme.saved("sunsetGlass") != nil && Theme.saved("dracula") != nil && Theme.saved("studio") == .studio,
+              "themes saved by earlier builds still open")
         for t in Theme.allCases { for dark in [false, true] { let k = t.tokens(dark: dark); check(k.ink != k.paper && k.accent != k.paper, "\(t.title) contrast") } }
         // Analyser: a 1 kHz sine peaks in the band around 1 kHz.
         let sine = (0..<Audio.analyserSize).map { Float(0.5 * sin(2 * Double.pi * 1000 * Double($0) / 48000)) }

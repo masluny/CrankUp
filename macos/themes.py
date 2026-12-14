@@ -1,7 +1,7 @@
 # Generates the two-tone theme tokens in Sources/CrankUp/Theme.swift from a background hue and two accents.
 #   python3 macos/themes.py           prints the Swift `static let ...Tokens` lines
 #   python3 macos/themes.py --check   prints the contrast of every accent and text colour on its surface
-import colorsys, sys, math
+import colorsys, sys, math, re
 LONG = {"reef"}  # themes whose gradient goes the long way round the colour wheel
 
 def hexrgb(h): return tuple(int(h[i:i+2], 16) / 255 for i in (0, 2, 4))
@@ -268,26 +268,77 @@ def tokens(t):
     if 'panel' in t: args += f", panel: {t['panel']}, lineAlpha: {t['lineAlpha']}, blobs: [{', '.join('0x' + b for b in t['blobs'])}]"
     return f'Tokens({args})'
 
+# The themes that ship, by number. The numbers were fixed when all 134 candidates above existed (2026-12-14);
+# the rest stay in the pool so a theme can come back under its own number. Glass themes would need the
+# translucent panels again, which the app no longer draws.
+KEEP = {1, 2, 3, 5, 6, 7, 8, 9, 41, 48, 51, 52, 55, 56, 60, 61, 67, 78, 84, 85, 86, 93, 94, 98, 101,
+        105, 106, 107, 109, 110, 111, 112, 113, 114, 116, 117, 119, 120, 127, 128, 129}
+# Groups in Settings and the menu: classic and dual themes share Dark and Light, the dual ones after the classic ones.
+GROUP = {'paper': ('paper', 'paper'), 'classicDark': ('dark', 'classic'), 'dualDark': ('dark', 'dual'),
+         'classicLight': ('light', 'classic'), 'dualLight': ('light', 'dual'),
+         'vividDark': ('vividDark', 'vivid'), 'vividLight': ('vividLight', 'vivid'), 'glass': (None, None)}
+numbered = [(n, *e) for n, e in enumerate(entries, 1)]
+shipped = [x for x in numbered if x[0] in KEEP]
+assert all(x[2] != 'glass' for x in shipped), 'glass themes need translucent panels'
+
+# Theme names saved by builds before the numbered themes, and the candidate each one became.
+LEGACY = {'crimson': 'cherry', 'dawn': 'peach', 'dracula': 'galaxy', 'everforest': 'jungle', 'everforestLight': 'mintLeaf', 'flexoki': 'desert', 'forest': 'jungle', 'githubDimmed': 'glacier', 'githubLight': 'sky', 'gruvbox': 'ember', 'gruvboxLight': 'tangerine', 'kanagawa': 'peacock', 'latte': 'lilac', 'lavender': 'lilac', 'lightOwl': 'lilac', 'lotus': 'lemon', 'mint': 'mintLeaf', 'mocha': 'galaxy', 'monokai': 'solar', 'nightOwl': 'aurora', 'nord': 'glacier', 'nordLight': 'sky', 'oneDark': 'royal', 'oneLight': 'candy', 'poimandres': 'aurora', 'rosepine': 'sunset', 'slate': 'glacier', 'solarized': 'desert', 'synthwave': 'vaporwave', 'tokyo': 'neon', 'tokyoDay': 'sky', 'tweed': 'desert', 'vesper': 'ember'}
+# Hand-made themes that no longer ship, so their colours are no longer in Theme.swift.
+RETIRED = {'midnight': {'paper': '0C1120', 'accent': '4FD1E8'}, 'sand': {'paper': 'EFE7DC', 'accent': 'B4462B'}}
+
+def handmade_tokens():
+    # Paper and accent of the hand-made themes, read from Theme.swift, for the nearest-theme mapping.
+    src = open('macos/Sources/CrankUp/Theme.swift').read(); out = dict(RETIRED)
+    for case, (_, const) in HAND.items():
+        m = re.search(r'static let ' + const + r' = Tokens\(paper: 0x(\w{6}).*?accent: 0x(\w{6})', src, re.S)
+        if m: out[case] = {'paper': m.group(1), 'accent': m.group(2)}
+    return out
+def colours(case, made, hand): return made[1] if made else hand[case]
+def nearest(case, scheme, t, pool):
+    # The kept theme of the same light or dark scheme whose background and accent are closest in OKLab.
+    def dist(a, b): return sum((x - y) ** 2 for x, y in zip(oklab(a), oklab(b)))
+    same = [x for x in pool if x[3] == scheme and x[1] != 'paper'] or pool
+    return min(same, key=lambda x: dist(t['paper'], x[4]['paper']) + 2 * dist(t['accent'], x[4]['accent']))[1]
+
 if '--check' in sys.argv:
-    for c, group, scheme, made in entries:
+    for n, c, group, scheme, made in shipped:
         if not made: continue
         title, t = made; surf = t.get('onPanel', t['surface'])
-        line = (f"{title:18} {group:12} accent {contrast(t['accent'], surf):4.1f} ink {contrast(t['ink'], surf):4.1f} "
+        line = (f"{n:03d} {title:18} {group:12} accent {contrast(t['accent'], surf):4.1f} ink {contrast(t['ink'], surf):4.1f} "
                 f"ink2 {contrast(t['ink2'], surf):4.1f} ink3 {contrast(t['ink3'], surf):4.1f} onAccent {contrast(t['onAccent'], t['accent']):4.1f}")
-        if group.startswith('dual'): line += f"  accent2 {contrast(t['accent2'], surf):4.1f} onAccent2 {contrast(t['onAccent'], t['accent2']):4.1f} meter {t['meter']} clip {t['clip']}"
-        if 'field' in t: line += f"  top-bar ink {contrast(t['ink'], t['field']):4.1f} ink2 {contrast(t['ink2'], t['field']):4.1f}"
+        if group.startswith('dual'): line += f"  accent2 {contrast(t['accent2'], surf):4.1f} onAccent2 {contrast(t['onAccent'], t['accent2']):4.1f}"
         print(line)
 elif '--cases' in sys.argv:
-    print(', '.join(e[0] for e in entries))
+    print(', '.join(x[1] for x in shipped))
 else:
+    hand = handmade_tokens()
+    pool = [(n, c, g, scheme, colours(c, made, hand)) for n, c, g, scheme, made in shipped]
+    # Every theme name an earlier build may have saved, mapped to the nearest theme that ships.
+    older = {}
+    previous = LEGACY
+    byCase = {c: (n, c, g, scheme, made) for n, c, g, scheme, made in numbered}
+    def resolve(case):
+        if any(x[1] == case for x in shipped): return case
+        n, c, g, scheme, made = byCase[case]
+        return nearest(c, scheme, colours(c, made, hand), pool)
+    for raw, target in previous.items():
+        if target in byCase and not any(x[1] == raw for x in shipped): older[raw] = resolve(target)
+    for n, c, g, scheme, made in numbered:
+        if n not in KEEP and c not in older: older[c] = resolve(c)
     out = ['// Generated by macos/themes.py: the number, name, group and colours of every theme. Do not edit by hand;',
            '// change the palettes in the script and run `python3 macos/themes.py > macos/Sources/CrankUp/ThemeTable.swift`.', '',
            'extension Theme {', '    static let table: [Theme: Info] = [']
-    for n, (c, group, scheme, made) in enumerate(entries, 1):
+    for n, c, group, scheme, made in shipped:
         title, ref = (HAND[c][0], f'Theme.{HAND[c][1]}') if not made else (made[0], f'Theme.{c}Tokens')
-        out.append(f'        .{c}: Info(number: {n}, title: "{title}", group: .{group}, scheme: {scheme}, tokens: {ref}),')
+        g, style = GROUP[group]
+        out.append(f'        .{c}: Info(number: {n}, title: "{title}", group: .{g}, style: .{style}, scheme: {scheme}, tokens: {ref}),')
     out.append('    ]')
-    for c, group, scheme, made in entries:
+    out.append('    /// Themes saved by earlier builds that no longer ship, each mapped to the nearest theme that does.')
+    items = [f'"{k}": .{v}' for k, v in sorted(older.items())]
+    out.append('    static let older: [String: Theme] = [')
+    for i in range(0, len(items), 6): out.append('        ' + ', '.join(items[i:i + 6]) + ',')
+    out.append('    ]')
+    for n, c, group, scheme, made in shipped:
         if made: out.append(f'    static let {c}Tokens = {tokens(made[1])}')
     out.append('}')
     print('\n'.join(out))

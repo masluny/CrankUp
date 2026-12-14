@@ -40,7 +40,7 @@
 - **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches; or turn scenes off. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
-- **134 numbered themes** in seven groups: Paper, which follows light and dark; 68 classic themes with one accent (46 dark, 22 light, among them Studio, Session, Midnight, Carbon and Arctic); 8 glass themes whose translucent panels float over soft colour fields; 27 vivid two-tone themes with gradients; and 30 dual themes (15 dark, 15 light) that keep two colours apart, one on the knobs and labels and one on everything switched on. Each has a number, shown in Settings and in **View → Theme**.
+- **41 numbered themes.** Paper follows light and dark. **Dark** and **Light** hold the classic themes with one accent, then the dual themes that keep two colours apart, one on the knobs and labels and one on everything switched on. Dark: Studio, Session, Tube Amber, Carbon, Deep Ocean, Graphite Amber, Graphite Cyan and Grey Green; dual Teal & Coral, Amber & Sky, Lime & Violet, Gold & Rose, Mint & Orange, Ice & Gold, Magenta & Teal, Orange & Blue, Yellow & Purple, Coral & Mint, Sky & Lime and Red & Cyan. Light: Arctic, Ivory Teal, Ivory Red, Cloud Green, Frost Indigo, Blush Plum, Blush Teal and Spearmint Pink; dual Blue & Orange, Cobalt & Gold, Fuchsia & Teal and Orange & Teal. **Vivid** themes pair two accents in gradients: Aurora, Ember, Glacier and Bubblegum (dark); Peach, Mint Leaf, Coral Reef and Lagoon (light). Each has a number, shown in Settings and in **View → Theme**.
 - **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
@@ -70,21 +70,21 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Screenshots
 
-| Studio | Session | Neon City |
+| Studio | Session | Gold & Rose |
 | :---: | :---: | :---: |
-| <img src="docs/theme-studio.png" alt="Studio theme: graphite with an orange accent"> | <img src="docs/theme-session.png" alt="Session theme: grey panels, an orange accent and green meters"> | <img src="docs/theme-neon.png" alt="Neon City theme"> |
+| <img src="docs/theme-studio.png" alt="Studio theme: graphite with an orange accent"> | <img src="docs/theme-session.png" alt="Session theme: grey panels, an orange accent and green meters"> | <img src="docs/theme-duoGoldRose.png" alt="Gold and Rose dual theme: gold knobs, rose switches"> |
 
-| Studio · a preset in each scene | Midnight · looper | Session · Live mode |
+| Studio · a preset in each scene | Teal & Coral · looper | Session · Live mode |
 | :---: | :---: | :---: |
-| <img src="docs/song-rig.png" alt="Studio theme with a different preset in each scene"> | <img src="docs/looper.png" alt="Midnight theme with the looper overdubbing"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
+| <img src="docs/song-rig.png" alt="Studio theme with a different preset in each scene"> | <img src="docs/looper.png" alt="Teal and Coral theme with the looper overdubbing"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
 
-| Aurora | Lava | Deep Ocean |
+| Aurora | Graphite Cyan | Deep Ocean |
 | :---: | :---: | :---: |
-| <img src="docs/theme-aurora.png" alt="Aurora theme"> | <img src="docs/theme-lava.png" alt="Lava theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
+| <img src="docs/theme-aurora.png" alt="Aurora theme"> | <img src="docs/theme-graphiteCyan.png" alt="Graphite Cyan theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
 
-| Royal | Coral Reef | Tangerine |
+| Ivory Teal | Coral Reef | Blue & Orange |
 | :---: | :---: | :---: |
-| <img src="docs/theme-royal.png" alt="Royal theme"> | <img src="docs/theme-reef.png" alt="Coral Reef theme"> | <img src="docs/theme-tangerine.png" alt="Tangerine theme"> |
+| <img src="docs/theme-ivoryTeal.png" alt="Ivory Teal theme"> | <img src="docs/theme-reef.png" alt="Coral Reef theme"> | <img src="docs/theme-duoBlueOrange.png" alt="Blue and Orange dual theme"> |
 
 | Parametric EQ over the live spectrum | Graphic EQ | Digital Delay synced to the tempo |
 | :---: | :---: | :---: |
@@ -92,7 +92,7 @@ The [user guide](docs/GUIDE.md) covers:
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: numbered themes in classic, glass and vivid groups" width="300"> |
+| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 41 numbered themes in Dark, Light and Vivid groups" width="300"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |

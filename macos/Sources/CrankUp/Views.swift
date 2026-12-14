@@ -52,27 +52,8 @@ struct Backdrop: View {
                 RadialGradient(colors: [Palette.accent.opacity(0.20), .clear], center: .topTrailing, startRadius: 0, endRadius: 760)
                 RadialGradient(colors: [Palette.accent2.opacity(0.16), .clear], center: .bottomLeading, startRadius: 0, endRadius: 720)
             }
-            if Theme.current.glass { GlassFields(blobs: Theme.current.tokens(dark: true).blobs) }
         }
         .ignoresSafeArea()
-    }
-}
-
-/// The three soft colour fields behind a glass theme's translucent panels.
-struct GlassFields: View {
-    let blobs: [UInt32]
-    var scale: CGFloat = 1
-    var body: some View {
-        GeometryReader { geo in
-            let w = max(geo.size.width, geo.size.height) * scale
-            ZStack {
-                if blobs.count == 3 {
-                    RadialGradient(colors: [Color(hex: blobs[0]).opacity(0.85), .clear], center: UnitPoint(x: 0.08, y: 0.02), startRadius: 0, endRadius: w * 0.55)
-                    RadialGradient(colors: [Color(hex: blobs[1]).opacity(0.85), .clear], center: UnitPoint(x: 0.95, y: 0.3), startRadius: 0, endRadius: w * 0.5)
-                    RadialGradient(colors: [Color(hex: blobs[2]).opacity(0.85), .clear], center: UnitPoint(x: 0.4, y: 1.0), startRadius: 0, endRadius: w * 0.55)
-                }
-            }
-        }
     }
 }
 
@@ -455,7 +436,7 @@ struct SignalPath: View {
                 }
                 .foregroundStyle(Palette.ink2)
                 .frame(width: 100, height: 108)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.inset))
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.paper))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(target == studio.rig.pedals.count ? Palette.accent : Palette.ink3,
                                                                                            style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
                 .contentShape(Rectangle())
@@ -566,7 +547,7 @@ struct ModuleTile: View {
         }
         .padding(12)
         .frame(width: 128, height: 108)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(selected ? Palette.raised : Palette.inset))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(selected ? Palette.raised : Palette.paper))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(selected ? (Theme.current.glow ? AnyShapeStyle(Palette.gradient) : AnyShapeStyle(Palette.ink)) : AnyShapeStyle(Palette.line), lineWidth: selected ? 2 : 1))
         .shadow(color: (Theme.current.glow ? Palette.accent : Palette.shadow).opacity(selected ? (Theme.current.glow ? 0.25 : 0.14) : 0), radius: 10, y: 5)
@@ -696,7 +677,7 @@ struct EditorExtras: View {
         case _ where EQCurve.kinds.contains(pedal.kind):
             EQCurve(pedal: pedal, spectrum: studio.audio.spectrum)
                 .frame(height: 118)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.inset))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.paper))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
         case 18:
             let model = Int(pedal.values[0].rounded())

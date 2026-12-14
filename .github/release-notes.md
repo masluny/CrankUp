@@ -14,7 +14,7 @@ A guitar effects processor for **Windows** (ASIO) and **macOS** (CoreAudio). Bot
 - **Ten new factory tones** in a Studio & Stage bank, from a surf spring and a twelve-string jangle to a parked-wah lead and violin-like swells: every new effect is in at least one.
 
 **macOS**
-- **134 numbered themes** (Paper, classic one-accent themes such as Studio and Session, glass themes with translucent panels, vivid two-tone ones with gradients and flat dual-colour ones), **scenes A to D** (versions of one preset, a preset of its own in each scene, or off), **undo and redo**, **tempo with tap and metronome**, a **tuner**, a one-minute **looper**, **WAV recording** with a DI track, **Live mode** and **MIDI Learn** for knobs and footswitches.
+- **41 numbered themes** (Paper, classic one-accent themes such as Studio and Session, dual-colour themes and a few vivid ones with gradients), **scenes A to D** (versions of one preset, a preset of its own in each scene, or off), **undo and redo**, **tempo with tap and metronome**, a **tuner**, a one-minute **looper**, **WAV recording** with a DI track, **Live mode** and **MIDI Learn** for knobs and footswitches.
 - Favourites, preset search, drag and drop on the signal path and an EQ curve over the live spectrum.
 
 Still in 3.0: the cable logo and preset icons, My Presets, the Harmonizer and 33 effects that run inside the audio driver callback.
