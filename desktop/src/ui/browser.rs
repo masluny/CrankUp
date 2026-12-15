@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use rune::{Cursor, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::TextInput;
 
-use crate::catalog::catalog;
+use crate::catalog::{catalog, effect};
 use crate::model::Rig;
 use crate::studio::{Pick, Sheet, Source, State};
 use crate::theme::Pal;
@@ -171,19 +171,22 @@ pub fn sheet(s: &State, p: &Pal) -> El {
     let head = row().key("browser-head").w_full().gap(12.0).items_center()
         .child(search)
         .child(icon_button("browser-close", &icons::CLOSE, "Close (Esc)", p, |s: &mut State, _| s.close_sheet()));
-    let mut chips = row().key("browser-chips").w_full().flex_wrap().gap(6.0);
+    // The effects in the presets shown, in the menu's order, a category's together in a block
+    // that wraps whole; a wider gap sets the blocks apart.
+    let mut groups: Vec<(&str, Vec<usize>)> = Vec::new();
     for kd in present {
-        let on = s.browser.kinds.contains(&kd);
-        let e = &catalog().effects[kd];
-        let mut chip = row().key(format!("chip-{kd}")).h(24.0).pl(7.0).pr(9.0).gap(6.0).items_center().g2(5.0).cursor(Cursor::Pointer)
-            .role("checkbox").checked(on).label(e.name.clone()).focusable(true)
-            .child(el().size(2.0, 10.0).g2(1.0).fill(tint(e.color, p)))
-            .child(text(e.name.clone()).font(TextStyle::new(11.5, 500.0)).color(if on { p.ink } else { p.ink2 }))
-            .on_press(move |s: &mut State| {
-                if let Some(i) = s.browser.kinds.iter().position(|x| *x == kd) { s.browser.kinds.remove(i); } else { s.browser.kinds.push(kd); }
-            });
-        chip = if on { chip.fill(p.raised).border(1.0, p.on_fill()) } else { chip.border(1.0, p.line).hover(p.ink.alpha(0.05)) };
-        chips = chips.child(chip);
+        let g = catalog().effects[kd].group.as_str();
+        match groups.last_mut() {
+            Some((last, members)) if *last == g => members.push(kd),
+            _ => groups.push((g, vec![kd])),
+        }
+    }
+    let mut chips = row().key("browser-chips").w_full().flex_wrap().gaps(6.0, 14.0).items_center();
+    for (g, members) in groups {
+        let block = members.iter().fold(row().key(format!("chips-{g}")).gap(6.0).items_center(), |r, &kd| {
+            r.child(filter_chip(kd, s.browser.kinds.contains(&kd), p))
+        });
+        chips = chips.child(block);
     }
     let filtering = !s.browser.kinds.is_empty() || !s.browser.query.text.trim().is_empty();
     // Cards say where a preset comes from only where the list mixes sources.
@@ -201,11 +204,17 @@ pub fn sheet(s: &State, p: &Pal) -> El {
     } else {
         grid
     };
-    let filter_head = row().w_full().items_center().gap(10.0)
+    let picked = s.browser.kinds.len();
+    let filter_head = row().w_full().h(22.0).items_center().gap(10.0)
         .child(caps("Filter by effect", p.ink3))
-        .child(text(format!("{} of {}", shown.len(), entries(s, &s.browser.source).len())).font(mono(10.5, 600.0)).color(p.ink3))
+        .child(text(if picked == 0 { "Presets with any effect".to_string() } else if picked == 1 { "Presets with this effect".to_string() } else { format!("Presets with all {picked}") })
+            .font(TextStyle::new(11.5, 450.0)).color(p.ink3))
         .child(el().grow(1.0))
-        .child(if filtering { button("clear", "Clear", Kind::Quiet, p, |s: &mut State, _| { s.browser.kinds.clear(); s.browser.query = rune::TextEdit::new(""); }).h(26.0) } else { el() });
+        .child(text(format!("{} of {}", shown.len(), entries(s, &s.browser.source).len())).font(mono(11.0, 600.0)).color(if filtering { p.accent } else { p.ink3 }))
+        .child(if filtering { button("clear", "Clear", Kind::Plain, p, |s: &mut State, _| { s.browser.kinds.clear(); s.browser.query = rune::TextEdit::new(""); }).h(24.0).px(10.0) } else { el() });
+    let filters = col().key("browser-filter").w_full().padding(12.0).gap(10.0).g2(10.0).fill(p.well).border(1.0, p.line)
+        .child(filter_head)
+        .child(chips);
 
     let picked_user: Option<(PathBuf, String)> = match &s.browser.pick {
         Some(Pick::User(path)) => s.library.item(Some(path)).map(|i| (i.path.clone(), i.name.clone())),
@@ -248,9 +257,53 @@ pub fn sheet(s: &State, p: &Pal) -> El {
 
     let main = col().key("browser-main").grow(1.0).min_w(0.0).h_full().padding(20.0).gap(14.0)
         .child(head)
-        .child(filter_head)
-        .child(chips)
+        .child(filters)
         .child(col().w_full().grow(1.0).min_h(0.0).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(16.0).child(body))
         .child(footer);
-    row().key("browser").w_full().h(700.0).child(sidebar(s, p)).child(main)
+    row().key("browser").w_full().h(760.0).child(sidebar(s, p)).child(main)
+}
+
+/// A short name for a filter chip, one per effect: Gate, Studio Comp, Para EQ, Hall…
+fn chip_name(kind: usize) -> &'static str {
+    match effect(kind).name.as_str() {
+        "Noise Gate" => "Gate",
+        "Compressor" => "Comp",
+        "Studio Compressor" => "Studio Comp",
+        "Auto Swell" => "Swell",
+        "Clean Boost" => "Boost",
+        "Three Band EQ" => "3-Band EQ",
+        "Parametric EQ" => "Para EQ",
+        "Stereo Chorus" => "Chorus",
+        "Lamp Vibe" => "Vibe",
+        "Rotary Speaker" => "Rotary",
+        "Digital Delay" => "Delay",
+        "Room Reverb" => "Room",
+        "Plate Reverb" => "Plate",
+        "Hall Reverb" => "Hall",
+        "Spring Reverb" => "Spring",
+        "Pitch Shifter" => "Pitch",
+        "Bit Crusher" => "Crusher",
+        "Volume Pedal" => "Volume",
+        "Wah Pedal" => "Wah",
+        _ => effect(kind).name.as_str(),
+    }
+}
+
+/// One effect to filter by: its logo and short name; picked, it is tinted and outlined in the
+/// accent.
+fn filter_chip(kd: usize, on: bool, p: &Pal) -> El {
+    let name = effect(kd).name.clone();
+    let chip = row().key(format!("chip-{kd}")).h(30.0).pl(4.0).pr(11.0).gap(7.0).items_center().g2(8.0).cursor(Cursor::Pointer)
+        .role("checkbox").checked(on).label(name.clone()).focusable(true).help(name)
+        .child(logo_tile(kd, 22.0, true, p))
+        .child(text(chip_name(kd)).font(TextStyle::new(12.0, if on { 600.0 } else { 500.0 })).color(if on { p.ink } else { p.ink2 }))
+        .on_press(move |s: &mut State| {
+            if let Some(i) = s.browser.kinds.iter().position(|x| *x == kd) { s.browser.kinds.remove(i); } else { s.browser.kinds.push(kd); }
+        })
+        .motion(rune::tok::motion::SNAPPY);
+    if on {
+        chip.fill(p.on_fill().alpha(0.14)).border(1.5, p.on_fill())
+    } else {
+        chip.fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
+    }
 }

@@ -13,7 +13,7 @@ Versions up to 2.2.0 were released as Copperline.
 - The header, the chain and the footswitch deck have larger buttons, type and pads (38-point buttons, a larger Monitor); the effect panel gives up the room.
 - **Type a value into any dial:** click its value, or start typing on a focused dial, and press Return: 15, 15%, +3, -6 dB, 2k, 1.5 s, 4:1, or a choice's name (Crunch, F#). Escape leaves the value as it was; text that is not a value is marked in red.
 - A studio tool's look: neutral surfaces and hairlines, colour only for values, state and fine category marks, numbers in tabular mono, plug-in style dials, and every rounded corner on the continuous (G2) curve.
-- A new **preset browser** (sources down the side, search, effect filters, cards), **settings** with a gallery of the 41 numbered themes, and a new **Live mode**.
+- A new **preset browser** (sources down the side, search, cards, and effect filters as chips with each effect's logo, grouped by category), **settings** with a gallery of the 41 numbered themes, and a new **Live mode**.
 - Preset cards carry no factory descriptions: a name, its bank where the list mixes sources, and the whole chain, on two lines where one is not enough. **Your own presets can have a description**, written when you save or with Description… in the browser; it is kept in the .crankup file, and other versions of CrankUp ignore it.
 - `--selftest`, headless scenes of every screen, and interface tests that press and drag on the real view.
 
