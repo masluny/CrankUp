@@ -141,11 +141,6 @@ pub fn panel(key: &str, p: &Pal) -> El {
     col().key(key.to_string()).fill(p.panel).border(1.0, p.line).radius(10.0)
 }
 
-/// A small card inside the rail.
-pub fn card(key: &str, p: &Pal) -> El {
-    col().key(key.to_string()).w_full().padding(14.0).gap(12.0).fill(p.panel).border(1.0, p.line).radius(10.0)
-}
-
 /// A horizontal fader: a track, a filled part and a round thumb. `value` is 0…1; the handler
 /// gets the new ratio and whether the gesture just began.
 pub fn fader(key: &str, value: f32, label: &str, reading: String, p: &Pal, f: impl Fn(&mut State, f64, bool) + 'static) -> El {

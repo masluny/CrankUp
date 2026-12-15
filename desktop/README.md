@@ -12,15 +12,17 @@ interface is new.
   output. Each effect is a node on the cable, which lights while sound flows. The input end
   has the input meter and trim, the output end the output meter and the master level. Drag an
   effect to move it; right-click it for bypass, duplicate, reset, move and remove.
-- **Stage** in the middle: the selected effect, large. Its dials are rings that fill along
+- **Stage** on the right: the selected effect, large. Its dials are rings that fill along
   270° with the value on the cap; dials that run both ways from zero fill from the top. Drag
   up or down (Shift for fine steps), scroll, use the arrow keys, double-click for the default,
   right-click for MIDI Learn. Under the dials: the EQ curve over the live spectrum, the
   cabinet's impulse response, the amp's voicing or the delay's timing.
-- **Performance rail** on the right: scenes A–D as pads, the tempo with tap and metronome,
-  the tuner, looper, recorder and Live mode, and the engine's load, latency and bypass.
-- **Header:** the preset with previous and next, favourite, undo and redo, Save with its
-  menu (save as new, export, open, import), settings, and the Monitor button.
+  The dials size themselves to the room the stage has: one row or two, whichever is larger.
+- **Footswitch deck** under the stage, as on a floor unit: scenes A–D as pads, the tempo
+  with tap and click, and the engine's load and latency with the bypass.
+- **Header:** the tuner, looper, recorder and Live mode; the preset with previous and next and
+  favourite; undo and redo, Save with its menu (save as new, export, open, import), settings,
+  and the Monitor button.
 - **Sheets:** the preset browser (sources on the left, search, effect filters, cards), the
   settings (audio, look with the 41 numbered themes, MIDI, tools), the tuner, the effect
   picker, keyboard shortcuts and what's new. **Live mode** turns the window into a stage view.
@@ -70,4 +72,4 @@ Scenes use example devices and never read or write your files.
 | `audio.rs`, `midi.rs`, `mic.rs` | Devices and the engine, meters and tools, MIDI input, the microphone permission |
 | `studio.rs`, `settings.rs` | The window's state and every action; settings kept between launches |
 | `theme.rs`, `theme_table.rs` | The themes (`python3 macos/themes.py --rust > desktop/src/theme_table.rs`) |
-| `ui/` | The interface: `chain`, `stage`, `knob`, `eq`, `rail`, `looper`, `browser`, `settings`, `sheets`, `live` |
+| `ui/` | The interface: `chain`, `stage`, `knob`, `eq`, `rail` (the footswitch deck), `looper`, `browser`, `settings`, `sheets`, `live` |

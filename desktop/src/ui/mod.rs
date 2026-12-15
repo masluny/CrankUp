@@ -22,23 +22,22 @@ pub mod stage;
 #[cfg(test)]
 mod tests;
 
-use rune::{Cx, El, PopupItem, PopupMenu, Tx, col, el, row, text};
+use rune::{Cx, El, PopupItem, PopupMenu, Tx, col, el, icon, row, text};
 
 use crate::studio::{Sheet, State};
 use crate::theme::Pal;
 use parts::*;
 
 pub const HEADER: f32 = 64.0;
-pub const RAIL: f32 = 304.0;
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let p = Pal::new(s.theme, s.appearance, cx.system_dark());
     let inset = cx.titlebar_inset();
-    // The stage's width from the last frame, so the dials fit it.
-    let stage_w = cx.layout_size("stage").map_or(700.0, |w| w[0]);
+    // The stage's size from the last frame, so the dials fit it.
+    let stage = cx.layout_size("stage").unwrap_or([1000.0, 600.0]);
     let window_w = cx.layout_size("root").map_or(1360.0, |w| w[0]);
     let mut layer: Vec<El> = Vec::new();
-    let body = if s.live { live::view(s, &p) } else { desk(s, &p, inset, stage_w, window_w) };
+    let body = if s.live { live::view(s, &p) } else { desk(s, &p, inset, stage, window_w) };
     sheets::build(s, &p, &mut layer);
     if let Some(message) = s.notice.clone().or_else(|| if s.live { None } else { s.audio.problem.clone() }) {
         layer.push(notice(message, s.notice.is_some(), &p));
@@ -61,24 +60,53 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
 }
 
 /// The everyday window: header, the three columns, and the looper when it is shown.
-fn desk(s: &State, p: &Pal, inset: f32, stage_w: f32, window_w: f32) -> El {
-    let columns = row().key("columns").w_full().grow(1.0).min_h(0.0).gap(14.0).px(16.0).pb(16.0)
+/// The chain down the left, the selected effect over the footswitch deck on the right.
+fn desk(s: &State, p: &Pal, inset: f32, stage: [f32; 2], window_w: f32) -> El {
+    let right = col().key("work").grow(1.0).min_w(0.0).h_full().gap(12.0)
+        .child(stage::view(s, p, stage))
+        .child(rail::deck(s, p, stage[0]));
+    let columns = row().key("columns").w_full().grow(1.0).min_h(0.0).gap(12.0).px(14.0).pb(14.0)
         .child(chain::view(s, p))
-        .child(stage::view(s, p, stage_w))
-        .child(rail::view(s, p, if window_w < 1260.0 { 276.0 } else { RAIL }));
-    let mut desk = col().key("desk").w_full().h_full().child(header(s, p, inset)).child(columns);
+        .child(right);
+    let mut desk = col().key("desk").w_full().h_full().child(header(s, p, inset, window_w)).child(columns);
     if s.show_looper {
         desk = desk.child(looper::strip(s, p).transition(rune::Transition::move_edge(rune::Edge::Bottom)));
     }
     desk
 }
 
-fn header(s: &State, p: &Pal, inset: f32) -> El {
+/// A player tool in the header: an icon, and its name when the window is wide enough.
+fn tool(key: &str, glyph: &'static rune::text::Icon, label: String, on: bool, hot: bool, wide: bool, help: &str, p: &Pal,
+        f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
+    let tint = if hot { p.clip } else { p.on_fill() };
+    let base = if wide { row().px(10.0) } else { row().w(32.0) };
+    let mut t = base.key(key.to_string()).h(32.0).gap(7.0).center().radius(6.0)
+        .cursor(rune::Cursor::Pointer).role("switch").checked(on).label(label.clone()).focusable(true).help(help.to_string())
+        .child(icon(glyph, 16.0).color(if on { tint } else { p.ink2 }));
+    if wide { t = t.child(text(label).font(rune::TextStyle::new(12.5, 600.0)).color(if on { p.ink } else { p.ink2 })); }
+    t = if on { t.fill(tint.alpha(0.14)).border(1.0, tint.alpha(0.5)) } else { t.hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12)) };
+    t.on_press_tx(f)
+}
+
+fn tools(s: &State, p: &Pal, wide: bool) -> El {
+    let rec = &s.audio.recorder;
+    let looping = matches!(s.audio.looper.state, crate::audio::LoopState::Recording | crate::audio::LoopState::Playing | crate::audio::LoopState::Overdubbing);
+    row().key("tools").gap(4.0).items_center()
+        .child(tool("tool-tuner", &icons::TUNER, "Tuner".into(), s.sheet == Some(Sheet::Tuner), false, wide, "Chromatic tuner (⌘T)", p, |s: &mut State, _| s.toggle_tuner()))
+        .child(tool("tool-looper", &icons::LOOP, if looping { "Looping".into() } else { "Looper".into() }, s.show_looper, false, wide, "Show the looper (⇧⌘L)", p, |s: &mut State, _| s.toggle_looper()))
+        .child(tool("tool-record", &icons::RECORD, if rec.active { rail::clock(rec.seconds) } else { "Record".into() }, rec.active, true, wide || rec.active,
+            "Record the output, and the dry guitar, to WAV files (⇧⌘R)", p, |s: &mut State, _| s.toggle_recording()))
+        .child(tool("tool-live", &icons::STAGE, "Live".into(), s.live, false, wide, "Live mode: big scenes and presets for the stage (⌘L)", p, |s: &mut State, _| s.live = true))
+}
+
+fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let brand = row().key("brand").gap(10.0).items_center()
         .child(logo(26.0, p))
         .child(text("CrankUp").font(rune::TextStyle::new(15.0, 650.0).tracking(-0.2)).color(p.ink));
-    let left = row().key("header-left").grow(1.0).items_center().pl(inset.max(16.0) + 14.0).gap(18.0)
-        .child(brand);
+    let left = row().key("header-left").grow(1.0).items_center().pl(inset.max(16.0) + 14.0).gap(14.0)
+        .child(brand)
+        .child(divider_v(p))
+        .child(tools(s, p, window_w >= 1500.0));
 
     let fav_key = s.current_favorite_key();
     let fav = s.is_favorite(&fav_key);

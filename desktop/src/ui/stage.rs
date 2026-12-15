@@ -13,12 +13,13 @@ use crate::ui::knob::{KnobSpec, fader_v, knob};
 use crate::ui::parts::*;
 use crate::ui::eq;
 
-pub fn view(s: &State, p: &Pal, width: f32) -> El {
+/// `size` is the stage's width and height in the last frame; the dials are sized to fill it.
+pub fn view(s: &State, p: &Pal, size: [f32; 2]) -> El {
     let body = match s.selected.and_then(|i| s.rig.pedals.get(i).map(|q| (i, q))) {
-        Some((i, pedal)) => effect(s, p, i, pedal, width),
+        Some((i, pedal)) => effect(s, p, i, pedal, size),
         None => empty(p),
     };
-    panel("stage", p).grow(1.0).min_w(0.0).h_full().clip_rounded(10.0).child(body)
+    panel("stage", p).w_full().grow(1.0).min_h(0.0).clip_rounded(10.0).child(body)
 }
 
 fn empty(p: &Pal) -> El {
@@ -32,7 +33,7 @@ fn empty(p: &Pal) -> El {
             .child(button_with("empty-presets", &icons::PRESETS, "Browse Presets", Kind::Plain, p, |s: &mut State, _| s.open_browser())))
 }
 
-fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, width: f32) -> El {
+fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, [width, height]: [f32; 2]) -> El {
     let kind = pedal.kind();
     let colour = rgb(kind.color);
     let badge = row().key("stage-badge").size(64.0, 64.0).radius(8.0).center()
@@ -76,8 +77,17 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, width: f32) -> El {
             .transition(rune::Transition::opacity()));
     }
 
-    let controls = controls(s, p, i, pedal, width - 56.0);
-    let mut stage = col().key(format!("stage-{}", pedal.id)).w_full().h_full().padding(28.0).gap(18.0)
+    // The height left for the dials once the name, the description and the extras have theirs.
+    let head_h = if width < 680.0 { 112.0 } else { 64.0 };
+    let about_h = if about_open { 14.0 + 20.0 * ((kind.about.len() as f32 * 7.0 / (width - 90.0).max(200.0)).ceil() + 1.0) } else { 0.0 };
+    let extras_h = match pedal.kind {
+        k if eq::KINDS.contains(&k) => 150.0 + 18.0 + 20.0,
+        4 | 18 | DIGITAL_DELAY => 96.0 + 18.0,
+        _ => 0.0,
+    };
+    let room_h = height - 48.0 - head_h - 18.0 - about_h - extras_h;
+    let controls = controls(s, p, i, pedal, width - 48.0, room_h);
+    let mut stage = col().key(format!("stage-{}", pedal.id)).w_full().h_full().padding(24.0).gap(18.0)
         .child(top)
         .child(col().key("stage-controls").w_full().grow(1.0).min_h(0.0).center().child(controls));
     if let Some(extra) = extras(s, p, pedal) {
@@ -86,23 +96,29 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, width: f32) -> El {
     stage
 }
 
-fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room: f32) -> El {
+fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room_w: f32, room_h: f32) -> El {
     let dials = &pedal.kind().dials;
     if pedal.kind == 20 {
         let mut r = row().key("faders").gap(22.0).items_end();
         for (d, dial) in dials.iter().enumerate() { r = r.child(fader_v(i, d, dial, pedal.values[d], p)); }
         return r;
     }
-    // As large as the stage allows: up to 132 points for a few dials, smaller in two rows.
-    // Four or five dials that would shrink below 96 points take two rows instead.
-    let fit = |n: usize, gap: f32| (room - gap * (n as f32 - 1.0)) / n as f32 - 12.0;
-    let two_rows = dials.len() > 5 || (dials.len() > 3 && fit(dials.len(), 24.0) < 96.0);
-    let per_row = if two_rows { dials.len().div_ceil(2) } else { dials.len().max(1) };
-    let base = if two_rows { 104.0 } else if dials.len() > 3 { 120.0 } else { 136.0 };
-    let mut gap = if two_rows { 26.0 } else { 32.0 };
-    let fits = fit(per_row, gap);
-    if fits < base { gap = 18.0; }
-    let size = fit(per_row, gap).clamp(72.0, base).floor();
+    // One row or two, whichever gives the larger dials in the room the stage has; a dial is as
+    // tall as it is wide plus its name underneath.
+    let n = dials.len().max(1);
+    let cap = if n <= 4 { 220.0 } else if n <= 5 { 196.0 } else { 184.0 };
+    let label = 26.0;
+    let fit = |rows: usize| {
+        let per_row = n.div_ceil(rows);
+        let gap = if per_row > 4 { 20.0 } else { 30.0 };
+        let w = (room_w - gap * (per_row as f32 - 1.0)) / per_row as f32 - 10.0;
+        let h = (room_h - label * rows as f32 - 18.0 * (rows as f32 - 1.0)) / rows as f32;
+        (w.min(h).min(cap).max(64.0).floor(), gap)
+    };
+    let (one, one_gap) = fit(1);
+    let (two, two_gap) = fit(2);
+    let two_rows = n > 2 && (two > one + 6.0 || n > 6);
+    let (size, gap) = if two_rows { (two, two_gap) } else { (one, one_gap) };
     let make = |d: usize| {
         let synced = (pedal.kind == DIGITAL_DELAY && d == 0 && synced_time(pedal.values[1], s.rig.tempo).is_some())
             || (pedal.kind == 4 && d >= 3 && pedal.ir.is_some());
