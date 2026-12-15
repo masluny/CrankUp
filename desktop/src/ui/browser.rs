@@ -15,6 +15,7 @@ use crate::ui::icons;
 use crate::ui::parts::*;
 
 const EMPTY_BANK: &str = "Empty Chain";
+const CARD_W: f32 = 242.0;
 
 struct Entry {
     pick: Pick,
@@ -130,17 +131,18 @@ fn card_for(s: &State, e: &Entry, p: &Pal, mixed: bool) -> El {
         .child(text(e.name.clone()).font(TextStyle::new(13.5, 600.0)).color(if current { p.accent } else { p.ink }).truncate().w_full());
     if mixed { titles = titles.child(text(e.bank.to_uppercase()).font(CAPS).color(p.ink3).truncate().w_full()); }
     let mut top = row().w_full().items_start().gap(6.0).child(titles);
+    if current { top = top.child(el().size(6.0, 6.0).mt(10.0).radius(3.0).fill(p.accent).help("Playing now")); }
+    if e.scenes > 1 {
+        top = top.child(row().px(5.0).h(16.0).mt(5.0).center().g2(3.0).border(1.0, p.line)
+            .child(text(format!("{} SCENES", e.scenes)).font(mono(9.0, 650.0)).color(p.ink2)));
+    }
     top = top.child(row().key(format!("{key}-fav")).size(26.0, 26.0).center().g2(5.0).cursor(Cursor::Pointer).hover(p.ink.alpha(0.08))
         .role("switch").checked(fav).label("Favourite").help(if fav { "Remove from favourites" } else { "Add to favourites" })
         .child(icon(if fav { &icons::STAR_FILLED } else { &icons::STAR }, 14.0).color(if fav { p.accent } else { p.ink3 }))
         .on_press(move |s: &mut State| s.toggle_favorite(&fav_key)));
-    let mut bottom = row().w_full().items_center().gap(6.0).child(row().grow(1.0).min_w(0.0).clip_rounded(0.0).child(chain_line(&e.kinds, 5, p)));
-    if e.scenes > 1 {
-        bottom = bottom.child(row().px(5.0).h(16.0).center().g2(3.0).border(1.0, p.line)
-            .child(text(format!("{} SCENES", e.scenes)).font(mono(9.0, 650.0)).color(p.ink2)));
-    }
-    if current { bottom = bottom.child(el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Playing now")); }
-    let mut c = col().key(key).w(242.0).min_h(if mixed { 84.0 } else { 72.0 }).padding(12.0).gap(8.0).g2(8.0).cursor(Cursor::Pointer)
+    // The whole chain, on two lines where one is not enough.
+    let bottom = chain_line(&e.kinds, CARD_W - 24.0, 2, p);
+    let mut c = col().key(key).w(CARD_W).min_h(if mixed { 106.0 } else { 90.0 }).padding(12.0).gap(8.0).g2(8.0).cursor(Cursor::Pointer)
         .role("option").checked(picked).label(e.name.clone()).focusable(true)
         .child(top);
     if !e.detail.is_empty() {

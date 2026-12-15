@@ -264,16 +264,42 @@ fn context_menu(s: &mut State, i: usize, at: PointerPress, tx: &mut Tx) {
     });
 }
 
-/// A chain in a line of text, with a fine mark in each effect's category colour: for preset
-/// cards and Live mode.
-pub fn chain_line(kinds: &[usize], max: usize, p: &Pal) -> El {
-    let mut r = row().gap(6.0).items_center();
-    for (n, &k) in kinds.iter().take(max).enumerate() {
-        if n > 0 { r = r.child(text("›").font(SMALL).color(p.line)); }
-        r = r.child(row().gap(4.0).items_center()
-            .child(el().size(2.0, 10.0).g2(1.0).fill(tint(catalog().effects[k].color, p)))
-            .child(text(short(k)).font(TextStyle::new(10.5, 500.0)).color(p.ink2)));
+/// How many of `kinds` fit on `lines` lines `width` points wide, as [`chain_line`] sets them,
+/// leaving room for the count of the rest. Names are measured generously, so a guess errs
+/// towards fewer.
+pub fn chain_fits(kinds: &[usize], width: f32, lines: usize) -> usize {
+    const GAP: f32 = 6.0;
+    const MORE: f32 = 26.0;
+    // A piece: the mark, its name and the arrow after it.
+    let piece = |k: usize| 2.0 + 4.0 + short(k).chars().count() as f32 * 6.3 + 4.0 + 6.0;
+    let (mut line, mut used) = (1, 0.0f32);
+    for (i, &k) in kinds.iter().enumerate() {
+        let w = piece(k);
+        if used > 0.0 && used + GAP + w > width {
+            line += 1;
+            used = 0.0;
+        }
+        if line > lines {
+            // The count of the rest goes at the end of the last line.
+            return if used + GAP + MORE > width || (used == 0.0 && i > 0) { i.saturating_sub(1) } else { i };
+        }
+        used += if used > 0.0 { GAP } else { 0.0 } + w;
     }
-    if kinds.len() > max { r = r.child(text(format!("+{}", kinds.len() - max)).font(mono(10.0, 500.0)).color(p.ink3)); }
+    kinds.len()
+}
+
+/// A chain in short names with a fine mark in each effect's category colour, for preset cards:
+/// it wraps onto up to `lines` lines of `width` points, and counts what does not fit.
+pub fn chain_line(kinds: &[usize], width: f32, lines: usize, p: &Pal) -> El {
+    let shown = chain_fits(kinds, width, lines);
+    let mut r = row().w(width).flex_wrap().gap(6.0).items_center();
+    for (n, &k) in kinds.iter().take(shown).enumerate() {
+        let mut piece = row().gap(4.0).items_center()
+            .child(el().size(2.0, 10.0).g2(1.0).fill(tint(catalog().effects[k].color, p)))
+            .child(text(short(k)).font(TextStyle::new(10.5, 500.0)).color(p.ink2));
+        if n + 1 < kinds.len() { piece = piece.child(text("›").font(SMALL).color(p.ink3)); }
+        r = r.child(piece);
+    }
+    if kinds.len() > shown { r = r.child(text(format!("+{}", kinds.len() - shown)).font(mono(10.0, 500.0)).color(p.ink3)); }
     r
 }

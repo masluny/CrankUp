@@ -249,3 +249,14 @@ fn a_preset_of_your_own_takes_a_description() {
     assert_eq!(rt.state.rig.description, "Bridge pickup.");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_card_chain_shows_what_fits_on_two_lines_and_counts_the_rest() {
+    use crate::ui::chain::chain_fits;
+    let short_chain = [0, 2, 4];
+    assert_eq!(chain_fits(&short_chain, 218.0, 2), 3);
+    let long_chain: Vec<usize> = (0..24).collect();
+    let shown = chain_fits(&long_chain, 218.0, 2);
+    assert!(shown > 3 && shown < 24, "{shown}");
+    assert!(chain_fits(&long_chain, 218.0, 1) < shown, "one line holds fewer");
+}
