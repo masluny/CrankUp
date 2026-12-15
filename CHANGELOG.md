@@ -15,6 +15,7 @@ Versions up to 2.2.0 were released as Copperline.
 - A studio tool's look: neutral surfaces and hairlines, colour only for values, state and fine category marks, numbers in tabular mono, plug-in style dials, and every rounded corner on the continuous (G2) curve.
 - A new **preset browser** (sources down the side, search, cards, and effect filters as chips with each effect's logo, grouped by category), **settings** with a gallery of the 41 numbered themes, and a new **Live mode**.
 - Preset cards carry no factory descriptions: a name, its bank where the list mixes sources, and the whole chain, on two lines where one is not enough. **Your own presets can have a description**, written when you save or with Description… in the browser; it is kept in the .crankup file, and other versions of CrankUp ignore it.
+- No tags or numbers in the chain or over the effect panel: each effect is its logo, its name and its lamp.
 - Every notice at the bottom of the window has a close button. The note that a saved audio device is not plugged in is drawn as news rather than an error and closes itself after ten seconds; Settings › Audio still says so.
 - `--selftest`, headless scenes of every screen, and interface tests that press and drag on the real view.
 

@@ -22,7 +22,7 @@ pub fn sheet(s: &State, p: &Pal, tab: SettingsTab) -> El {
         SettingsTab::Tools => tools(s, p),
     };
     col().key("settings").w_full().h(680.0).padding(26.0).gap(16.0)
-        .child(title_bar("CrankUp", "Settings", p))
+        .child(title_bar("", "Settings", p))
         .child(row().w(420.0).child(tabs.w_full()))
         .child(col().key(format!("settings-{tab:?}")).w_full().grow(1.0).min_h(0.0).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(16.0)
             .child(body.w_full().pb(8.0)))

@@ -35,11 +35,12 @@ pub fn build(s: &State, p: &Pal, layer: &mut Vec<El>) {
 }
 
 /// A sheet's title row with a close button.
+/// `over`, when not empty, is a small line in the accent above the title.
 pub fn title_bar(over: &str, title: &str, p: &Pal) -> El {
+    let mut titles = col().grow(1.0).gap(2.0);
+    if !over.is_empty() { titles = titles.child(caps(over, p.accent)); }
     row().key("sheet-title").w_full().items_center().gap(12.0)
-        .child(col().grow(1.0).gap(2.0)
-            .child(caps(over, p.accent))
-            .child(text(title.to_string()).font(TITLE).color(p.ink)))
+        .child(titles.child(text(title.to_string()).font(TITLE).color(p.ink)))
         .child(icon_button("sheet-close", &icons::CLOSE, "Close (Esc)", p, |s: &mut State, _| s.close_sheet()))
 }
 

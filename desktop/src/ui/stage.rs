@@ -39,11 +39,8 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, [width, height]: [f32; 2]
     let kind = pedal.kind();
     let on = pedal.enabled;
     let mark = logo_tile(pedal.kind, 32.0, on, p).key("stage-mark");
-    let title = col().grow(1.0).min_w(0.0).gap(1.0)
-        .child(row().gap(8.0).items_center()
-            .child(caps(&kind.group, p.ink3))
-            .child(text(format!("{:02}/{:02}", i + 1, s.rig.pedals.len())).font(mono(10.0, 500.0)).color(p.ink3)))
-        .child(text(kind.name.clone()).font(TextStyle::new(16.0, 600.0).tracking(-0.2)).color(if on { p.ink } else { p.ink2 }).truncate().w_full());
+    let title = text(kind.name.clone()).font(TextStyle::new(17.0, 600.0).tracking(-0.2)).color(if on { p.ink } else { p.ink2 })
+        .truncate().grow(1.0).min_w(0.0);
     let bypass = row().key("stage-power").h(30.0).px(11.0).gap(8.0).items_center().g2(6.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Effect on").checked(on).focusable(true)
         .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))

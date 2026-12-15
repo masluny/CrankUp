@@ -20,17 +20,6 @@ const IO: f32 = 104.0;
 pub const METER_W: f32 = WIDTH - 2.0 * 8.0 - GUTTER - 14.0;
 pub const METER_H: f32 = 6.0;
 
-/// The effect's main choice, or its group: the amp model, the delay mode, the rotor speed.
-pub fn caption(p: &Pedal) -> String {
-    let d = &p.kind().dials;
-    match p.kind {
-        18 => d[0].number(p.values[0]),
-        22 => d[4].number(p.values[4]),
-        25 => format!("Rotor {}", d[0].number(p.values[0])),
-        _ => p.kind().group.clone(),
-    }
-}
-
 /// A short name for lists of effects: Gate, Comp, Amp, Cab…
 pub fn short(kind: usize) -> &'static str {
     match effect(kind).name.as_str() {
@@ -193,17 +182,14 @@ fn effect_row(s: &State, p: &Pal, i: usize, pedal: &Pedal, flowing: bool, shift:
         .on_press(move |s: &mut State| {
             if let Some(i) = s.rig.pedals.iter().position(|q| q.id == id) { s.toggle(i) }
         });
-    let text_block = col().grow(1.0).min_w(0.0).gap(2.0)
-        .child(text(kind.name.clone()).font(TextStyle::new(14.5, if selected { 600.0 } else { 500.0 }))
-            .color(if on { p.ink } else { p.ink3 }).truncate().w_full())
-        .child(text(caption(pedal)).font(TextStyle::new(12.0, 450.0)).color(p.ink3).truncate().w_full());
+    let name = text(kind.name.clone()).font(TextStyle::new(14.5, if selected { 600.0 } else { 500.0 }))
+        .color(if on { p.ink } else { p.ink3 }).truncate().grow(1.0).min_w(0.0);
     let mut r = row().key(format!("fx-{id}")).w_full().h(ROW).items_center().gap(10.0).pr(4.0).g2(8.0).cursor(Cursor::Grab)
         .role("button").label(format!("{}. {}", i + 1, kind.name)).focusable(true)
         .child(cable(0.0, ROW, flowing, p))
         .child(row().w(GUTTER).center().child(node))
-        .child(text(format!("{:02}", i + 1)).font(mono(11.5, 500.0)).color(if selected { p.accent } else { p.ink3 }).w(19.0).ml(-8.0))
         .child(logo_tile(pedal.kind, 36.0, on, p))
-        .child(text_block)
+        .child(name)
         .child(power)
         .on_press(move |s: &mut State| if let Some(i) = s.rig.pedals.iter().position(|q| q.id == id) { s.selected = Some(i) })
         .on_secondary_press(move |s: &mut State, at: PointerPress, tx: &mut Tx| {
