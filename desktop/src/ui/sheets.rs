@@ -7,7 +7,7 @@ use crate::audio::note;
 use crate::catalog::{catalog, minus};
 use crate::model::LIMIT;
 use crate::studio::{Sheet, State};
-use crate::theme::{Pal, rgb};
+use crate::theme::Pal;
 use crate::ui::parts::*;
 use crate::ui::{browser, icons, settings};
 
@@ -27,7 +27,7 @@ pub fn build(s: &State, p: &Pal, layer: &mut Vec<El>) {
     layer.push(el().key(format!("{key}-scrim")).absolute(0.0, 0.0).w_full().h_full().fill(Color::BLACK.alpha(if p.dark { 0.5 } else { 0.28 }))
         .transition(rune::Transition::opacity()).a11y_hidden());
     let panel = card.key(format!("{key}-sheet")).role("dialog").w_full().max_w(width).shrink().min_h(0.0)
-        .fill(p.panel).border(1.0, p.line).radius(12.0).shadow(10.0, 32.0, Color::BLACK.alpha(0.3))
+        .fill(p.panel).border(1.0, p.line).g2(12.0).shadow(8.0, 28.0, Color::BLACK.alpha(0.28))
         .modal(true, |s: &mut State| s.close_sheet())
         .transition(rune::Transition::scale(0.96).combined(rune::Transition::opacity()));
     layer.push(col().key(format!("{key}-layer")).absolute(0.0, 0.0).w_full().h_full().padding(28.0).center().child(panel));
@@ -173,12 +173,11 @@ fn picker(s: &State, p: &Pal) -> El {
         let mut grid = row().w_full().flex_wrap().gap(8.0);
         for kd in members {
             let e = &catalog().effects[kd];
-            grid = grid.child(row().key(format!("pick-{kd}")).w(222.0).h(54.0).px(10.0).gap(10.0).items_center().radius(6.0).cursor(Cursor::Pointer)
-                .fill(p.well).hover(p.ink.alpha(0.06)).press(p.ink.alpha(0.12))
+            grid = grid.child(row().key(format!("pick-{kd}")).w(224.0).h(40.0).px(10.0).gap(10.0).items_center().g2(6.0).cursor(Cursor::Pointer)
+                .border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
                 .role("button").label(e.name.clone()).focusable(true).help(e.about.clone())
-                .child(row().size(34.0, 34.0).radius(6.0).center().fill(rgb(e.color))
-                    .child(icon(icons::effect_icon(kd), 18.0).color(Color { r: 0.03, g: 0.03, b: 0.03, a: 0.82 })))
-                .child(text(e.name.clone()).font(TextStyle::new(13.0, 600.0)).color(p.ink).truncate().grow(1.0))
+                .child(el().size(3.0, 18.0).g2(1.5).fill(tint(e.color, p)))
+                .child(text(e.name.clone()).font(TextStyle::new(12.5, 500.0)).color(p.ink).truncate().grow(1.0))
                 .on_press(move |s: &mut State| { s.add(kd); s.sheet = None; }));
         }
         list = list.child(col().w_full().gap(8.0).child(caps(&group, p.ink3)).child(grid));
@@ -222,7 +221,7 @@ const SHORTCUTS: &[(&str, &str)] = &[
 fn shortcuts(p: &Pal) -> El {
     let mut list = col().w_full().gap(0.0);
     for (i, (keys, what)) in SHORTCUTS.iter().enumerate() {
-        let mut line = row().w_full().h(32.0).px(12.0).items_center().radius(4.0)
+        let mut line = row().w_full().h(32.0).px(12.0).items_center().g2(4.0)
             .child(text(what.to_string()).font(BODY).color(p.ink).grow(1.0))
             .child(text(keys.to_string()).font(mono(12.0, 600.0)).color(p.accent));
         if i % 2 == 0 { line = line.fill(p.well.alpha(0.6)); }
@@ -245,7 +244,7 @@ fn whats_new(p: &Pal) -> El {
     let mut list = col().w_full().gap(14.0);
     for (glyph, title, body) in items {
         list = list.child(row().w_full().gap(14.0).items_start()
-            .child(row().size(38.0, 38.0).radius(6.0).center().fill(p.accent_soft).child(icon(glyph, 19.0).color(p.accent)))
+            .child(row().size(28.0, 28.0).center().child(icon(glyph, 17.0).color(p.ink2)))
             .child(col().grow(1.0).min_w(0.0).gap(3.0)
                 .child(text(title.to_string()).font(LABEL).color(p.ink))
                 .child(text(body.to_string()).font(BODY).color(p.ink2).wrap().w_full())));

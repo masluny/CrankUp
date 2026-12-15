@@ -3,14 +3,14 @@
 
 use std::path::PathBuf;
 
-use rune::{Color, Cursor, El, TextStyle, Tx, col, el, icon, row, text};
+use rune::{Cursor, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::TextInput;
 
 use crate::catalog::catalog;
 use crate::model::Rig;
 use crate::studio::{Pick, Sheet, Source, State};
-use crate::theme::{Pal, rgb};
-use crate::ui::chain::icon_strip;
+use crate::theme::Pal;
+use crate::ui::chain::chain_line;
 use crate::ui::icons;
 use crate::ui::parts::*;
 
@@ -82,7 +82,7 @@ pub fn choose(s: &mut State, pick: &Pick, whole: bool) {
 }
 
 fn source_row(key: String, title: String, count: usize, on: bool, glyph: Option<&'static rune::text::Icon>, p: &Pal, source: Source) -> El {
-    let mut r = row().key(key).w_full().h(34.0).px(10.0).gap(9.0).items_center().radius(6.0).cursor(Cursor::Pointer)
+    let mut r = row().key(key).w_full().h(34.0).px(10.0).gap(9.0).items_center().g2(6.0).cursor(Cursor::Pointer)
         .role("radio").checked(on).label(title.clone()).focusable(true)
         .on_press(move |s: &mut State| { s.browser.source = source.clone(); s.browser.pick = None; });
     if let Some(g) = glyph { r = r.child(icon(g, 15.0).color(if on { p.accent } else { p.ink3 })); }
@@ -125,19 +125,19 @@ fn card_for(s: &State, e: &Entry, p: &Pal) -> El {
     let key = match &e.pick { Pick::Factory(i) => format!("tone-{i}"), Pick::User(path) => format!("mine-{}", path.display()) };
     let mut top = row().w_full().items_start().gap(6.0)
         .child(col().grow(1.0).min_w(0.0).gap(3.0)
-            .child(text(e.name.clone()).font(TextStyle::new(14.0, 650.0).tracking(-0.1)).color(p.ink).truncate().w_full())
-            .child(text(e.bank.clone()).font(TextStyle::new(10.5, 600.0).tracking(0.4)).color(if current { p.accent } else { p.ink3 }).truncate().w_full()));
-    top = top.child(row().key(format!("{key}-fav")).size(26.0, 26.0).center().radius(5.0).cursor(Cursor::Pointer).hover(p.ink.alpha(0.08))
+            .child(text(e.name.clone()).font(TextStyle::new(13.0, 600.0)).color(p.ink).truncate().w_full())
+            .child(text(e.bank.to_uppercase()).font(CAPS).color(if current { p.accent } else { p.ink3 }).truncate().w_full()));
+    top = top.child(row().key(format!("{key}-fav")).size(26.0, 26.0).center().g2(5.0).cursor(Cursor::Pointer).hover(p.ink.alpha(0.08))
         .role("switch").checked(fav).label("Favourite").help(if fav { "Remove from favourites" } else { "Add to favourites" })
         .child(icon(if fav { &icons::STAR_FILLED } else { &icons::STAR }, 14.0).color(if fav { p.accent } else { p.ink3 }))
         .on_press(move |s: &mut State| s.toggle_favorite(&fav_key)));
-    let mut bottom = row().w_full().items_center().gap(6.0).child(icon_strip(&e.kinds, 20.0, 7, p)).child(el().grow(1.0));
+    let mut bottom = row().w_full().items_center().gap(6.0).child(row().grow(1.0).min_w(0.0).clip_rounded(0.0).child(chain_line(&e.kinds, 5, p)));
     if e.scenes > 1 {
-        bottom = bottom.child(row().px(6.0).h(18.0).center().radius(3.0).fill(p.on_fill())
-            .child(text(format!("{} SCENES", e.scenes)).font(mono(9.0, 700.0)).color(p.on_accent)));
+        bottom = bottom.child(row().px(5.0).h(16.0).center().g2(3.0).border(1.0, p.line)
+            .child(text(format!("{} SCENES", e.scenes)).font(mono(9.0, 650.0)).color(p.ink2)));
     }
-    if current { bottom = bottom.child(el().size(7.0, 7.0).radius(3.5).fill(p.accent).help("Playing now")); }
-    let mut c = col().key(key).w(242.0).h(132.0).padding(14.0).gap(8.0).radius(8.0).cursor(Cursor::Pointer)
+    if current { bottom = bottom.child(el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Playing now")); }
+    let mut c = col().key(key).w(242.0).h(118.0).padding(12.0).gap(6.0).g2(8.0).cursor(Cursor::Pointer)
         .role("option").checked(picked).label(e.name.clone()).focusable(true)
         .child(top)
         .child(text(e.detail.clone()).font(SMALL).color(p.ink2).max_lines(2).w_full().grow(1.0))
@@ -145,9 +145,9 @@ fn card_for(s: &State, e: &Entry, p: &Pal) -> El {
         .on_press(move |s: &mut State| s.browser.pick = Some(pick.clone()))
         .on_double_press(move |s: &mut State| { let p = pick2.clone(); choose(s, &p, false) });
     c = if picked {
-        c.fill(p.raised).border(2.0, p.accent)
+        c.fill(p.raised).border(1.5, p.on_fill())
     } else {
-        c.fill(p.raised.mix(p.panel, 0.5)).border(1.0, p.line).hover(p.ink.alpha(0.04))
+        c.fill(p.panel).border(1.0, p.line).hover(p.ink.alpha(0.04))
     };
     c
 }
@@ -167,15 +167,14 @@ pub fn sheet(s: &State, p: &Pal) -> El {
     for kd in present {
         let on = s.browser.kinds.contains(&kd);
         let e = &catalog().effects[kd];
-        let mut chip = row().key(format!("chip-{kd}")).h(26.0).pl(4.0).pr(10.0).gap(6.0).items_center().radius(5.0).cursor(Cursor::Pointer)
+        let mut chip = row().key(format!("chip-{kd}")).h(24.0).pl(7.0).pr(9.0).gap(6.0).items_center().g2(5.0).cursor(Cursor::Pointer)
             .role("checkbox").checked(on).label(e.name.clone()).focusable(true)
-            .child(el().size(18.0, 18.0).radius(3.0).fill(rgb(e.color)).center()
-                .child(icon(icons::effect_icon(kd), 11.0).color(Color { r: 0.03, g: 0.03, b: 0.03, a: 0.8 })))
-            .child(text(e.name.clone()).font(TextStyle::new(11.5, if on { 650.0 } else { 500.0 })).color(if on { p.on_accent } else { p.ink2 }))
+            .child(el().size(2.0, 10.0).g2(1.0).fill(tint(e.color, p)))
+            .child(text(e.name.clone()).font(TextStyle::new(11.5, 500.0)).color(if on { p.ink } else { p.ink2 }))
             .on_press(move |s: &mut State| {
                 if let Some(i) = s.browser.kinds.iter().position(|x| *x == kd) { s.browser.kinds.remove(i); } else { s.browser.kinds.push(kd); }
             });
-        chip = if on { chip.fill(p.on_fill()) } else { chip.fill(p.well).hover(p.ink.alpha(0.06)) };
+        chip = if on { chip.fill(p.raised).border(1.0, p.on_fill()) } else { chip.border(1.0, p.line).hover(p.ink.alpha(0.05)) };
         chips = chips.child(chip);
     }
     let filtering = !s.browser.kinds.is_empty() || !s.browser.query.text.trim().is_empty();

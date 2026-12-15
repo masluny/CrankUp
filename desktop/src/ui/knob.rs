@@ -1,5 +1,6 @@
-//! Dials. A knob is a ring that fills along 270° with the value written on its cap; a dial that
-//! runs both ways from zero (EQ gains, pitch) fills from the top. Drag up or down (Shift for fine
+//! Dials, drawn as a studio plug-in draws them: the name above, a fine 270° scale with a thin
+//! value arc, a flat cap with a pointer line, and the value in a field underneath. A dial that runs
+//! both ways from zero (EQ gains, pitch) fills from the top. Drag up or down (Shift for fine
 //! steps), scroll, use the arrow keys, double-click for the default, right-click to learn MIDI.
 
 use rune::{Color, Cursor, Drag, El, LineCap, Phase, PointerPress, PopupItem, PopupMenu, Shape, TextStyle, Tx, WheelEvent, col, el, row, text};
@@ -36,61 +37,57 @@ pub struct KnobSpec<'a> {
     pub learning: bool,
 }
 
-pub fn knob(spec: KnobSpec, p: &Pal) -> El {
-    let KnobSpec { index, dial_index: di, dial, kind, value, size, dimmed, badge, learning } = spec;
-    let norm = dial.normal(value) as f32;
-    let tw = (size * 0.075).max(5.0);
-    let c = size / 2.0;
-    let r = c - tw / 2.0 - 7.0;
-    let o = origin(dial);
-    let (a0, a1) = if norm >= o { (angle(o), angle(norm)) } else { (angle(norm), angle(o)) };
-
-    // Ticks around the ring, the track, then the value in short pieces so it can shade along.
+/// The scale, track, value arc and pointer of a dial `d` points across.
+fn face(d: f32, norm: f32, o: f32, dimmed: bool, p: &Pal) -> Shape {
+    let c = d / 2.0;
+    let tw = (d * 0.028).clamp(2.0, 3.5);
+    let rt = c - 7.0;
     let mut shape = Shape::new();
+    // The scale: eleven fine ticks outside the track, longer at the ends and the middle.
     for i in 0..=10 {
         let a = angle(i as f32 / 10.0);
-        let rr = c - 2.0;
-        let pt = [c + rr * a.cos(), c + rr * a.sin()];
-        let lit = (i as f32 / 10.0 - norm).abs() < 0.051 || ((i as f32 / 10.0) >= o.min(norm) && (i as f32 / 10.0) <= o.max(norm));
-        shape = shape.line(pt, [pt[0] + 0.01, pt[1]], if i % 5 == 0 { 3.0 } else { 2.2 }, LineCap::Round, if lit && !dimmed { p.ink2 } else { p.line });
+        let long = i == 0 || i == 5 || i == 10;
+        let (r0, r1) = (c - 0.5, c - if long { 4.5 } else { 3.0 });
+        shape = shape.line([c + r0 * a.cos(), c + r0 * a.sin()], [c + r1 * a.cos(), c + r1 * a.sin()], 1.0, LineCap::Butt, if long { p.ink3 } else { p.line });
     }
-    shape = shape.stroke_with(arc(c, c, r, angle(0.0), angle(1.0)), false, tw, LineCap::Round, p.well);
-    if a1 - a0 > 0.001 {
-        let pieces = if p.glow { 24 } else { 1 };
+    shape = shape.stroke_with(arc(c, c, rt, angle(0.0), angle(1.0)), false, tw, LineCap::Butt, p.line);
+    let (a0, a1) = if norm >= o { (angle(o), angle(norm)) } else { (angle(norm), angle(o)) };
+    if a1 - a0 > 0.002 {
+        let pieces = if p.glow && !dimmed { 24 } else { 1 };
         for k in 0..pieces {
             let f0 = a0 + (a1 - a0) * k as f32 / pieces as f32;
             let f1 = a0 + (a1 - a0) * (k + 1) as f32 / pieces as f32;
             let t = ((f0 + f1) / 2.0 - angle(0.0)) / SWEEP.to_radians();
             let col = if dimmed { p.ink3 } else { sweep_colour(p, t) };
-            shape = shape.stroke_with(arc(c, c, r, f0, f1), false, tw, if pieces == 1 || k == 0 || k == pieces - 1 { LineCap::Round } else { LineCap::Butt }, col);
+            shape = shape.stroke_with(arc(c, c, rt, f0, f1), false, tw, LineCap::Butt, col);
         }
-    } else {
-        let a = angle(norm);
-        let pt = [c + r * a.cos(), c + r * a.sin()];
-        shape = shape.line(pt, [pt[0] + 0.01, pt[1]], tw, LineCap::Round, if dimmed { p.ink3 } else { p.accent });
     }
-    // The pointer on the cap's rim.
-    let cap = size * 0.6;
+    // The pointer, on the cap, from near its middle to its rim.
+    let cap = d * 0.62;
     let a = angle(norm);
-    let (pr0, pr1) = (cap / 2.0 - 4.0, cap / 2.0 - 4.0 - size * 0.07);
-    shape = shape.line([c + pr0 * a.cos(), c + pr0 * a.sin()], [c + pr1 * a.cos(), c + pr1 * a.sin()], 3.0, LineCap::Round, if dimmed { p.ink3 } else { p.ink });
+    let (p0, p1) = (cap * 0.16, cap * 0.44);
+    shape.line([c + p0 * a.cos(), c + p0 * a.sin()], [c + p1 * a.cos(), c + p1 * a.sin()], (d * 0.026).clamp(1.8, 3.0), LineCap::Round,
+        if dimmed { p.ink3 } else { p.ink })
+}
 
-    let reading = dial.number(value);
-    let long = dial.stepped() || reading.chars().count() > 4;
-    let font = if long { mono((size * 0.1).max(9.5), 650.0) } else { mono((size * 0.15).max(11.0), 650.0) };
-    let unit = if dial.stepped() { String::new() } else { dial.unit.clone() };
-    let face = col().key(format!("cap-{di}")).size(cap, cap).radius(cap / 2.0).center().gap(1.0)
-        .fill(p.disc).border(1.5, p.disc_edge)
-        .child(text(reading.clone()).font(font).color(if dimmed { p.ink3 } else { p.ink }).truncate().max_w(cap - 8.0))
-        .child(if unit.is_empty() { el().h(0.0) } else { text(unit.clone()).font(TextStyle::new((size * 0.085).max(9.0), 550.0)).color(p.ink3) });
-
+pub fn knob(spec: KnobSpec, p: &Pal) -> El {
+    let KnobSpec { index, dial_index: di, dial, kind, value, size, dimmed, badge, learning } = spec;
+    let norm = dial.normal(value) as f32;
+    let o = origin(dial);
+    let cap = size * 0.62;
+    let cap_el = el().key(format!("cap-{di}")).size(cap, cap).radius(cap / 2.0)
+        .fill(p.disc).border(1.0, p.disc_edge)
+        .absolute((size - cap) / 2.0, (size - cap) / 2.0);
     let step = dial.step;
     let (min, max, default) = (dial.min, dial.max, dial.default);
-    let ring = el().key(format!("ring-{di}")).size(size, size).shape(shape).cursor(Cursor::ResizeRow)
+    let reading = dial.number(value);
+    // The cap is under the pointer: the shape draws on a layer above it.
+    let ring = el().key(format!("ring-{di}")).size(size, size).cursor(Cursor::ResizeRow)
         .role("slider").label(dial.name.clone()).a11y_value(format!("{reading} {}", dial.unit).trim().to_string())
-        .range_value(value, min, max).range_step(step).focusable(true).focus_ring(2.0, -4.0, p.accent.alpha(0.6))
+        .range_value(value, min, max).range_step(step).focusable(true).focus_ring(1.5, -3.0, p.accent.alpha(0.6))
         .help("Drag up or down · Shift: fine · Double-click: default · Right-click: MIDI Learn")
-        .child(face.absolute((size - cap) / 2.0, (size - cap) / 2.0))
+        .child(cap_el)
+        .child(el().absolute(0.0, 0.0).size(size, size).shape(face(size, norm, o, dimmed, p)))
         .on_drag(move |s: &mut State, d: &mut Drag, tx: &mut Tx| {
             let Some(dial) = s.rig.pedals.get(index).and_then(|p| p.kind().dials.get(di)).cloned() else { return };
             match d.phase {
@@ -130,17 +127,18 @@ pub fn knob(spec: KnobSpec, p: &Pal) -> El {
         })
         .on_secondary_press(move |s: &mut State, at: PointerPress, tx: &mut Tx| menu(s, index, di, kind, default, at, tx));
 
-    let mut name = row().gap(6.0).items_center()
-        .child(text(dial.name.to_uppercase()).font(TextStyle::new(10.5, 650.0).tracking(1.0)).color(if dimmed { p.ink3 } else { p.ink2 }));
+    let label = text(dial.name.to_uppercase()).font(TextStyle::new(10.0, 600.0).tracking(0.8))
+        .color(if dimmed { p.ink3 } else { p.ink2 }).truncate().max_w(size + 24.0);
+    let unit = if dial.stepped() { String::new() } else { dial.unit.clone() };
+    let mut field = row().key(format!("value-{di}")).h(20.0).min_w((size * 0.62).max(52.0)).max_w(size + 20.0).px(7.0).gap(4.0).center()
+        .g2(4.0).fill(p.well).border(1.0, if learning { p.accent } else { p.line })
+        .child(text(if learning { "Learning…".to_string() } else { reading }).font(mono(11.5, 600.0))
+            .color(if learning { p.accent } else if dimmed { p.ink3 } else { p.ink }).truncate());
+    if !unit.is_empty() && !learning { field = field.child(text(unit).font(TextStyle::new(10.0, 500.0)).color(p.ink3)); }
     if let Some(b) = badge {
-        name = name.child(row().px(5.0).h(15.0).center().radius(2.0).fill(p.accent).child(text(b).font(mono(9.0, 700.0)).color(p.on_accent)));
+        field = field.child(text(b).font(mono(9.0, 650.0)).color(p.accent));
     }
-    let mut outer = col().key(format!("knob-{di}")).items_center().gap(8.0).child(ring).child(name);
-    if learning {
-        outer = outer.child(text("Move a control…").font(SMALL).color(p.accent))
-            .padding(6.0).radius(8.0).border(1.5, p.accent).fill(p.accent_soft.alpha(0.4));
-    }
-    outer
+    col().key(format!("knob-{di}")).items_center().gap(7.0).child(label).child(ring).child(field)
 }
 
 fn menu(s: &mut State, index: usize, di: usize, kind: usize, default: f64, at: PointerPress, tx: &mut Tx) {
@@ -166,11 +164,11 @@ fn menu(s: &mut State, index: usize, di: usize, kind: usize, default: f64, at: P
     });
 }
 
-/// A vertical fader for the graphic EQ's bands: a track with a line at 0 dB, the part between
-/// 0 dB and the value filled, and a flat cap.
+/// A vertical fader for the graphic EQ's bands: a fine track with a line at 0 dB, the part
+/// between 0 dB and the value filled, and a narrow cap.
 pub fn fader_v(index: usize, di: usize, dial: &Dial, value: f64, p: &Pal) -> El {
-    const H: f32 = 176.0;
-    const CAP: f32 = 14.0;
+    const H: f32 = 168.0;
+    const CAP: f32 = 10.0;
     let travel = H - CAP;
     let v = dial.normal(value) as f32;
     let y = (1.0 - v) * travel;
@@ -178,13 +176,20 @@ pub fn fader_v(index: usize, di: usize, dial: &Dial, value: f64, p: &Pal) -> El 
     let thumb_mid = y + CAP / 2.0;
     let (top, len) = if thumb_mid < mid { (thumb_mid, mid - thumb_mid) } else { (mid, thumb_mid - mid) };
     let default = dial.default;
+    let mut scale = Shape::new();
+    for i in 0..=12 {
+        let ty = CAP / 2.0 + travel * i as f32 / 12.0;
+        let w = if i % 6 == 0 { 6.0 } else { 3.0 };
+        scale = scale.line([0.0, ty], [w, ty], 1.0, LineCap::Butt, if i % 6 == 0 { p.ink3 } else { p.line })
+            .line([34.0 - w, ty], [34.0, ty], 1.0, LineCap::Butt, if i % 6 == 0 { p.ink3 } else { p.line });
+    }
     let track = el().key(format!("vtrack-{di}")).size(34.0, H).cursor(Cursor::ResizeRow)
         .role("slider").label(dial.name.clone()).a11y_value(dial.reading(value)).range_value(value, dial.min, dial.max).focusable(true)
-        .child(el().absolute(15.0, 0.0).size(4.0, H).radius(2.0).fill(p.well))
-        .child(el().absolute(8.0, mid - 0.5).size(18.0, 1.0).fill(p.ink3))
-        .child(el().absolute(15.0, top).size(4.0, len.max(0.0)).radius(2.0).fill(p.accent))
-        .child(el().absolute(3.0, y).size(28.0, CAP).radius(2.0).fill(p.disc).border(1.5, p.ink)
-            .child(el().absolute(7.0, 6.0).size(12.0, 1.5).fill(p.ink)))
+        .shape(scale)
+        .child(el().absolute(15.5, 0.0).size(3.0, H).g2(1.0).fill(p.line))
+        .child(el().absolute(15.5, top).size(3.0, len.max(0.0)).fill(p.accent))
+        .child(el().absolute(5.0, y).size(24.0, CAP).g2(2.0).fill(p.disc).border(1.0, p.ink2)
+            .child(el().absolute(5.0, 4.0).size(12.0, 1.0).fill(p.ink)))
         .on_drag(move |s: &mut State, d: &mut Drag, _: &mut Tx| {
             let Some(dial) = s.rig.pedals.get(index).and_then(|p| p.kind().dials.get(di)).cloned() else { return };
             if d.phase == Phase::Down { s.begin_edit(index, di); }
@@ -202,8 +207,9 @@ pub fn fader_v(index: usize, di: usize, dial: &Dial, value: f64, p: &Pal) -> El 
             let v = p.values[di];
             s.set(index, di, v + dir as f64 * step);
         });
-    col().key(format!("vfader-{di}")).items_center().gap(8.0)
-        .child(text(signed(value)).font(mono(11.0, 650.0)).color(p.accent))
+    col().key(format!("vfader-{di}")).items_center().gap(7.0)
+        .child(text(dial.name.to_uppercase()).font(TextStyle::new(10.0, 600.0).tracking(0.6)).color(p.ink2))
         .child(track)
-        .child(text(dial.name.to_uppercase()).font(TextStyle::new(10.0, 650.0).tracking(0.6)).color(p.ink2))
+        .child(row().h(20.0).min_w(46.0).px(6.0).center().g2(4.0).fill(p.well).border(1.0, p.line)
+            .child(text(signed(value)).font(mono(11.0, 600.0)).color(p.ink)))
 }

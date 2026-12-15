@@ -13,7 +13,7 @@ const HIGH: f64 = 20000.0;
 const RANGE: f64 = 18.0;
 /// The drawing box; the shape stretches to whatever size the curve lays out at.
 const W: f32 = 1000.0;
-const H: f32 = 150.0;
+const H: f32 = 150.0; // The drawing box; the plot stretches it to its own size.
 
 fn x(hz: f64) -> f32 { ((hz / LOW).ln() / (HIGH / LOW).ln()) as f32 * W }
 fn y(db: f64) -> f32 { H / 2.0 - (db / RANGE) as f32 * (H / 2.0 - 10.0) }
@@ -34,7 +34,7 @@ pub fn curve(pedal: &Pedal, spectrum: &[f32], p: &Pal) -> El {
             area.push([x(hz), H - v * H]);
         }
         area.push([W, H]);
-        shape = shape.fill(area, p.accent.alpha(0.16));
+        shape = shape.fill(area, p.accent.alpha(0.1));
     }
     let steps = 200;
     let pts: Vec<[f32; 2]> = (0..=steps)
@@ -43,7 +43,7 @@ pub fn curve(pedal: &Pedal, spectrum: &[f32], p: &Pal) -> El {
             [x(hz), y(response(pedal, hz).clamp(-RANGE, RANGE))]
         })
         .collect();
-    shape = shape.stroke(pts, 2.5, p.accent);
+    shape = shape.stroke(pts, 1.8, p.accent);
     // Frequency labels, spaced by log distance with growing gaps.
     let marks = [(LOW, ""), (100.0, "100"), (1000.0, "1k"), (10000.0, "10k"), (HIGH, "")];
     let mut labels = row().w_full().px(6.0);
@@ -52,9 +52,9 @@ pub fn curve(pedal: &Pedal, spectrum: &[f32], p: &Pal) -> El {
         labels = labels.child(el().grow(share)).child(text(w[1].1).font(mono(9.0, 500.0)).color(p.ink3));
     }
     col().key("eq-curve").w_full().gap(4.0)
-        .child(el().key("eq-plot").w_full().h(H).radius(6.0).fill(p.bg).border(1.0, p.line).clip_rounded(6.0).shape(shape)
+        .child(el().key("eq-plot").w_full().grow(1.0).min_h(90.0).g2(6.0).fill(p.bg).border(1.0, p.line).clip_rounded(6.0).shape(shape)
             .child(text(format!("+{RANGE:.0}")).font(mono(9.0, 500.0)).color(p.ink3).absolute(8.0, 5.0))
-            .child(text(format!("−{RANGE:.0}")).font(mono(9.0, 500.0)).color(p.ink3).absolute(8.0, H - 17.0))
+            .child(text(format!("−{RANGE:.0}")).font(mono(9.0, 500.0)).color(p.ink3).pin(Some(8.0), None, None, Some(4.0)))
             .a11y_hidden())
         .child(labels)
 }

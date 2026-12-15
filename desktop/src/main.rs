@@ -250,7 +250,7 @@ fn main() {
         on_key: Some(on_key),
         ..AppSpec::new("CrankUp", if headless() { (1360.0, 860.0) } else { rune_mac::saved_size("CrankUp").unwrap_or((1360.0, 860.0)) }, State::fresh, ui::view)
     };
-    let chrome = rune::Chrome { full_size_content: true, traffic_lights: Some((22.0, 25.0)), drag_regions: true };
+    let chrome = rune::Chrome { full_size_content: true, traffic_lights: Some((20.0, 20.0)), drag_regions: true };
     let mut app = rune::App::new(spec).chrome(chrome).on_close(quit).on_quit(quit);
     if !headless() {
         app = app.init(move || {

@@ -28,7 +28,7 @@ use crate::studio::{Sheet, State};
 use crate::theme::Pal;
 use parts::*;
 
-pub const HEADER: f32 = 64.0;
+pub const HEADER: f32 = 54.0;
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let p = Pal::new(s.theme, s.appearance, cx.system_dark());
@@ -79,12 +79,12 @@ fn desk(s: &State, p: &Pal, inset: f32, stage: [f32; 2], window_w: f32) -> El {
 fn tool(key: &str, glyph: &'static rune::text::Icon, label: String, on: bool, hot: bool, wide: bool, help: &str, p: &Pal,
         f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
     let tint = if hot { p.clip } else { p.on_fill() };
-    let base = if wide { row().px(10.0) } else { row().w(32.0) };
-    let mut t = base.key(key.to_string()).h(32.0).gap(7.0).center().radius(6.0)
+    let base = if wide { row().px(9.0) } else { row().w(28.0) };
+    let mut t = base.key(key.to_string()).h(28.0).gap(6.0).center().g2(6.0)
         .cursor(rune::Cursor::Pointer).role("switch").checked(on).label(label.clone()).focusable(true).help(help.to_string())
-        .child(icon(glyph, 16.0).color(if on { tint } else { p.ink2 }));
-    if wide { t = t.child(text(label).font(rune::TextStyle::new(12.5, 600.0)).color(if on { p.ink } else { p.ink2 })); }
-    t = if on { t.fill(tint.alpha(0.14)).border(1.0, tint.alpha(0.5)) } else { t.hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12)) };
+        .child(icon(glyph, 14.0).color(if on { tint } else { p.ink2 }));
+    if wide { t = t.child(text(label).font(rune::TextStyle::new(12.0, 500.0)).color(if on { p.ink } else { p.ink2 })); }
+    t = if on { t.fill(p.raised).border(1.0, tint.alpha(0.6)) } else { t.hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12)) };
     t.on_press_tx(f)
 }
 
@@ -101,9 +101,9 @@ fn tools(s: &State, p: &Pal, wide: bool) -> El {
 
 fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let brand = row().key("brand").gap(10.0).items_center()
-        .child(logo(26.0, p))
-        .child(text("CrankUp").font(rune::TextStyle::new(15.0, 650.0).tracking(-0.2)).color(p.ink));
-    let left = row().key("header-left").grow(1.0).items_center().pl(inset.max(16.0) + 14.0).gap(14.0)
+        .child(logo(20.0, p))
+        .child(text("CrankUp").font(rune::TextStyle::new(13.5, 650.0).tracking(-0.1)).color(p.ink));
+    let left = row().key("header-left").grow(1.0).items_center().pl(inset.max(16.0) + 18.0).gap(14.0)
         .child(brand)
         .child(divider_v(p))
         .child(tools(s, p, window_w >= 1500.0));
@@ -111,12 +111,12 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let fav_key = s.current_favorite_key();
     let fav = s.is_favorite(&fav_key);
     let dirty = s.dirty;
-    let name = col().key("preset-name").items_center().gap(2.0).px(18.0).py(6.0).radius(6.0).cursor(rune::Cursor::Pointer)
+    let name = col().key("preset-name").items_center().gap(1.0).px(16.0).py(4.0).min_w(220.0).g2(6.0).cursor(rune::Cursor::Pointer)
         .hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.09))
         .child(row().gap(6.0).items_center()
             .child(caps(&s.origin(), p.ink3))
             .child(if dirty { el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Unsaved changes") } else { el().size(0.0, 6.0) }))
-        .child(text(s.sound_name()).font(rune::TextStyle::new(20.0, 650.0).tracking(-0.4)).color(p.ink).truncate().max_w(420.0))
+        .child(text(s.sound_name()).font(rune::TextStyle::new(15.0, 600.0).tracking(-0.15)).color(p.ink).truncate().max_w(380.0))
         .help("Browse presets (⌘P)")
         .role("button").label("Browse presets").focusable(true)
         .on_press(|s: &mut State| s.open_browser());
@@ -167,28 +167,23 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
 /// The one button that starts the sound: off, it invites; on, it glows and reads the latency.
 fn monitor_button(s: &State, p: &Pal) -> El {
     let on = s.audio.running;
-    let label = if on { format!("Live · {:.1} ms", s.audio.latency_ms) } else { "Monitor".into() };
-    let dot = el().size(8.0, 8.0).radius(4.0).fill(if on { p.on_accent } else { p.clip });
-    let mut b = row().key("monitor").h(34.0).px(14.0).gap(9.0).items_center().radius(6.0).cursor(rune::Cursor::Pointer)
+    let label = if on { format!("LIVE  {:.1} ms", s.audio.latency_ms) } else { "MONITOR".into() };
+    let mut b = row().key("monitor").h(30.0).px(12.0).gap(8.0).items_center().g2(6.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Monitoring").checked(on).focusable(true)
-        .child(dot)
-        .child(text(label).font(rune::TextStyle::new(13.0, 650.0)).color(if on { p.on_accent } else { p.ink }))
+        .child(led(on, p))
+        .child(text(label).font(mono(11.5, 600.0)).color(p.ink))
         .help(if on { "Stop monitoring (⌘R)" } else { "Start monitoring: play through the chain (⌘R)" })
         .on_press(|s: &mut State| s.toggle_monitor())
         .motion(rune::tok::motion::SNAPPY);
-    if on {
-        b = b.fill(p.on_fill());
-    } else {
-        b = b.fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05));
-    }
-    b
+    b = if on { b.fill(p.on_fill().alpha(0.12)).border(1.0, p.on_fill().alpha(0.6)) } else { b.fill(p.raised).border(1.0, p.line) };
+    b.hover(p.ink.alpha(0.05))
 }
 
 /// A message across the bottom of the window: an error, or a device that is not plugged in.
 fn notice(message: String, closable: bool, p: &Pal) -> El {
-    let mut card = row().key("notice").max_w(640.0).gap(12.0).items_center().px(16.0).py(12.0).radius(8.0)
+    let mut card = row().key("notice").max_w(640.0).gap(12.0).items_center().px(16.0).py(12.0).g2(8.0)
         .fill(p.raised).border(1.0, p.clip.alpha(0.6)).shadow(4.0, 14.0, p.shadow.alpha(0.2)).role("alert")
-        .child(el().size(8.0, 8.0).radius(4.0).fill(p.clip))
+        .child(el().size(7.0, 7.0).radius(3.5).fill(p.clip))
         .child(text(message).font(rune::TextStyle::new(13.0, 450.0).lh(18.0)).color(p.ink).wrap().grow(1.0).shrink())
         .transition(rune::Transition::offset(0.0, 20.0).combined(rune::Transition::opacity()));
     if closable {

@@ -8,12 +8,14 @@ interface is new.
 
 ## The window
 
-- **Signal chain** on the left: one cable from the input jack, through every effect, to the
-  output. Each effect is a node on the cable, which lights while sound flows. The input end
+- **Signal chain** on the left: one line from the input jack, through every effect, to the
+  output, as a signal-flow diagram. Each effect is a slot with its number, a fine mark in its
+  category's colour, its name and main setting, and a lamp that switches it. The input end
   has the input meter and trim, the output end the output meter and the master level. Drag an
   effect to move it; right-click it for bypass, duplicate, reset, move and remove.
-- **Stage** on the right: the selected effect, large. Its dials are rings that fill along
-  270° with the value on the cap; dials that run both ways from zero fill from the top. Drag
+- **Stage** on the right: the selected effect as a device panel. Its dials are drawn as a
+  studio plug-in draws them: the name above, a fine 270° scale with a thin value arc, a flat
+  cap with a pointer, the value in a field underneath; dials that run both ways fill from zero. Drag
   up or down (Shift for fine steps), scroll, use the arrow keys, double-click for the default,
   right-click for MIDI Learn. Under the dials: the EQ curve over the live spectrum, the
   cabinet's impulse response, the amp's voicing or the delay's timing.

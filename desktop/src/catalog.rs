@@ -55,7 +55,9 @@ pub struct EffectType {
     pub name: String,
     pub group: String,
     pub color: u32,
-    /// An SVG path in a 24 × 24 box.
+    /// An SVG path in a 24 × 24 box (the Swift and Windows apps draw it; this one marks effects
+    /// with their colour instead).
+    #[allow(dead_code)]
     pub icon: String,
     pub about: String,
     pub dials: Vec<Dial>,
