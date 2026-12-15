@@ -1,7 +1,7 @@
 //! The interface driven headlessly: presses, drags and keys on the real view, checked against
 //! the state they should change.
 
-use rune::{Env, Runtime};
+use rune::{Env, Key, KeyEvent, Runtime};
 
 use crate::catalog::catalog;
 use crate::model::{Pedal, Rig};
@@ -161,4 +161,63 @@ fn live_mode_opens_from_the_rail_and_its_pads_switch_scenes() {
     assert_eq!(rt.state.rig.scene, 2);
     tap(&mut rt, "live-exit");
     assert!(!rt.state.live);
+}
+
+fn press(rt: &mut Runtime<State>, key: Key) {
+    rt.key(KeyEvent { key, mods: Default::default() });
+    settle(rt);
+}
+
+fn type_in(rt: &mut Runtime<State>, typed: &str) {
+    for c in typed.chars() { press(rt, Key::Text(c.to_string())); }
+}
+
+fn kind(name: &str) -> usize { catalog().effects.iter().position(|e| e.name == name).expect(name) }
+
+#[test]
+fn a_value_field_takes_a_typed_value_and_undo_takes_it_back() {
+    let mut rt = window(|s| { s.replace_all(chain(&[kind("Stereo Chorus")]), None); s.selected = Some(0); });
+    let before = rt.state.rig.pedals[0].values[2];
+    tap(&mut rt, "value-2");
+    assert!(rt.state.entry.is_some());
+    assert!(rt.find("entry-2").is_some(), "the field opens for typing");
+    type_in(&mut rt, "15%");
+    assert_eq!(rt.state.entry_edit.text, "15%", "typing replaces the selected value");
+    press(&mut rt, Key::Enter);
+    assert_eq!(rt.state.rig.pedals[0].values[2], 15.0);
+    assert!(rt.state.entry.is_none());
+    tap(&mut rt, "undo");
+    assert_eq!(rt.state.rig.pedals[0].values[2], before);
+}
+
+#[test]
+fn typing_on_a_focused_dial_starts_a_value_and_escape_leaves_it() {
+    let mut rt = window(|s| { s.replace_all(chain(&[kind("Three Band EQ")]), None); s.selected = Some(0); });
+    tap(&mut rt, "ring-0");
+    type_in(&mut rt, "+3");
+    assert_eq!(rt.state.entry_edit.text, "+3");
+    press(&mut rt, Key::Enter);
+    assert_eq!(rt.state.rig.pedals[0].values[0], 3.0);
+    let middle = rt.state.rig.pedals[0].values[1];
+    tap(&mut rt, "value-1");
+    type_in(&mut rt, "9");
+    press(&mut rt, Key::Escape);
+    assert!(rt.state.entry.is_none());
+    assert_eq!(rt.state.rig.pedals[0].values[1], middle);
+}
+
+#[test]
+fn text_that_is_not_a_value_is_marked_and_a_click_away_sets_a_good_one() {
+    let mut rt = window(|s| { s.replace_all(chain(&[kind("Tape Echo")]), None); s.selected = Some(0); });
+    rt.poll = Some(|s: &mut State, _, _| s.entry_blurred());
+    tap(&mut rt, "value-0");
+    type_in(&mut rt, "fast");
+    press(&mut rt, Key::Enter);
+    assert!(rt.state.entry.is_some_and(|e| e.invalid), "refused, and still open");
+    // Select all and type a time in seconds, then click the stage's empty header.
+    press(&mut rt, Key::Command('a'));
+    type_in(&mut rt, "0.5s");
+    tap(&mut rt, "stage-head");
+    assert!(rt.state.entry.is_none());
+    assert_eq!(rt.state.rig.pedals[0].values[0], 500.0);
 }

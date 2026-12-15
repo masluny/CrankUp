@@ -77,13 +77,18 @@ pub fn button_icon(key: &str, glyph: &'static Icon, kind: Kind, p: &Pal, f: impl
     b.child(icon(glyph, 12.0).color(ink)).on_press_tx(f)
 }
 
-/// A quiet 28-point icon button with a tooltip that names it.
+/// A quiet 30-point icon button with a tooltip that names it.
 pub fn icon_button(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(30.0, 30.0).center().g2(6.0).cursor(Cursor::Pointer)
+    icon_button_at(key, glyph, help, 30.0, p, f)
+}
+
+/// [`icon_button`] at `side` points, its glyph in proportion.
+pub fn icon_button_at(key: &str, glyph: &'static Icon, help: &str, side: f32, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
+    row().key(key.to_string()).size(side, side).center().g2(if side > 32.0 { 8.0 } else { 6.0 }).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.13))
         .role("button").label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true).focus_ring(2.0, 1.0, p.accent.alpha(0.6))
         .help(help.to_string())
-        .child(icon(glyph, 16.0).color(p.ink2))
+        .child(icon(glyph, (side * 0.53).round()).color(p.ink2))
         .on_press_tx(f)
 }
 
@@ -98,12 +103,12 @@ pub fn round_icon(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl 
 }
 
 /// An icon button that shows an on state in the accent colour.
-pub fn icon_toggle(key: &str, glyph: &'static Icon, on: bool, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(30.0, 30.0).center().g2(6.0).cursor(Cursor::Pointer)
+pub fn icon_toggle_at(key: &str, glyph: &'static Icon, on: bool, help: &str, side: f32, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
+    row().key(key.to_string()).size(side, side).center().g2(if side > 32.0 { 8.0 } else { 6.0 }).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12))
         .role("switch").checked(on).label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true)
         .help(help.to_string())
-        .child(icon(glyph, 15.0).color(if on { p.accent } else { p.ink3 }))
+        .child(icon(glyph, (side * 0.5).round()).color(if on { p.accent } else { p.ink3 }))
         .on_press_tx(f)
 }
 
@@ -160,17 +165,24 @@ pub fn panel(key: &str, p: &Pal) -> El {
 /// A horizontal fader: a thin track, the filled part and a narrow cap. `value` is 0…1; the
 /// handler gets the new ratio and whether the gesture just began.
 pub fn fader(key: &str, value: f32, label: &str, reading: String, p: &Pal, f: impl Fn(&mut State, f64, bool) + 'static) -> El {
+    fader_at(key, value, label, reading, 16.0, p, f)
+}
+
+/// [`fader`] `h` points tall, its cap and track in proportion.
+pub fn fader_at(key: &str, value: f32, label: &str, reading: String, h: f32, p: &Pal, f: impl Fn(&mut State, f64, bool) + 'static) -> El {
     let v = value.clamp(0.0, 1.0);
-    let thumb = el().key(format!("{key}-thumb")).size(8.0, 14.0).g2(2.0).fill(p.knob).border(1.0, p.ink2);
+    let k = h / 16.0;
+    let (cap_w, track) = ((8.0 * k).round(), (3.0 * k).round());
+    let thumb = el().key(format!("{key}-thumb")).size(cap_w, (14.0 * k).round()).g2(2.0).fill(p.knob).border(1.0, p.ink2);
     // The cap sits between two growing spacers weighted v and 1 − v, so it lands at v of the way.
-    row().key(key.to_string()).h(16.0).grow(1.0).items_center().cursor(Cursor::Pointer)
+    row().key(key.to_string()).h(h).grow(1.0).items_center().cursor(Cursor::Pointer)
         .role("slider").label(label.to_string()).a11y_value(reading).focusable(true)
-        .child(el().key(format!("{key}-track")).pin(Some(4.0), Some(6.5), Some(4.0), None).h(3.0).g2(1.0).fill(p.well))
-        .child(el().key(format!("{key}-fill")).grow(v.max(0.0001)).h(3.0).ml(4.0).g2(1.0).fill(p.on_fill()))
+        .child(el().key(format!("{key}-track")).pin(Some(cap_w / 2.0), Some((h - track) / 2.0), Some(cap_w / 2.0), None).h(track).g2(1.0).fill(p.well))
+        .child(el().key(format!("{key}-fill")).grow(v.max(0.0001)).h(track).ml(cap_w / 2.0).g2(1.0).fill(p.on_fill()))
         .child(thumb)
-        .child(el().grow((1.0 - v).max(0.0001)).h(3.0).mr(4.0))
+        .child(el().grow((1.0 - v).max(0.0001)).h(track).mr(cap_w / 2.0))
         .on_drag(move |s: &mut State, d: &mut Drag, _: &mut Tx| {
-            let ratio = ((d.x - 8.0) / (d.w - 16.0).max(1.0)).clamp(0.0, 1.0) as f64;
+            let ratio = ((d.x - cap_w) / (d.w - 2.0 * cap_w).max(1.0)).clamp(0.0, 1.0) as f64;
             f(s, ratio, d.phase == Phase::Down);
         })
 }

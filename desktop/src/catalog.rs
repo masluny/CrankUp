@@ -38,6 +38,43 @@ impl Dial {
         let digits = if self.step < 0.1 { 2 } else if self.step < 1.0 { 1 } else { 0 };
         minus(format!("{v:.digits$}"))
     }
+    /// A value typed in by hand: "15", "15%", "+3", "-6 dB", "2k" or "2 kHz", "1.5 s" in a
+    /// dial of milliseconds, "4:1", with a point or a comma; for a dial of choices, a choice's
+    /// name or its start, or its number counted from 1. The result is held to the dial's range
+    /// and step. Text that reads as none of these is `None`.
+    pub fn parse(&self, input: &str) -> Option<f64> {
+        // Sharps, flats and "×" as a keyboard types them.
+        let plain = |t: &str| t.trim().to_lowercase().replace('♯', "#").replace('♭', "b").replace('×', "x");
+        let t = plain(input).replace(['−', '–'], "-").replace(',', ".");
+        if t.is_empty() { return None; }
+        if self.stepped() {
+            let names: Vec<String> = self.labels.iter().map(|l| plain(l)).collect();
+            if let Some(i) = names.iter().position(|l| *l == t).or_else(|| names.iter().position(|l| l.starts_with(&t))) {
+                return Some(i as f64);
+            }
+            let n: usize = t.parse().ok()?;
+            return (1..=self.labels.len()).contains(&n).then(|| (n - 1) as f64);
+        }
+        // The number (a sign, digits, a point), then its unit.
+        let end = t.char_indices()
+            .find(|&(i, c)| !(c.is_ascii_digit() || c == '.' || (i == 0 && (c == '+' || c == '-'))))
+            .map_or(t.len(), |(i, _)| i);
+        let number: f64 = t[..end].parse().ok()?;
+        let suffix = t[end..].trim();
+        let unit = self.unit.to_lowercase();
+        let scale = match (unit.as_str(), suffix) {
+            (_, "") => 1.0,
+            (u, s) if s == u => 1.0,
+            ("hz", "k" | "khz") => 1000.0,
+            ("ms", "s" | "sec") => 1000.0,
+            ("s", "ms") => 0.001,
+            (":1", "x" | ":") => 1.0,
+            ("st", "semi" | "semitones") => 1.0,
+            _ => return None,
+        };
+        let v = number * scale;
+        v.is_finite().then(|| self.snap(v))
+    }
     /// The number with its unit, for readouts.
     pub fn reading(&self, v: f64) -> String {
         let n = self.number(v);
@@ -186,4 +223,58 @@ impl Catalog {
     pub fn tone_named(&self, name: &str) -> Option<usize> { self.tones.iter().position(|t| t.name == name) }
     /// Factory tones that hold a chain (the Empty Chain bank holds one with none).
     pub fn playable(&self) -> Vec<usize> { (0..self.tones.len()).filter(|&i| !self.tones[i].pedals.is_empty()).collect() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dial(effect: &str, name: &str) -> Dial {
+        let e = catalog().effects.iter().find(|e| e.name == effect).expect(effect);
+        e.dials.iter().find(|d| d.name == name).expect(name).clone()
+    }
+
+    #[test]
+    fn typed_values_read_with_or_without_their_unit() {
+        let mix = dial("Stereo Chorus", "Mix");
+        assert_eq!(mix.parse("15%"), Some(15.0));
+        assert_eq!(mix.parse(" 15 % "), Some(15.0));
+        assert_eq!(mix.parse("15"), Some(15.0));
+        assert_eq!(mix.parse("250"), Some(100.0), "held to the range");
+        assert_eq!(mix.parse("15 dB"), None, "another dial's unit");
+        assert_eq!(mix.parse("loud"), None);
+        assert_eq!(mix.parse(""), None);
+
+        let bass = dial("Three Band EQ", "Bass");
+        assert_eq!(bass.parse("+3"), Some(3.0));
+        assert_eq!(bass.parse("-6 dB"), Some(-6.0));
+        assert_eq!(bass.parse("−4,5"), Some(-4.5), "typographic minus and a decimal comma");
+        assert_eq!(bass.parse("3.3"), Some(3.5), "snapped to the dial's step");
+        assert_eq!(bass.parse("-"), None);
+    }
+
+    #[test]
+    fn typed_values_convert_between_units() {
+        let tone = dial("Overdrive", "Tone");
+        assert_eq!(tone.parse("2k"), Some(2000.0));
+        assert_eq!(tone.parse("2.5 kHz"), Some(2500.0));
+        assert_eq!(tone.parse("800 Hz"), Some(800.0));
+        assert_eq!(dial("Tape Echo", "Time").parse("1.2s"), Some(1200.0));
+        assert_eq!(dial("Room Reverb", "Decay").parse("800 ms"), Some(0.8));
+        assert_eq!(dial("Compressor", "Ratio").parse("4:1"), Some(4.0));
+        assert_eq!(dial("Pitch Shifter", "Shift").parse("+7 st"), Some(7.0));
+    }
+
+    #[test]
+    fn typed_choices_match_a_name_its_start_or_its_number() {
+        let model = dial("Tube Amp", "Model");
+        assert_eq!(model.parse("Crunch"), Some(2.0));
+        assert_eq!(model.parse("cr"), Some(2.0));
+        assert_eq!(model.parse("4"), Some(3.0), "counted from 1");
+        assert_eq!(model.parse("9"), None);
+        let key = dial("Harmonizer", "Key");
+        assert_eq!(key.parse("f#"), Some(6.0));
+        assert_eq!(key.parse("Eb"), Some(3.0));
+        assert_eq!(key.parse("E"), Some(4.0), "a whole name before a start");
+    }
 }

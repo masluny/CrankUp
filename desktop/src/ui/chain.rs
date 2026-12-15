@@ -12,13 +12,13 @@ use crate::theme::Pal;
 use crate::ui::icons;
 use crate::ui::parts::*;
 
-pub const WIDTH: f32 = 288.0;
-const GUTTER: f32 = 30.0;
-pub const ROW: f32 = 46.0;
-const IO: f32 = 94.0;
+pub const WIDTH: f32 = 316.0;
+const GUTTER: f32 = 34.0;
+pub const ROW: f32 = 56.0;
+const IO: f32 = 104.0;
 /// The meters' width: the column, less its padding, the line's gutter and the right margin.
 pub const METER_W: f32 = WIDTH - 2.0 * 8.0 - GUTTER - 14.0;
-pub const METER_H: f32 = 4.0;
+pub const METER_H: f32 = 6.0;
 
 /// The effect's main choice, or its group: the amp model, the delay mode, the rotor speed.
 pub fn caption(p: &Pedal) -> String {
@@ -60,12 +60,12 @@ pub fn short(kind: usize) -> &'static str {
 
 pub fn view(s: &State, p: &Pal) -> El {
     let n = s.rig.pedals.len();
-    let head = row().key("chain-head").w_full().h(44.0).items_center().px(14.0).gap(8.0)
+    let head = row().key("chain-head").w_full().h(52.0).items_center().pl(14.0).pr(8.0).gap(8.0)
         .border_sides([0.0, 0.0, 1.0, 0.0], p.line)
         .child(caps("Chain", p.ink2))
-        .child(text(format!("{n}/{LIMIT}")).font(mono(10.0, 500.0)).color(p.ink3))
+        .child(text(format!("{n}/{LIMIT}")).font(mono(11.0, 500.0)).color(p.ink3))
         .child(el().grow(1.0))
-        .child(icon_button("chain-add", &icons::PLUS, "Add an effect after the selected one", p, |s: &mut State, _| s.sheet = Some(Sheet::Picker))
+        .child(icon_button_at("chain-add", &icons::PLUS, "Add an effect after the selected one", crate::ui::BAR, p, |s: &mut State, _| s.sheet = Some(Sheet::Picker))
             .disabled(n >= LIMIT));
     let flowing = s.audio.running && !s.bypass;
     let mut list = col().key("chain-list").w_full().px(8.0).py(8.0)
@@ -97,8 +97,8 @@ fn cable(y0: f32, y1: f32, lit: bool, p: &Pal) -> El {
 
 /// A labelled jack at the chain's ends.
 fn jack(label: &str, lit: bool, p: &Pal) -> El {
-    row().size(24.0, 18.0).g2(4.0).center().fill(p.raised).border(1.0, if lit { p.on_fill() } else { p.line })
-        .child(text(label.to_string()).font(mono(8.5, 700.0)).color(if lit { p.ink } else { p.ink2 }))
+    row().size(30.0, 22.0).g2(5.0).center().fill(p.raised).border(1.0, if lit { p.on_fill() } else { p.line })
+        .child(text(label.to_string()).font(mono(10.0, 700.0)).color(if lit { p.ink } else { p.ink2 }))
 }
 
 /// A level meter in fine segments; the lit length follows a live value, so it moves without
@@ -133,47 +133,47 @@ fn device_line(s: &State, input: bool) -> String {
 /// The input or output block: jack, name and device, meter, and a fader with its reading.
 #[allow(clippy::too_many_arguments)]
 fn io_block(key: &str, jack_label: &str, title: &str, device: String, meter_el: El, fader_el: El, reading: String, line: (f32, f32), lit: bool, p: &Pal) -> El {
-    let body = col().grow(1.0).min_w(0.0).gap(6.0).pt(8.0)
+    let body = col().grow(1.0).min_w(0.0).gap(8.0).pt(10.0).pl(8.0)
         .child(row().w_full().items_center().gap(6.0)
-            .child(text(title.to_string()).font(LABEL).color(p.ink))
+            .child(text(title.to_string()).font(TextStyle::new(14.0, 600.0)).color(p.ink))
             .child(el().grow(1.0))
-            .child(text(reading).font(mono(10.5, 600.0)).color(p.accent)))
-        .child(text(device).font(SMALL).color(p.ink3).truncate().w_full())
+            .child(text(reading).font(mono(12.0, 600.0)).color(p.accent)))
+        .child(text(device).font(TextStyle::new(12.0, 450.0)).color(p.ink3).truncate().w_full())
         .child(meter_el)
         .child(row().w_full().items_center().gap(8.0).child(fader_el));
     row().key(key.to_string()).w_full().h(IO).items_start().pr(6.0)
         .child(cable(line.0, line.1, lit, p))
-        .child(row().w(GUTTER).h(34.0).center().child(jack(jack_label, lit, p)))
+        .child(row().w(GUTTER).h(40.0).center().child(jack(jack_label, lit, p)))
         .child(body)
 }
 
 fn input_row(s: &State, p: &Pal, lit: bool) -> El {
     let trim = s.audio.input_trim;
-    let f = fader("trim", ((trim + 24.0) / 48.0) as f32, "Input trim", signed(trim), p, |s: &mut State, r, _| s.set_trim(r * 48.0 - 24.0))
+    let f = fader_at("trim", ((trim + 24.0) / 48.0) as f32, "Input trim", signed(trim), 22.0, p, |s: &mut State, r, _| s.set_trim(r * 48.0 - 24.0))
         .on_double_press(|s: &mut State| s.set_trim(0.0))
         .help("Trim before the chain. Double-click: 0 dB");
     io_block("io-in", "IN", "Input", device_line(s, true), meter("meter-in", &s.meter_in, METER_W, METER_H, p),
-        row().w_full().gap(8.0).items_center().child(caps("Trim", p.ink3).w(44.0)).child(f), format!("{} dB", signed(trim)), (26.0, IO), lit, p)
+        row().w_full().gap(8.0).items_center().child(caps("Trim", p.ink3).w(52.0)).child(f), format!("{} dB", signed(trim)), (31.0, IO), lit, p)
 }
 
 fn output_row(s: &State, p: &Pal, lit: bool) -> El {
     let master = s.rig.master;
-    let f = fader("master", ((master + 60.0) / 66.0) as f32, "Master level", db(master), p, |s: &mut State, r, _| s.set_master(r * 66.0 - 60.0))
+    let f = fader_at("master", ((master + 60.0) / 66.0) as f32, "Master level", db(master), 22.0, p, |s: &mut State, r, _| s.set_master(r * 66.0 - 60.0))
         .on_double_press(|s: &mut State| s.set_master(-6.0))
         .help("Preset output level. Double-click: −6 dB");
     io_block("io-out", "OUT", "Output", device_line(s, false), meter("meter-out", &s.meter_out, METER_W, METER_H, p),
-        row().w_full().gap(8.0).items_center().child(caps("Master", p.ink3).w(44.0)).child(f), db(master), (0.0, 17.0), lit, p)
+        row().w_full().gap(8.0).items_center().child(caps("Master", p.ink3).w(52.0)).child(f), db(master), (0.0, 20.0), lit, p)
 }
 
 fn add_row(s: &State, p: &Pal, lit: bool) -> El {
     let full = s.rig.pedals.len() >= LIMIT;
-    row().key("chain-add-row").w_full().h(34.0).items_center().g2(6.0).cursor(Cursor::Pointer)
+    row().key("chain-add-row").w_full().h(46.0).items_center().gap(10.0).g2(8.0).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.04)).press(p.ink.alpha(0.08))
         .role("button").label("Add effect").focusable(true)
-        .child(cable(0.0, 34.0, lit, p))
-        .child(row().w(GUTTER).center().child(row().size(14.0, 14.0).g2(3.0).center().fill(p.panel).border(1.0, p.line)
-            .child(icon(&icons::PLUS, 10.0).color(p.ink2))))
-        .child(text(if full { "The chain is full" } else { "Add effect" }).font(TextStyle::new(12.0, 500.0)).color(p.ink3))
+        .child(cable(0.0, 46.0, lit, p))
+        .child(row().w(GUTTER).center().child(row().size(20.0, 20.0).g2(5.0).center().fill(p.panel).border(1.0, p.line)
+            .child(icon(&icons::PLUS, 13.0).color(p.ink2))))
+        .child(text(if full { "The chain is full" } else { "Add effect" }).font(TextStyle::new(13.5, 500.0)).color(p.ink3))
         .on_press(move |s: &mut State| if !full { s.sheet = Some(Sheet::Picker) })
 }
 
@@ -183,26 +183,26 @@ fn effect_row(s: &State, p: &Pal, i: usize, pedal: &Pedal, flowing: bool, shift:
     let on = pedal.enabled;
     let id = pedal.id;
     // The slot on the line: filled while the effect is on.
-    let node = el().key(format!("node-{id}")).size(9.0, 9.0).g2(2.0);
+    let node = el().key(format!("node-{id}")).size(11.0, 11.0).g2(2.5);
     let node = if on { node.fill(if flowing { p.on_fill() } else { p.ink2 }) } else { node.fill(p.panel).border(1.0, p.ink3) };
-    let power = row().key(format!("power-{id}")).size(28.0, 28.0).g2(6.0).center().cursor(Cursor::Pointer)
+    let power = row().key(format!("power-{id}")).size(crate::ui::BAR, crate::ui::BAR).g2(8.0).center().cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.08)).press(p.ink.alpha(0.14))
         .role("switch").label(format!("{} on", kind.name)).checked(on).focusable(true)
         .help(if on { "Bypass this effect" } else { "Turn this effect on" })
-        .child(led(on, p))
+        .child(led(on, p).size(10.0, 10.0))
         .on_press(move |s: &mut State| {
             if let Some(i) = s.rig.pedals.iter().position(|q| q.id == id) { s.toggle(i) }
         });
-    let text_block = col().grow(1.0).min_w(0.0).gap(1.0)
-        .child(text(kind.name.clone()).font(TextStyle::new(12.5, if selected { 600.0 } else { 500.0 }))
+    let text_block = col().grow(1.0).min_w(0.0).gap(2.0)
+        .child(text(kind.name.clone()).font(TextStyle::new(14.5, if selected { 600.0 } else { 500.0 }))
             .color(if on { p.ink } else { p.ink3 }).truncate().w_full())
-        .child(text(caption(pedal)).font(SMALL).color(p.ink3).truncate().w_full());
-    let mut r = row().key(format!("fx-{id}")).w_full().h(ROW).items_center().gap(8.0).pr(2.0).g2(6.0).cursor(Cursor::Grab)
+        .child(text(caption(pedal)).font(TextStyle::new(12.0, 450.0)).color(p.ink3).truncate().w_full());
+    let mut r = row().key(format!("fx-{id}")).w_full().h(ROW).items_center().gap(10.0).pr(4.0).g2(8.0).cursor(Cursor::Grab)
         .role("button").label(format!("{}. {}", i + 1, kind.name)).focusable(true)
         .child(cable(0.0, ROW, flowing, p))
         .child(row().w(GUTTER).center().child(node))
-        .child(text(format!("{:02}", i + 1)).font(mono(10.0, 500.0)).color(if selected { p.accent } else { p.ink3 }).w(16.0).ml(-6.0))
-        .child(logo_tile(pedal.kind, 26.0, on, p))
+        .child(text(format!("{:02}", i + 1)).font(mono(11.5, 500.0)).color(if selected { p.accent } else { p.ink3 }).w(19.0).ml(-8.0))
+        .child(logo_tile(pedal.kind, 36.0, on, p))
         .child(text_block)
         .child(power)
         .on_press(move |s: &mut State| if let Some(i) = s.rig.pedals.iter().position(|q| q.id == id) { s.selected = Some(i) })

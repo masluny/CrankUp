@@ -149,6 +149,7 @@ const SCENES: &[(&str, fn(&mut State))] = &[
     ("graph-gate", |s| { demo(s, "Gate", &[(0, &[])], 0); playing(s); }),
     ("graph-spring", |s| { demo(s, "Spring", &[(24, &[])], 0); playing(s); }),
     ("graph-tremolo", |s| { demo(s, "Trem", &[(7, &[])], 0); playing(s); }),
+    ("typing", |s| { demo(s, "Octave Halo", &[(1, &[-26.0, 3.0, 3.0]), (3, &[]), (4, &[])], 0); playing(s); s.begin_entry(0, 1, Some("4:1")); }),
     ("idle", |s| demo(s, "Velvet Drive", &[(0, &[]), (2, &[5.5, 6.0, 0.0]), (18, &[2.0, 6.0]), (4, &[]), (6, &[]), (23, &[])], 2)),
     ("dark", |s| { main_scene(s); s.appearance = Appearance::Dark; }),
     ("carbon", |s| { main_scene(s); s.set_theme("carbon"); }),
@@ -259,7 +260,7 @@ fn main() {
         on_key: Some(on_key),
         ..AppSpec::new("CrankUp", if headless() { (1360.0, 860.0) } else { rune_mac::saved_size("CrankUp").unwrap_or((1360.0, 860.0)) }, State::fresh, ui::view)
     };
-    let chrome = rune::Chrome { full_size_content: true, traffic_lights: Some((20.0, 20.0)), drag_regions: true };
+    let chrome = rune::Chrome { full_size_content: true, traffic_lights: Some((20.0, 24.0)), drag_regions: true };
     let mut app = rune::App::new(spec).chrome(chrome).on_close(quit).on_quit(quit);
     if !headless() {
         app = app.init(move || {

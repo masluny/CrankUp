@@ -1,6 +1,6 @@
 //! The stage: the selected effect as a device panel. A header bar with its category mark, name,
-//! actions and bypass; its dials in a grid; what belongs to it beside the dials (an EQ's curve, a
-//! cabinet's impulse, an amp's voicing, a delay's timing); and a line saying what it does.
+//! actions and bypass; a graph of what it does; its dials in a row; and what belongs to it beside
+//! the dials (a cabinet's impulse response).
 
 use rune::{El, TextStyle, Tx, col, row, text};
 
@@ -14,7 +14,6 @@ use crate::ui::knob::{KnobSpec, fader_v, knob};
 use crate::ui::parts::*;
 
 const HEAD: f32 = 52.0;
-const FOOT: f32 = 44.0;
 /// A dial's height beyond its ring: the name above and the value field below.
 const DIAL_EXTRA: f32 = 46.0;
 
@@ -61,16 +60,13 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, [width, height]: [f32; 2]
         .child(icon_button("stage-remove", &icons::TRASH, "Remove from the chain", p, |s: &mut State, _| s.remove()))
         .child(divider_v(p))
         .child(bypass);
-    let foot = row().key("stage-about").w_full().min_h(FOOT).px(16.0).py(10.0).items_center()
-        .border_sides([1.0, 0.0, 0.0, 0.0], p.line)
-        .child(text(kind.about.clone()).font(SMALL).color(p.ink3).max_lines(2).w_full());
 
     // A graph of what the effect does fills the room the dials leave; the dials keep one size.
     let (controls, controls_h) = controls(s, p, i, pedal, width - 40.0);
     let extra = extras(p, pedal);
     let extra_h = if extra.is_some() { 64.0 + 18.0 } else { 0.0 };
     // Only where it has room: a short window keeps the dials and drops the graph.
-    let room = height - HEAD - FOOT - 2.0 - 36.0 - controls_h - 18.0 - extra_h;
+    let room = height - HEAD - 2.0 - 36.0 - controls_h - 18.0 - extra_h;
     let mut body = col().key(format!("stage-{}", pedal.id)).w_full().grow(1.0).min_h(0.0).padding(18.0).gap(18.0);
     if room >= 120.0 {
         let graph = if eq::KINDS.contains(&pedal.kind) { eq::curve(pedal, &s.audio.spectrum, p) } else { viz::view(pedal, s.rig.tempo, p) };
@@ -78,7 +74,7 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, [width, height]: [f32; 2]
     }
     body = body.child(col().key("stage-controls").w_full().h(controls_h).grow(if room >= 120.0 { 0.0 } else { 1.0 }).items_center().justify_center().child(controls));
     if let Some(extra) = extra { body = body.child(extra); }
-    col().w_full().h_full().child(head).child(body).child(foot)
+    col().w_full().h_full().child(head).child(body)
 }
 
 /// The dials in a row at one size (two rows only when a row would not fit), and their height.
@@ -86,7 +82,7 @@ fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room_w: f32) -> (El, f3
     let dials = &pedal.kind().dials;
     if pedal.kind == 20 {
         let mut r = row().key("faders").gap(20.0).items_end();
-        for (d, dial) in dials.iter().enumerate() { r = r.child(fader_v(i, d, dial, pedal.values[d], p)); }
+        for (d, dial) in dials.iter().enumerate() { r = r.child(fader_v(i, d, dial, pedal.values[d], entry(s, i, d), p)); }
         return (r, 168.0 + 54.0);
     }
     let n = dials.len().max(1);
@@ -118,6 +114,7 @@ fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room_w: f32) -> (El, f3
             dimmed: synced,
             badge: s.midi.binding(&target).map(|b| format!("CC {}", b.cc)),
             learning: s.midi.learning.as_ref() == Some(&target),
+            entry: entry(s, i, d),
         }, p))
     };
     if two_rows {
@@ -129,6 +126,11 @@ fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room_w: f32) -> (El, f3
     } else {
         ((0..dials.len()).fold(row().key("knob-row").gap(gap).items_start(), |r, d| r.child(make(d))), size + DIAL_EXTRA)
     }
+}
+
+/// The text being typed into dial `d` of effect `i`, if it is.
+fn entry(s: &State, i: usize, d: usize) -> Option<(&rune::TextEdit, bool)> {
+    s.entry.filter(|e| e.index == i && e.dial == d).map(|e| (&s.entry_edit, e.invalid))
 }
 
 /// What belongs to one effect beside its dials.
@@ -145,19 +147,12 @@ fn extras(p: &Pal, pedal: &Pedal) -> Option<El> {
                 None => format!("Built-in {} · {}", d[3].number(pedal.values[3]), d[4].number(pedal.values[4])),
             };
             let mut line = row().w_full().gap(10.0).items_center()
-                .child(col().grow(1.0).min_w(0.0).gap(2.0)
-                    .child(text(name).font(LABEL).color(p.ink).truncate().w_full())
-                    .child(text(if pedal.ir.is_some() { "Speaker and Mic apply to the built-in cabinets." } else { "Load a WAV impulse response, or drop one on the window." })
-                        .font(SMALL).color(p.ink3).truncate().w_full()))
+                .child(text(name).font(LABEL).color(p.ink).truncate().grow(1.0).min_w(0.0))
                 .child(button("ir-load", "Load IR…", Kind::Plain, p, |_: &mut State, tx: &mut Tx| State::choose_impulse(tx)));
             if pedal.ir.is_some() {
                 line = line.child(button("ir-clear", "Built-in", Kind::Quiet, p, |s: &mut State, _| s.clear_impulse()));
             }
             Some(shelf("Impulse", line))
-        }
-        18 => {
-            let model = pedal.values[0].round() as i64;
-            Some(shelf("Voicing", text(amp_model(model)).font(BODY).color(p.ink2).wrap().w_full()))
         }
         _ => None,
     }
@@ -165,16 +160,4 @@ fn extras(p: &Pal, pedal: &Pedal) -> Option<El> {
 
 pub fn trim_float(v: f64) -> String {
     if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v}") }
-}
-
-pub fn amp_model(model: i64) -> &'static str {
-    match model {
-        0 => "Clean: lots of headroom, a scooped middle and a bright top. Stays clean until the last third of Gain.",
-        1 => "Chime: class-A sparkle with chiming upper mids; breaks up early and cleans up with your guitar's volume.",
-        2 => "Crunch: the classic British crunch for open chords and rock rhythm.",
-        3 => "Drive: a hotter British channel with a pushed midrange for riffs and power chords.",
-        4 => "Lead: three smooth stages for singing, sustaining solos.",
-        5 => "Modern: tight, scooped high gain for low tunings.",
-        _ => "Metal: the tightest low end and a forward middle for fast, precise riffs.",
-    }
 }

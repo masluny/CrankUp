@@ -52,6 +52,14 @@ pub enum Sheet {
     WhatsNew,
 }
 
+/// A dial being typed into: effect `index`, its dial `dial`, and whether the text was refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Entry {
+    pub index: usize,
+    pub dial: usize,
+    pub invalid: bool,
+}
+
 pub struct Browser {
     pub source: Source,
     pub kinds: Vec<usize>,
@@ -91,6 +99,9 @@ pub struct State {
     pub browser: Browser,
     pub name_edit: TextEdit,
     pub picker_query: TextEdit,
+    /// The dial whose value is being typed in, and the text so far.
+    pub entry: Option<Entry>,
+    pub entry_edit: TextEdit,
     pub dragging: Option<(i32, f32)>,
     pub about_open: bool,
     /// The meters' unlit parts, set ~30 times a second without rebuilding the view.
@@ -170,6 +181,8 @@ impl State {
             browser: Browser { source: Source::All, kinds: Vec::new(), query: TextEdit::new(""), pick: None },
             name_edit: TextEdit::new(""),
             picker_query: TextEdit::new(""),
+            entry: None,
+            entry_edit: TextEdit::new(""),
             dragging: None,
             about_open: false,
             meter_in: rune::Live::new(cover(0.0, METER_W, METER_H)),
@@ -328,6 +341,64 @@ impl State {
         p.values[dial] = v;
         self.changed();
     }
+    // MARK: Typed values. A dial's value field takes a number from the keyboard.
+
+    /// Start typing into dial `dial` of effect `index`: with `first`, the key that began it,
+    /// else with the value as it stands, selected so typing replaces it.
+    pub fn begin_entry(&mut self, index: usize, dial: usize, first: Option<&str>) {
+        if self.entry.is_some_and(|e| e.index != index || e.dial != dial) { self.commit_entry(); }
+        let Some(p) = self.rig.pedals.get(index) else { return };
+        let Some(d) = p.kind().dials.get(dial) else { return };
+        let text = first.map_or_else(|| d.number(p.values[dial]).replace('−', "-"), str::to_string);
+        let n = text.len();
+        self.entry_edit = TextEdit::new(text);
+        if first.is_some() { self.entry_edit.set_selection(n, n) } else { self.entry_edit.set_selection(0, n) }
+        self.entry_edit.focused = true;
+        self.entry = Some(Entry { index, dial, invalid: false });
+    }
+    /// Set the dial to the typed value. Text that is not a value keeps the field open, marked,
+    /// and returns false.
+    pub fn commit_entry(&mut self) -> bool {
+        let Some(e) = self.entry else { return true };
+        let Some(dial) = self.rig.pedals.get(e.index).and_then(|p| p.kind().dials.get(e.dial)).cloned() else {
+            self.entry = None;
+            return true;
+        };
+        match dial.parse(&self.entry_edit.text) {
+            Some(v) => {
+                self.begin_edit(e.index, e.dial);
+                self.set(e.index, e.dial, v);
+                self.entry = None;
+                true
+            }
+            None => {
+                self.entry = Some(Entry { invalid: true, ..e });
+                false
+            }
+        }
+    }
+    /// Return in the field: set the value and give the keys back to the dial.
+    pub fn submit_entry(&mut self, tx: &mut Tx) {
+        let Some(e) = self.entry else { return };
+        if self.commit_entry() { tx.focus(self.dial_key(e), false); }
+    }
+    /// The key of the control the entry belongs to: a dial, or a graphic EQ's fader.
+    fn dial_key(&self, e: Entry) -> String {
+        if self.rig.pedals.get(e.index).is_some_and(|p| p.kind == 20) { format!("vtrack-{}", e.dial) } else { format!("ring-{}", e.dial) }
+    }
+    /// Escape in the field: leave the value as it was.
+    pub fn cancel_entry(&mut self, tx: &mut Tx) {
+        let Some(e) = self.entry.take() else { return };
+        self.entry_edit.focused = false;
+        tx.focus(self.dial_key(e), false);
+    }
+    /// A click away from the field sets what it holds, or drops text that is not a value.
+    pub fn entry_blurred(&mut self) -> bool {
+        if self.entry.is_none() || self.entry_edit.focused { return false; }
+        if !self.commit_entry() { self.entry = None; }
+        true
+    }
+
     pub fn begin_edit(&mut self, index: usize, dial: usize) {
         let Some(p) = self.rig.pedals.get(index) else { return };
         let key = format!("dial-{}-{dial}", p.id);
@@ -776,7 +847,7 @@ impl State {
     /// Runs before every frame. Meters move through live values; the view rebuilds only when
     /// something it shows has changed.
     pub fn poll(&mut self, now: f64, tx: &mut Tx) -> bool {
-        let mut changed = false;
+        let mut changed = self.entry_blurred();
         if let Some(granted) = self.mic.take() {
             changed = true;
             if granted { self.audio.start(&self.rig, self.bypass); } else { self.notice = Some(DENIED.into()); }

@@ -2,8 +2,9 @@
 //! value arc, a flat cap with a pointer line, and the value in a field underneath. A dial that runs
 //! both ways from zero (EQ gains, pitch) fills from the top. Drag up or down (Shift for fine
 //! steps), scroll, use the arrow keys, double-click for the default, right-click to learn MIDI.
+//! Click the value, or start typing on a focused dial, to type a value in: 15, 15%, +3, 2k.
 
-use rune::{Color, Cursor, Drag, El, LineCap, Phase, PointerPress, PopupItem, PopupMenu, Shape, TextStyle, Tx, WheelEvent, col, el, row, text};
+use rune::{Color, Cursor, Drag, El, Key, KeyEvent, LineCap, Phase, PointerPress, PopupItem, PopupMenu, Shape, TextEdit, TextStyle, Tx, WheelEvent, col, el, row, text};
 
 use crate::catalog::Dial;
 use crate::studio::{State, dial_target};
@@ -35,6 +36,54 @@ pub struct KnobSpec<'a> {
     pub dimmed: bool,
     pub badge: Option<String>,
     pub learning: bool,
+    /// The text being typed in, and whether it was refused, while this dial takes a value.
+    pub entry: Option<(&'a TextEdit, bool)>,
+}
+
+/// Keys on a focused dial or fader: a digit, sign or point starts typing a value, Return
+/// opens the value to type over.
+fn typing_keys(index: usize, di: usize) -> impl Fn(&mut State, &KeyEvent, &mut Tx) -> bool + 'static {
+    move |s: &mut State, k: &KeyEvent, _: &mut Tx| {
+        if k.mods.cmd || k.mods.ctrl || k.mods.alt { return false; }
+        match &k.key {
+            Key::Text(t) if t.chars().next().is_some_and(|c| c.is_ascii_digit() || "+-.,".contains(c)) => {
+                s.begin_entry(index, di, Some(t));
+                true
+            }
+            Key::Enter => {
+                s.begin_entry(index, di, None);
+                true
+            }
+            _ => false,
+        }
+    }
+}
+
+/// The field under a dial: its value and unit, which a click opens for typing; or, while typed
+/// into, the text with a caret, outlined in the accent (in red when it is not a value).
+#[allow(clippy::too_many_arguments)]
+fn value_field(index: usize, di: usize, reading: String, unit: String, badge: Option<String>, learning: bool, dimmed: bool,
+               entry: Option<(&TextEdit, bool)>, widths: (f32, f32), p: &Pal) -> El {
+    let field = row().key(format!("value-{di}")).h(20.0).min_w(widths.0).max_w(widths.1).px(7.0).gap(4.0).g2(4.0);
+    if let Some((edit, invalid)) = entry {
+        let input = rune::text_input(edit, mono(11.5, 600.0)).single_line().key(format!("entry-{di}"))
+            .grow(1.0).shrink().min_w(0.0).color(p.ink).caret(p.ink, p.accent.alpha(0.3))
+            .label("Type a value")
+            .on_edit(|s: &mut State| &mut s.entry_edit)
+            .on_submit(|s: &mut State, tx: &mut Tx| s.submit_entry(tx))
+            .on_input_key(|s: &mut State, k: &KeyEvent, tx: &mut Tx| {
+                if k.key == Key::Escape { s.cancel_entry(tx); true } else { false }
+            });
+        return field.w(widths.1).items_center().fill(p.raised).border(1.0, if invalid { p.clip } else { p.accent }).child(input)
+            .help("Type a value: 15, 15%, +3, -6 dB, 2k, 1.5 s. Return sets it, Escape leaves it");
+    }
+    let mut field = field.center().fill(p.well).border(1.0, if learning { p.accent } else { p.line }).cursor(Cursor::Text)
+        .role("button").label("Type a value").help("Click to type a value")
+        .child(text(if learning { "Learning…".to_string() } else { reading }).font(mono(11.5, 600.0))
+            .color(if learning { p.accent } else if dimmed { p.ink3 } else { p.ink }).truncate());
+    if !unit.is_empty() && !learning { field = field.child(text(unit).font(TextStyle::new(10.0, 500.0)).color(p.ink3)); }
+    if let Some(b) = badge { field = field.child(text(b).font(mono(9.0, 650.0)).color(p.accent)); }
+    field.hover(p.ink.alpha(0.04)).on_press(move |s: &mut State| s.begin_entry(index, di, None))
 }
 
 /// The scale, track, value arc and pointer of a dial `d` points across.
@@ -71,7 +120,7 @@ fn face(d: f32, norm: f32, o: f32, dimmed: bool, p: &Pal) -> Shape {
 }
 
 pub fn knob(spec: KnobSpec, p: &Pal) -> El {
-    let KnobSpec { index, dial_index: di, dial, kind, value, size, dimmed, badge, learning } = spec;
+    let KnobSpec { index, dial_index: di, dial, kind, value, size, dimmed, badge, learning, entry } = spec;
     let norm = dial.normal(value) as f32;
     let o = origin(dial);
     let cap = size * 0.62;
@@ -125,19 +174,13 @@ pub fn knob(spec: KnobSpec, p: &Pal) -> El {
             let unit = if (max - min) / step > 60.0 { (max - min) / 50.0 } else { step };
             s.set(index, di, v + dir as f64 * unit.max(step));
         })
+        .on_key(typing_keys(index, di))
         .on_secondary_press(move |s: &mut State, at: PointerPress, tx: &mut Tx| menu(s, index, di, kind, default, at, tx));
 
     let label = text(dial.name.to_uppercase()).font(TextStyle::new(10.0, 600.0).tracking(0.8))
         .color(if dimmed { p.ink3 } else { p.ink2 }).truncate().max_w(size + 24.0);
     let unit = if dial.stepped() { String::new() } else { dial.unit.clone() };
-    let mut field = row().key(format!("value-{di}")).h(20.0).min_w((size * 0.62).max(52.0)).max_w(size + 20.0).px(7.0).gap(4.0).center()
-        .g2(4.0).fill(p.well).border(1.0, if learning { p.accent } else { p.line })
-        .child(text(if learning { "Learning…".to_string() } else { reading }).font(mono(11.5, 600.0))
-            .color(if learning { p.accent } else if dimmed { p.ink3 } else { p.ink }).truncate());
-    if !unit.is_empty() && !learning { field = field.child(text(unit).font(TextStyle::new(10.0, 500.0)).color(p.ink3)); }
-    if let Some(b) = badge {
-        field = field.child(text(b).font(mono(9.0, 650.0)).color(p.accent));
-    }
+    let field = value_field(index, di, reading, unit, badge, learning, dimmed, entry, ((size * 0.62).max(52.0), size + 20.0), p);
     col().key(format!("knob-{di}")).items_center().gap(7.0).child(label).child(ring).child(field)
 }
 
@@ -166,7 +209,7 @@ fn menu(s: &mut State, index: usize, di: usize, kind: usize, default: f64, at: P
 
 /// A vertical fader for the graphic EQ's bands: a fine track with a line at 0 dB, the part
 /// between 0 dB and the value filled, and a narrow cap.
-pub fn fader_v(index: usize, di: usize, dial: &Dial, value: f64, p: &Pal) -> El {
+pub fn fader_v(index: usize, di: usize, dial: &Dial, value: f64, entry: Option<(&TextEdit, bool)>, p: &Pal) -> El {
     const H: f32 = 168.0;
     const CAP: f32 = 10.0;
     let travel = H - CAP;
@@ -206,10 +249,10 @@ pub fn fader_v(index: usize, di: usize, dial: &Dial, value: f64, p: &Pal) -> El 
             let step = p.kind().dials[di].step;
             let v = p.values[di];
             s.set(index, di, v + dir as f64 * step);
-        });
+        })
+        .on_key(typing_keys(index, di));
     col().key(format!("vfader-{di}")).items_center().gap(7.0)
         .child(text(dial.name.to_uppercase()).font(TextStyle::new(10.0, 600.0).tracking(0.6)).color(p.ink2))
         .child(track)
-        .child(row().h(20.0).min_w(46.0).px(6.0).center().g2(4.0).fill(p.well).border(1.0, p.line)
-            .child(text(signed(value)).font(mono(11.0, 600.0)).color(p.ink)))
+        .child(value_field(index, di, signed(value), String::new(), None, false, false, entry, (46.0, 58.0), p))
 }

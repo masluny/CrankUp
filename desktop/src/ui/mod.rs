@@ -29,7 +29,9 @@ use crate::studio::{Sheet, State};
 use crate::theme::Pal;
 use parts::*;
 
-pub const HEADER: f32 = 54.0;
+pub const HEADER: f32 = 62.0;
+/// The height of the header's buttons, and of the chain's and the deck's.
+pub const BAR: f32 = 38.0;
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let p = Pal::new(s.theme, s.appearance, cx.system_dark());
@@ -80,11 +82,11 @@ fn desk(s: &State, p: &Pal, inset: f32, stage: [f32; 2], window_w: f32) -> El {
 fn tool(key: &str, glyph: &'static rune::text::Icon, label: String, on: bool, hot: bool, wide: bool, help: &str, p: &Pal,
         f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
     let tint = if hot { p.clip } else { p.on_fill() };
-    let base = if wide { row().px(10.0) } else { row().w(30.0) };
-    let mut t = base.key(key.to_string()).h(30.0).gap(6.0).center().g2(6.0)
+    let base = if wide { row().px(12.0) } else { row().w(BAR) };
+    let mut t = base.key(key.to_string()).h(BAR).gap(7.0).center().g2(8.0)
         .cursor(rune::Cursor::Pointer).role("switch").checked(on).label(label.clone()).focusable(true).help(help.to_string())
-        .child(icon(glyph, 16.0).color(if on { tint } else { p.ink2 }));
-    if wide { t = t.child(text(label).font(rune::TextStyle::new(12.0, 500.0)).color(if on { p.ink } else { p.ink2 })); }
+        .child(icon(glyph, 19.0).color(if on { tint } else { p.ink2 }));
+    if wide { t = t.child(text(label).font(rune::TextStyle::new(13.0, 500.0)).color(if on { p.ink } else { p.ink2 })); }
     t = if on { t.fill(p.raised).border(1.0, tint.alpha(0.6)) } else { t.hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12)) };
     t.on_press_tx(f)
 }
@@ -101,29 +103,29 @@ fn tools(s: &State, p: &Pal, wide: bool) -> El {
 }
 
 fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
-    // Below 1200 points the header drops the wordmark and narrows the preset's name.
-    let compact = window_w < 1200.0;
-    let mut brand = row().key("brand").gap(10.0).items_center().child(logo(20.0, p));
-    if !compact { brand = brand.child(text("CrankUp").font(rune::TextStyle::new(13.5, 650.0).tracking(-0.1)).color(p.ink)); }
+    // Below 1300 points the header drops the wordmark and narrows the preset's name.
+    let compact = window_w < 1300.0;
+    let mut brand = row().key("brand").gap(10.0).items_center().child(logo(22.0, p));
+    if !compact { brand = brand.child(text("CrankUp").font(rune::TextStyle::new(14.5, 650.0).tracking(-0.1)).color(p.ink)); }
     let left = row().key("header-left").grow(1.0).items_center().pl(inset.max(16.0) + 18.0).gap(if compact { 8.0 } else { 14.0 })
         .child(brand)
         .child(divider_v(p))
-        .child(tools(s, p, window_w >= 1500.0));
+        .child(tools(s, p, window_w >= 1600.0));
 
     let fav_key = s.current_favorite_key();
     let fav = s.is_favorite(&fav_key);
     let dirty = s.dirty;
     let center = row().key("navigator").items_center().gap(6.0)
-        .child(preset_picker(s, p, compact, if compact { 240.0 } else if window_w >= 1500.0 { 380.0 } else { 330.0 }))
-        .child(icon_toggle("favorite", if fav { &icons::STAR_FILLED } else { &icons::STAR }, fav,
-            if fav { "Remove from favourites (⌘D)" } else { "Add to favourites (⌘D): MIDI program changes pick favourites" }, p,
+        .child(preset_picker(s, p, compact, if compact { 250.0 } else if window_w >= 1500.0 { 380.0 } else { 320.0 }))
+        .child(icon_toggle_at("favorite", if fav { &icons::STAR_FILLED } else { &icons::STAR }, fav,
+            if fav { "Remove from favourites (⌘D)" } else { "Add to favourites (⌘D): MIDI program changes pick favourites" }, BAR, p,
             move |s: &mut State, _| { let k = s.current_favorite_key(); s.toggle_favorite(&k) }));
 
     let linked = s.linked_preset().map(|l| l.name.clone());
     let save_help = match &linked { Some(n) => format!("Save the changes to “{n}” in My Presets (⌘S)"), None => "Save to My Presets (⌘S)".into() };
     let save = row().key("save-group").items_center()
         .child(button("save", "Save", if dirty { Kind::Accent } else { Kind::Plain }, p, |s: &mut State, _| s.save_preset())
-            .help(save_help).corners([6.0, 0.0, 0.0, 6.0]))
+            .help(save_help).h(BAR).px(16.0).corners([8.0, 0.0, 0.0, 8.0]))
         .child(button_icon("save-more", &icons::CHEVRON_DOWN, if dirty { Kind::Accent } else { Kind::Plain }, p, |_: &mut State, tx: &mut Tx| {
             let menu = PopupMenu::new()
                 .item(PopupItem::new("new", "Save as New Preset…").key_equivalent("cmd+shift+s".parse().unwrap()))
@@ -138,16 +140,16 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
                 Some("import") => State::import_presets(tx),
                 _ => {}
             });
-        }).help("More ways to save").label("More ways to save").corners([0.0, 6.0, 6.0, 0.0]).ml(1.0));
+        }).help("More ways to save").label("More ways to save").size(32.0, BAR).corners([0.0, 8.0, 8.0, 0.0]).ml(1.0));
     let can_undo = s.can_undo();
     let can_redo = s.can_redo();
     let monitor = monitor_button(s, p, compact);
     let right = row().key("header-right").grow(1.0).items_center().justify_end().gap(if compact { 4.0 } else { 8.0 }).pl(12.0).pr(14.0)
-        .child(icon_button("undo", &icons::UNDO, "Undo (⌘Z)", p, |s: &mut State, _| s.undo()).disabled(!can_undo).opacity(if can_undo { 1.0 } else { 0.35 }))
-        .child(icon_button("redo", &icons::REDO, "Redo (⇧⌘Z)", p, |s: &mut State, _| s.redo()).disabled(!can_redo).opacity(if can_redo { 1.0 } else { 0.35 }))
-        .child(divider_v(p))
+        .child(icon_button_at("undo", &icons::UNDO, "Undo (⌘Z)", BAR, p, |s: &mut State, _| s.undo()).disabled(!can_undo).opacity(if can_undo { 1.0 } else { 0.35 }))
+        .child(icon_button_at("redo", &icons::REDO, "Redo (⇧⌘Z)", BAR, p, |s: &mut State, _| s.redo()).disabled(!can_redo).opacity(if can_redo { 1.0 } else { 0.35 }))
+        .child(divider_v(p).h(22.0))
         .child(save)
-        .child(icon_button("settings", &icons::GEAR, "Audio, look, MIDI and tools (⌘,)", p, |s: &mut State, _| s.sheet = Some(Sheet::Settings(crate::studio::SettingsTab::Audio))))
+        .child(icon_button_at("settings", &icons::GEAR, "Audio, look, MIDI and tools (⌘,)", BAR, p, |s: &mut State, _| s.sheet = Some(Sheet::Settings(crate::studio::SettingsTab::Audio))))
         .child(monitor);
     row().key("header").w_full().h(HEADER).items_center().window_drag()
         .child(left)
@@ -160,18 +162,18 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
 fn preset_picker(s: &State, p: &Pal, compact: bool, width: f32) -> El {
     let name = s.sound_name();
     let dirty = s.dirty;
-    let tile = row().size(28.0, 28.0).center().g2(6.0).fill(p.well).border(1.0, p.line)
-        .child(icon(&icons::PRESETS, 14.0).color(p.ink2));
+    let tile = row().size(32.0, 32.0).center().g2(7.0).fill(p.well).border(1.0, p.line)
+        .child(icon(&icons::PRESETS, 16.0).color(p.ink2));
     let titles = col().grow(1.0).min_w(0.0).gap(2.0)
         .child(row().gap(6.0).items_center()
             .child(caps(&s.origin(), p.ink3).truncate())
             .child(if dirty { el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Unsaved changes") } else { el().size(0.0, 6.0) }))
-        .child(text(name.clone()).font(rune::TextStyle::new(15.0, 600.0).tracking(-0.15)).color(p.ink).truncate());
+        .child(text(name.clone()).font(rune::TextStyle::new(16.0, 600.0).tracking(-0.15)).color(p.ink).truncate());
     // Narrow windows keep the chevron and drop the word.
-    let mut opens = row().h(28.0).pl(10.0).gap(6.0).items_center().border_sides([0.0, 0.0, 0.0, 1.0], p.line);
-    if !compact { opens = opens.child(text("Browse").font(rune::TextStyle::new(12.0, 500.0)).color(p.ink2)); }
-    let opens = opens.child(icon(&icons::CHEVRON_DOWN, 12.0).color(p.ink2));
-    row().key("preset-name").w(width).h(40.0).pl(6.0).pr(10.0).gap(10.0).items_center().g2(8.0)
+    let mut opens = row().h(30.0).pl(12.0).gap(6.0).items_center().border_sides([0.0, 0.0, 0.0, 1.0], p.line);
+    if !compact { opens = opens.child(text("Browse").font(rune::TextStyle::new(13.0, 500.0)).color(p.ink2)); }
+    let opens = opens.child(icon(&icons::CHEVRON_DOWN, 13.0).color(p.ink2));
+    row().key("preset-name").w(width).h(46.0).pl(7.0).pr(12.0).gap(10.0).items_center().g2(9.0)
         .fill(p.raised).border(1.0, p.line).cursor(rune::Cursor::Pointer)
         .hover(p.ink.alpha(0.04)).press(p.ink.alpha(0.08))
         .role("button").label(format!("Preset: {name}. Browse presets")).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
@@ -185,13 +187,13 @@ fn preset_picker(s: &State, p: &Pal, compact: bool, width: f32) -> El {
 /// The one button that starts the sound: off, it invites; on, it lights and reads the latency.
 fn monitor_button(s: &State, p: &Pal, compact: bool) -> El {
     let on = s.audio.running;
-    let mut b = row().key("monitor").h(40.0).min_w(if compact { 112.0 } else { 136.0 }).px(16.0).gap(10.0).items_center().justify_center()
-        .g2(8.0).cursor(rune::Cursor::Pointer)
+    let mut b = row().key("monitor").h(46.0).min_w(if compact { 120.0 } else { 148.0 }).px(18.0).gap(10.0).items_center().justify_center()
+        .g2(9.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Monitoring").checked(on).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
-        .child(led(on, p).size(9.0, 9.0))
-        .child(text(if on { "LIVE" } else { "MONITOR" }).font(mono(13.0, 650.0)).color(p.ink));
+        .child(led(on, p).size(10.0, 10.0))
+        .child(text(if on { "LIVE" } else { "MONITOR" }).font(mono(14.0, 650.0)).color(p.ink));
     if on && !compact {
-        b = b.child(text(format!("{:.1} ms", s.audio.latency_ms)).font(mono(12.0, 500.0)).color(p.ink2));
+        b = b.child(text(format!("{:.1} ms", s.audio.latency_ms)).font(mono(12.5, 500.0)).color(p.ink2));
     }
     b = b.help(if on { "Stop monitoring (⌘R)" } else { "Start monitoring: play through the chain (⌘R)" })
         .on_press(|s: &mut State| s.toggle_monitor())
