@@ -19,6 +19,7 @@ pub mod rail;
 pub mod settings;
 pub mod sheets;
 pub mod stage;
+pub mod viz;
 #[cfg(test)]
 mod tests;
 
@@ -79,10 +80,10 @@ fn desk(s: &State, p: &Pal, inset: f32, stage: [f32; 2], window_w: f32) -> El {
 fn tool(key: &str, glyph: &'static rune::text::Icon, label: String, on: bool, hot: bool, wide: bool, help: &str, p: &Pal,
         f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
     let tint = if hot { p.clip } else { p.on_fill() };
-    let base = if wide { row().px(9.0) } else { row().w(28.0) };
-    let mut t = base.key(key.to_string()).h(28.0).gap(6.0).center().g2(6.0)
+    let base = if wide { row().px(10.0) } else { row().w(30.0) };
+    let mut t = base.key(key.to_string()).h(30.0).gap(6.0).center().g2(6.0)
         .cursor(rune::Cursor::Pointer).role("switch").checked(on).label(label.clone()).focusable(true).help(help.to_string())
-        .child(icon(glyph, 14.0).color(if on { tint } else { p.ink2 }));
+        .child(icon(glyph, 16.0).color(if on { tint } else { p.ink2 }));
     if wide { t = t.child(text(label).font(rune::TextStyle::new(12.0, 500.0)).color(if on { p.ink } else { p.ink2 })); }
     t = if on { t.fill(p.raised).border(1.0, tint.alpha(0.6)) } else { t.hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12)) };
     t.on_press_tx(f)
@@ -100,10 +101,11 @@ fn tools(s: &State, p: &Pal, wide: bool) -> El {
 }
 
 fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
-    let brand = row().key("brand").gap(10.0).items_center()
-        .child(logo(20.0, p))
-        .child(text("CrankUp").font(rune::TextStyle::new(13.5, 650.0).tracking(-0.1)).color(p.ink));
-    let left = row().key("header-left").grow(1.0).items_center().pl(inset.max(16.0) + 18.0).gap(14.0)
+    // Below 1200 points the header drops the wordmark and narrows the preset's name.
+    let compact = window_w < 1200.0;
+    let mut brand = row().key("brand").gap(10.0).items_center().child(logo(20.0, p));
+    if !compact { brand = brand.child(text("CrankUp").font(rune::TextStyle::new(13.5, 650.0).tracking(-0.1)).color(p.ink)); }
+    let left = row().key("header-left").grow(1.0).items_center().pl(inset.max(16.0) + 18.0).gap(if compact { 8.0 } else { 14.0 })
         .child(brand)
         .child(divider_v(p))
         .child(tools(s, p, window_w >= 1500.0));
@@ -111,12 +113,12 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let fav_key = s.current_favorite_key();
     let fav = s.is_favorite(&fav_key);
     let dirty = s.dirty;
-    let name = col().key("preset-name").items_center().gap(1.0).px(16.0).py(4.0).min_w(220.0).g2(6.0).cursor(rune::Cursor::Pointer)
+    let name = col().key("preset-name").items_center().gap(1.0).px(if compact { 10.0 } else { 16.0 }).py(4.0).min_w(if compact { 150.0 } else { 220.0 }).g2(6.0).cursor(rune::Cursor::Pointer)
         .hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.09))
         .child(row().gap(6.0).items_center()
             .child(caps(&s.origin(), p.ink3))
             .child(if dirty { el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Unsaved changes") } else { el().size(0.0, 6.0) }))
-        .child(text(s.sound_name()).font(rune::TextStyle::new(15.0, 600.0).tracking(-0.15)).color(p.ink).truncate().max_w(380.0))
+        .child(text(s.sound_name()).font(rune::TextStyle::new(15.0, 600.0).tracking(-0.15)).color(p.ink).truncate().max_w(if compact { 200.0 } else { 380.0 }))
         .help("Browse presets (⌘P)")
         .role("button").label("Browse presets").focusable(true)
         .on_press(|s: &mut State| s.open_browser());
@@ -150,8 +152,8 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
         }).help("More ways to save").label("More ways to save").corners([0.0, 6.0, 6.0, 0.0]).ml(1.0));
     let can_undo = s.can_undo();
     let can_redo = s.can_redo();
-    let monitor = monitor_button(s, p);
-    let right = row().key("header-right").grow(1.0).items_center().justify_end().gap(8.0).pr(16.0)
+    let monitor = monitor_button(s, p, compact);
+    let right = row().key("header-right").grow(1.0).items_center().justify_end().gap(if compact { 4.0 } else { 8.0 }).pr(14.0)
         .child(icon_button("undo", &icons::UNDO, "Undo (⌘Z)", p, |s: &mut State, _| s.undo()).disabled(!can_undo).opacity(if can_undo { 1.0 } else { 0.35 }))
         .child(icon_button("redo", &icons::REDO, "Redo (⇧⌘Z)", p, |s: &mut State, _| s.redo()).disabled(!can_redo).opacity(if can_redo { 1.0 } else { 0.35 }))
         .child(divider_v(p))
@@ -165,9 +167,9 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
 }
 
 /// The one button that starts the sound: off, it invites; on, it glows and reads the latency.
-fn monitor_button(s: &State, p: &Pal) -> El {
+fn monitor_button(s: &State, p: &Pal, compact: bool) -> El {
     let on = s.audio.running;
-    let label = if on { format!("LIVE  {:.1} ms", s.audio.latency_ms) } else { "MONITOR".into() };
+    let label = if on && !compact { format!("LIVE  {:.1} ms", s.audio.latency_ms) } else if on { "LIVE".into() } else { "MONITOR".into() };
     let mut b = row().key("monitor").h(30.0).px(12.0).gap(8.0).items_center().g2(6.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Monitoring").checked(on).focusable(true)
         .child(led(on, p))

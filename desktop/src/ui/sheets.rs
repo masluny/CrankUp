@@ -176,7 +176,7 @@ fn picker(s: &State, p: &Pal) -> El {
             grid = grid.child(row().key(format!("pick-{kd}")).w(224.0).h(40.0).px(10.0).gap(10.0).items_center().g2(6.0).cursor(Cursor::Pointer)
                 .border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
                 .role("button").label(e.name.clone()).focusable(true).help(e.about.clone())
-                .child(el().size(3.0, 18.0).g2(1.5).fill(tint(e.color, p)))
+                .child(logo_tile(kd, 26.0, true, p))
                 .child(text(e.name.clone()).font(TextStyle::new(12.5, 500.0)).color(p.ink).truncate().grow(1.0))
                 .on_press(move |s: &mut State| { s.add(kd); s.sheet = None; }));
         }

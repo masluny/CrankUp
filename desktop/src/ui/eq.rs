@@ -97,7 +97,7 @@ pub fn response(p: &Pedal, hz: f64) -> f64 {
 }
 
 #[derive(Clone, Copy)]
-enum Biquad {
+pub enum Biquad {
     LowPass,
     HighPass,
     Peak,
@@ -106,7 +106,7 @@ enum Biquad {
 }
 
 /// RBJ cookbook biquads, matching engine/pro_effects.hpp `design`.
-fn gain(shape: Biquad, hz: f64, q: f64, db: f64, w: f64, sr: f64) -> f64 {
+pub fn gain(shape: Biquad, hz: f64, q: f64, db: f64, w: f64, sr: f64) -> f64 {
     let w0 = std::f64::consts::TAU * hz.clamp(5.0, 0.47 * sr) / sr;
     let (c, s) = (w0.cos(), w0.sin());
     let alpha = s / (2.0 * q);

@@ -202,7 +202,7 @@ fn effect_row(s: &State, p: &Pal, i: usize, pedal: &Pedal, flowing: bool, shift:
         .child(cable(0.0, ROW, flowing, p))
         .child(row().w(GUTTER).center().child(node))
         .child(text(format!("{:02}", i + 1)).font(mono(10.0, 500.0)).color(if selected { p.accent } else { p.ink3 }).w(16.0).ml(-6.0))
-        .child(el().size(3.0, 22.0).g2(1.5).fill(tint(kind.color, p)).opacity(if on { 1.0 } else { 0.35 }))
+        .child(logo_tile(pedal.kind, 26.0, on, p))
         .child(text_block)
         .child(power)
         .on_press(move |s: &mut State| if let Some(i) = s.rig.pedals.iter().position(|q| q.id == id) { s.selected = Some(i) })

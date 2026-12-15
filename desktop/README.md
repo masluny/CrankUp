@@ -13,9 +13,12 @@ interface is new.
   category's colour, its name and main setting, and a lamp that switches it. The input end
   has the input meter and trim, the output end the output meter and the master level. Drag an
   effect to move it; right-click it for bypass, duplicate, reset, move and remove.
-- **Stage** on the right: the selected effect as a device panel. Its dials are drawn as a
-  studio plug-in draws them: the name above, a fine 270° scale with a thin value arc, a flat
-  cap with a pointer, the value in a field underneath; dials that run both ways fill from zero. Drag
+- **Stage** on the right: the selected effect as a device panel. A graph of what it does,
+  drawn from its settings, fills the top: the transfer curve of a gate, compressor or drive,
+  the response of an EQ or filter, a delay's echoes, a reverb's decay, a modulation's LFO, a
+  pitch effect's scale or voices. Under it the dials, all one size, drawn as a studio plug-in
+  draws them: the name above, a fine 270° scale with a thin value arc, a flat cap with a
+  pointer, the value in a field underneath. Drag
   up or down (Shift for fine steps), scroll, use the arrow keys, double-click for the default,
   right-click for MIDI Learn. Under the dials: the EQ curve over the live spectrum, the
   cabinet's impulse response, the amp's voicing or the delay's timing.
@@ -74,4 +77,4 @@ Scenes use example devices and never read or write your files.
 | `audio.rs`, `midi.rs`, `mic.rs` | Devices and the engine, meters and tools, MIDI input, the microphone permission |
 | `studio.rs`, `settings.rs` | The window's state and every action; settings kept between launches |
 | `theme.rs`, `theme_table.rs` | The themes (`python3 macos/themes.py --rust > desktop/src/theme_table.rs`) |
-| `ui/` | The interface: `chain`, `stage`, `knob`, `eq`, `rail` (the footswitch deck), `looper`, `browser`, `settings`, `sheets`, `live` |
+| `ui/` | The interface: `chain`, `stage`, `knob`, `viz` (each effect's graph), `eq`, `rail` (the footswitch deck), `looper`, `browser`, `settings`, `sheets`, `live` |

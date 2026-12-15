@@ -66,8 +66,8 @@ pub fn view(s: &State, p: &Pal) -> El {
     for (i, pedal) in s.rig.pedals.iter().enumerate() {
         if i > 0 { chain = chain.child(el().size(18.0, 1.5).fill(if s.audio.running { p.on_fill() } else { p.line })); }
         let on = pedal.enabled;
-        chain = chain.child(row().items_center().gap(7.0).opacity(if on { 1.0 } else { 0.4 })
-            .child(el().size(3.0, 16.0).g2(1.5).fill(tint(pedal.kind().color, p)))
+        chain = chain.child(row().items_center().gap(8.0).opacity(if on { 1.0 } else { 0.6 })
+            .child(logo_tile(pedal.kind, 28.0, on, p))
             .child(text(pedal.kind().name.clone()).font(TextStyle::new(13.0, 500.0)).color(p.ink2)));
     }
     let chain = row().w_full().justify_center().px(24.0).child(col().max_w(1200.0).scroll_x().child(chain));

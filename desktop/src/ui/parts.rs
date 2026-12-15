@@ -79,17 +79,17 @@ pub fn button_icon(key: &str, glyph: &'static Icon, kind: Kind, p: &Pal, f: impl
 
 /// A quiet 28-point icon button with a tooltip that names it.
 pub fn icon_button(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(28.0, 28.0).center().g2(6.0).cursor(Cursor::Pointer)
+    row().key(key.to_string()).size(30.0, 30.0).center().g2(6.0).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.13))
         .role("button").label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true).focus_ring(2.0, 1.0, p.accent.alpha(0.6))
         .help(help.to_string())
-        .child(icon(glyph, 15.0).color(p.ink2))
+        .child(icon(glyph, 16.0).color(p.ink2))
         .on_press_tx(f)
 }
 
 /// An icon button with a hairline, for stepping (previous and next).
 pub fn round_icon(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(28.0, 28.0).center().g2(6.0).cursor(Cursor::Pointer)
+    row().key(key.to_string()).size(30.0, 30.0).center().g2(6.0).cursor(Cursor::Pointer)
         .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.06)).press(p.ink.alpha(0.12))
         .role("button").label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true)
         .help(help.to_string())
@@ -99,7 +99,7 @@ pub fn round_icon(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl 
 
 /// An icon button that shows an on state in the accent colour.
 pub fn icon_toggle(key: &str, glyph: &'static Icon, on: bool, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(28.0, 28.0).center().g2(6.0).cursor(Cursor::Pointer)
+    row().key(key.to_string()).size(30.0, 30.0).center().g2(6.0).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12))
         .role("switch").checked(on).label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true)
         .help(help.to_string())
@@ -208,6 +208,21 @@ pub fn arc(cx: f32, cy: f32, r: f32, from: f32, to: f32) -> Vec<[f32; 2]> {
 
 /// A category's colour, held back so it marks rather than decorates.
 pub fn tint(hex: u32, p: &Pal) -> Color { crate::theme::rgb(hex).mix(p.panel, 0.18) }
+
+/// An effect's logo: its glyph in a fine line of its category's colour on a faintly tinted
+/// tile, or grey while the effect is bypassed.
+pub fn logo_tile(kind: usize, size: f32, on: bool, p: &Pal) -> El {
+    let c = crate::theme::rgb(crate::catalog::effect(kind).color);
+    let ink = if p.dark { c } else { c.mix(p.ink, 0.45) };
+    let tile = row().size(size, size).g2((size * 0.24).round()).center().a11y_hidden();
+    let glyph = crate::ui::icons::effect_icon(kind);
+    if on {
+        tile.fill(c.alpha(if p.dark { 0.12 } else { 0.16 })).border(1.0, c.alpha(if p.dark { 0.32 } else { 0.5 }))
+            .child(icon(glyph, size * 0.62).color(ink))
+    } else {
+        tile.fill(p.well).border(1.0, p.line).child(icon(glyph, size * 0.62).color(p.ink3))
+    }
+}
 
 /// A dB value with a typographic minus.
 pub fn db(v: f64) -> String { crate::catalog::minus(format!("{v:.1} dB")) }

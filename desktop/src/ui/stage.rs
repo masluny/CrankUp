@@ -2,13 +2,13 @@
 //! actions and bypass; its dials in a grid; what belongs to it beside the dials (an EQ's curve, a
 //! cabinet's impulse, an amp's voicing, a delay's timing); and a line saying what it does.
 
-use rune::{El, TextStyle, Tx, col, el, row, text};
+use rune::{El, TextStyle, Tx, col, row, text};
 
 use crate::audio::{DIGITAL_DELAY, synced_time};
 use crate::model::Pedal;
 use crate::studio::{Sheet, State, dial_target};
 use crate::theme::Pal;
-use crate::ui::eq;
+use crate::ui::{eq, viz};
 use crate::ui::icons;
 use crate::ui::knob::{KnobSpec, fader_v, knob};
 use crate::ui::parts::*;
@@ -39,13 +39,13 @@ fn empty(p: &Pal) -> El {
 fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, [width, height]: [f32; 2]) -> El {
     let kind = pedal.kind();
     let on = pedal.enabled;
-    let mark = el().key("stage-mark").size(3.0, 26.0).g2(1.5).fill(tint(kind.color, p)).opacity(if on { 1.0 } else { 0.4 });
+    let mark = logo_tile(pedal.kind, 32.0, on, p).key("stage-mark");
     let title = col().grow(1.0).min_w(0.0).gap(1.0)
         .child(row().gap(8.0).items_center()
             .child(caps(&kind.group, p.ink3))
             .child(text(format!("{:02}/{:02}", i + 1, s.rig.pedals.len())).font(mono(10.0, 500.0)).color(p.ink3)))
         .child(text(kind.name.clone()).font(TextStyle::new(16.0, 600.0).tracking(-0.2)).color(if on { p.ink } else { p.ink2 }).truncate().w_full());
-    let bypass = row().key("stage-power").h(28.0).px(10.0).gap(8.0).items_center().g2(6.0).cursor(rune::Cursor::Pointer)
+    let bypass = row().key("stage-power").h(30.0).px(11.0).gap(8.0).items_center().g2(6.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Effect on").checked(on).focusable(true)
         .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
         .child(led(on, p))
@@ -65,51 +65,50 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, [width, height]: [f32; 2]
         .border_sides([1.0, 0.0, 0.0, 0.0], p.line)
         .child(text(kind.about.clone()).font(SMALL).color(p.ink3).max_lines(2).w_full());
 
-    // The room left for the dials once the header, the footer and the extras have theirs. An
-    // EQ's curve takes what the dials leave.
-    let is_eq = eq::KINDS.contains(&pedal.kind);
-    let shelf_h = match pedal.kind {
-        4 | 18 | DIGITAL_DELAY => 64.0 + 16.0,
-        _ => 0.0,
-    };
-    let body_h = height - HEAD - FOOT - 2.0 - 40.0;
-    let room_h = if is_eq { (body_h - 16.0) * 0.56 } else { body_h - shelf_h };
-    let (controls, controls_h) = controls(s, p, i, pedal, width - 40.0, room_h);
-    // The dials keep their height; an EQ's curve takes the rest.
-    let area = col().key("stage-controls").w_full().min_h(controls_h).center().child(controls);
-    let mut body = col().key(format!("stage-{}", pedal.id)).w_full().grow(1.0).min_h(0.0).padding(20.0).gap(16.0)
-        .child(if is_eq { area.h(controls_h) } else { area.grow(1.0) });
-    if let Some(extra) = extras(s, p, pedal) { body = body.child(extra); }
+    // A graph of what the effect does fills the room the dials leave; the dials keep one size.
+    let (controls, controls_h) = controls(s, p, i, pedal, width - 40.0);
+    let extra = extras(p, pedal);
+    let extra_h = if extra.is_some() { 64.0 + 18.0 } else { 0.0 };
+    // Only where it has room: a short window keeps the dials and drops the graph.
+    let room = height - HEAD - FOOT - 2.0 - 36.0 - controls_h - 18.0 - extra_h;
+    let mut body = col().key(format!("stage-{}", pedal.id)).w_full().grow(1.0).min_h(0.0).padding(18.0).gap(18.0);
+    if room >= 120.0 {
+        let graph = if eq::KINDS.contains(&pedal.kind) { eq::curve(pedal, &s.audio.spectrum, p) } else { viz::view(pedal, s.rig.tempo, p) };
+        body = body.child(col().key("stage-graph").w_full().grow(1.0).min_h(0.0).child(graph.grow(1.0)));
+    }
+    body = body.child(col().key("stage-controls").w_full().h(controls_h).grow(if room >= 120.0 { 0.0 } else { 1.0 }).items_center().justify_center().child(controls));
+    if let Some(extra) = extra { body = body.child(extra); }
     col().w_full().h_full().child(head).child(body).child(foot)
 }
 
-/// The dials in one row or two, and the height they take.
-fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room_w: f32, room_h: f32) -> (El, f32) {
+/// The dials in a row at one size (two rows only when a row would not fit), and their height.
+fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room_w: f32) -> (El, f32) {
     let dials = &pedal.kind().dials;
     if pedal.kind == 20 {
         let mut r = row().key("faders").gap(20.0).items_end();
         for (d, dial) in dials.iter().enumerate() { r = r.child(fader_v(i, d, dial, pedal.values[d], p)); }
         return (r, 168.0 + 54.0);
     }
-    // One row or two, whichever gives the larger dials, within a plug-in's range of sizes.
     let n = dials.len().max(1);
-    let cap = if n <= 3 { 136.0 } else if n <= 5 { 124.0 } else { 116.0 };
-    let fit = |rows: usize| {
-        let per_row = n.div_ceil(rows);
-        let gap = if per_row > 4 { 22.0 } else { 34.0 };
-        let w = (room_w - gap * (per_row as f32 - 1.0)) / per_row as f32 - 12.0;
-        let h = (room_h - DIAL_EXTRA * rows as f32 - 22.0 * (rows as f32 - 1.0)) / rows as f32;
-        (w.min(h).min(cap).max(60.0).floor(), gap)
+    // Each dial is a cell as wide as its value field and name need; the ring is the standard
+    // size unless the row would not fit.
+    const SIZE: f32 = 72.0;
+    let cell = |size: f32| (size + 28.0).max(84.0);
+    let gap = 14.0;
+    let fits = |per_row: usize, size: f32| cell(size) * per_row as f32 + gap * (per_row as f32 - 1.0) <= room_w;
+    let (rows, size) = if fits(n, SIZE) {
+        (1, SIZE)
+    } else if fits(n, 60.0) {
+        (1, ((room_w - gap * (n as f32 - 1.0)) / n as f32 - 28.0).clamp(60.0, SIZE).floor())
+    } else {
+        (2, SIZE.min(((room_w - gap * (n.div_ceil(2) as f32 - 1.0)) / n.div_ceil(2) as f32 - 28.0).floor()).max(56.0))
     };
-    let (one, one_gap) = fit(1);
-    let (two, two_gap) = fit(2);
-    let two_rows = n > 2 && (two > one + 6.0 || n > 6);
-    let (size, gap) = if two_rows { (two, two_gap) } else { (one, one_gap) };
+    let two_rows = rows == 2;
     let make = |d: usize| {
         let synced = (pedal.kind == DIGITAL_DELAY && d == 0 && synced_time(pedal.values[1], s.rig.tempo).is_some())
             || (pedal.kind == 4 && d >= 3 && pedal.ir.is_some());
         let target = dial_target(pedal.kind, d);
-        knob(KnobSpec {
+        col().w(cell(size)).items_center().child(knob(KnobSpec {
             index: i,
             dial_index: d,
             dial: &dials[d],
@@ -119,27 +118,26 @@ fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room_w: f32, room_h: f3
             dimmed: synced,
             badge: s.midi.binding(&target).map(|b| format!("CC {}", b.cc)),
             learning: s.midi.learning.as_ref() == Some(&target),
-        }, p)
+        }, p))
     };
     if two_rows {
         let split = dials.len().div_ceil(2);
-        let grid = col().key("knob-rows").gap(22.0).items_center()
+        let grid = col().key("knob-rows").gap(18.0).items_center()
             .child((0..split).fold(row().gap(gap).items_start(), |r, d| r.child(make(d))))
             .child((split..dials.len()).fold(row().gap(gap).items_start(), |r, d| r.child(make(d))));
-        (grid, 2.0 * (size + DIAL_EXTRA) + 22.0)
+        (grid, 2.0 * (size + DIAL_EXTRA) + 18.0)
     } else {
         ((0..dials.len()).fold(row().key("knob-row").gap(gap).items_start(), |r, d| r.child(make(d))), size + DIAL_EXTRA)
     }
 }
 
 /// What belongs to one effect beside its dials.
-fn extras(s: &State, p: &Pal, pedal: &Pedal) -> Option<El> {
+fn extras(p: &Pal, pedal: &Pedal) -> Option<El> {
     let shelf = |title: &str, body: El| {
         row().key("stage-extra").w_full().min_h(64.0).px(14.0).py(10.0).gap(14.0).items_center().g2(8.0).fill(p.well).border(1.0, p.line)
             .child(caps(title, p.ink3).w(92.0)).child(body.grow(1.0).min_w(0.0))
     };
     match pedal.kind {
-        k if eq::KINDS.contains(&k) => Some(eq::curve(pedal, &s.audio.spectrum, p).grow(1.0).min_h(110.0)),
         4 => {
             let d = &pedal.kind().dials;
             let name = match &pedal.ir {
@@ -160,18 +158,6 @@ fn extras(s: &State, p: &Pal, pedal: &Pedal) -> Option<El> {
         18 => {
             let model = pedal.values[0].round() as i64;
             Some(shelf("Voicing", text(amp_model(model)).font(BODY).color(p.ink2).wrap().w_full()))
-        }
-        DIGITAL_DELAY => {
-            let sync = pedal.values[1];
-            let body = match synced_time(sync, s.rig.tempo) {
-                Some(ms) => row().w_full().gap(12.0).items_center()
-                    .child(text(format!("{} at {} BPM = {ms:.0} ms", pedal.kind().dials[1].number(sync), trim_float(s.rig.tempo)))
-                        .font(mono(12.0, 600.0)).color(p.accent))
-                    .child(text("Set the tempo below, or tap it.").font(SMALL).color(p.ink3)),
-                None => row().w_full().child(text(format!("Free time: {:.0} ms. Turn Sync to lock the echoes to the tempo.", pedal.values[0]))
-                    .font(BODY).color(p.ink2).wrap().w_full()),
-            };
-            Some(shelf("Timing", body))
         }
         _ => None,
     }

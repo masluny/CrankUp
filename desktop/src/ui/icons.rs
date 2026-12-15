@@ -1,6 +1,10 @@
-//! Glyphs: the interface's own line icons, 24 × 24, drawn in the element's colour.
+//! Glyphs: the interface's own line icons and each effect's, 24 × 24, drawn in the element's colour.
+
+use std::sync::OnceLock;
 
 use rune::text::Icon;
+
+use crate::catalog::catalog;
 
 macro_rules! glyph {
     ($name:ident, $body:expr) => {
@@ -39,3 +43,23 @@ glyph!(MIDI, r#"<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" 
 glyph!(PALETTE, r#"<path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.8-1 1.4-2-.5-1.3.3-2.5 1.7-2.5H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.3" fill="currentColor"/>"#);
 glyph!(HALF, r#"<path d="M4 12h3l2-5 3 10 2-5h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>"#);
 glyph!(REVERSE, r#"<path d="M20 12H5M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"#);
+
+/// The glyph of effect `kind`, made once from the catalogue's 24 × 24 path in a fine line.
+pub fn effect_icon(kind: usize) -> &'static Icon {
+    static ICONS: OnceLock<Vec<&'static Icon>> = OnceLock::new();
+    let icons = ICONS.get_or_init(|| {
+        catalog()
+            .effects
+            .iter()
+            .map(|e| {
+                let body = format!(
+                    r#"<path d="{}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>"#,
+                    e.icon
+                );
+                let icon: &'static Icon = Box::leak(Box::new(Icon { name: Box::leak(e.name.clone().into_boxed_str()), view: 24.0, body: Box::leak(body.into_boxed_str()) }));
+                icon
+            })
+            .collect()
+    });
+    icons.get(kind).copied().unwrap_or(&PLUS)
+}

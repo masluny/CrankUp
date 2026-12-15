@@ -140,6 +140,15 @@ fn main_scene(s: &mut State) {
 
 const SCENES: &[(&str, fn(&mut State))] = &[
     ("main", main_scene),
+    ("compressor", |s| { demo(s, "Octave Halo", &[(1, &[-26.0, 3.0, 3.0]), (3, &[]), (4, &[]), (17, &[]), (15, &[])], 0); playing(s); }),
+    ("graph-hall", |s| { demo(s, "Hall", &[(2, &[]), (23, &[]), (6, &[])], 1); playing(s); }),
+    ("graph-chorus", |s| { demo(s, "Chorus", &[(2, &[]), (6, &[])], 1); playing(s); }),
+    ("graph-harmonizer", |s| { demo(s, "Harmony", &[(17, &[])], 0); playing(s); }),
+    ("graph-octaver", |s| { demo(s, "Octave", &[(27, &[70.0, 30.0, 20.0, 80.0, 600.0])], 0); playing(s); }),
+    ("graph-wah", |s| { demo(s, "Wah", &[(30, &[])], 0); playing(s); }),
+    ("graph-gate", |s| { demo(s, "Gate", &[(0, &[])], 0); playing(s); }),
+    ("graph-spring", |s| { demo(s, "Spring", &[(24, &[])], 0); playing(s); }),
+    ("graph-tremolo", |s| { demo(s, "Trem", &[(7, &[])], 0); playing(s); }),
     ("idle", |s| demo(s, "Velvet Drive", &[(0, &[]), (2, &[5.5, 6.0, 0.0]), (18, &[2.0, 6.0]), (4, &[]), (6, &[]), (23, &[])], 2)),
     ("dark", |s| { main_scene(s); s.appearance = Appearance::Dark; }),
     ("carbon", |s| { main_scene(s); s.set_theme("carbon"); }),
