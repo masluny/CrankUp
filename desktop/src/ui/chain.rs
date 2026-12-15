@@ -63,17 +63,15 @@ pub fn view(s: &State, p: &Pal) -> El {
 fn cable(y0: f32, y1: f32, lit: bool, p: &Pal) -> El {
     let c = if lit { p.on_fill() } else { p.line };
     let x = GUTTER / 2.0 - 1.5;
-    let mut g = el().key("cable").absolute(0.0, 0.0).w(GUTTER).h(y1).a11y_hidden()
+    let g = el().key("cable").absolute(0.0, 0.0).w(GUTTER).h(y1).a11y_hidden()
         .child(el().absolute(x, y0).size(3.0, y1 - y0).fill(c));
-    if lit { g = g.child(el().absolute(x - 3.0, y0).size(9.0, y1 - y0).radius(4.5).fill(c.alpha(0.13))); }
     g
 }
 
 /// A round jack at the chain's ends.
 fn jack(label: &str, lit: bool, p: &Pal) -> El {
     let ring = if lit { p.on_fill() } else { p.disc_edge };
-    row().size(NODE + 4.0, NODE + 4.0).radius((NODE + 4.0) / 2.0).center().fill(p.disc).border(3.0, ring)
-        .shadow(2.0, 8.0, p.shadow.alpha(0.25))
+    row().size(NODE + 4.0, NODE + 4.0).radius(6.0).center().fill(p.disc).border(2.0, ring)
         .child(text(label.to_string()).font(mono(10.0, 700.0)).color(if lit { p.ink } else { p.ink2 }))
 }
 
@@ -81,7 +79,7 @@ fn jack(label: &str, lit: bool, p: &Pal) -> El {
 /// rebuilding the window.
 pub fn meter(key: &str, level: &rune::Live<[f32; 4]>, w: f32, h: f32, p: &Pal) -> El {
     let stripes: Vec<El> = (1..(w / 5.0) as usize).map(|i| el().absolute(i as f32 * 5.0 - 1.0, 0.0).size(1.0, h).fill(p.panel)).collect();
-    el().key(key.to_string()).size(w, h).radius(h / 2.0).fill(p.well).clip_rounded(h / 2.0)
+    el().key(key.to_string()).size(w, h).radius(1.0).fill(p.well).clip_rounded(1.0)
         .child(el().absolute(0.0, 0.0).size(w, h)
             .linear_gradient(std::f32::consts::FRAC_PI_2, [(0.0, p.meter.alpha(0.85)), (0.7, p.accent), (0.9, p.accent2), (1.0, p.clip)]))
         .child(el().key(format!("{key}-cover")).absolute(0.0, 0.0).size(w, h).fill(p.well).live_rect(level))
@@ -148,9 +146,9 @@ fn output_row(s: &State, p: &Pal, lit: bool) -> El {
 
 fn add_row(s: &State, p: &Pal, lit: bool) -> El {
     let full = s.rig.pedals.len() >= LIMIT;
-    let node = row().size(NODE, NODE).radius(NODE / 2.0).center().fill(p.panel).border(1.5, p.line)
+    let node = row().size(NODE, NODE).radius(6.0).center().fill(p.panel).border_dash(3.0, 3.0).border(1.5, p.line)
         .child(icon(&icons::PLUS, 16.0).color(p.ink2));
-    row().key("chain-add-row").w_full().h(ROW - 8.0).items_center().radius(14.0).cursor(Cursor::Pointer)
+    row().key("chain-add-row").w_full().h(ROW - 8.0).items_center().radius(6.0).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.04)).press(p.ink.alpha(0.08))
         .role("button").label("Add effect").focusable(true)
         .child(cable(0.0, ROW - 8.0, lit, p))
@@ -165,16 +163,16 @@ fn effect_row(s: &State, p: &Pal, i: usize, pedal: &Pedal, flowing: bool, shift:
     let on = pedal.enabled;
     let colour = rgb(kind.color);
     let node = {
-        let n = row().key(format!("node-{}", pedal.id)).size(NODE, NODE).radius(NODE / 2.0).center();
+        let n = row().key(format!("node-{}", pedal.id)).size(NODE, NODE).radius(6.0).center();
         if on {
-            n.fill(colour).shadow(2.0, 10.0, colour.alpha(if flowing { 0.55 } else { 0.25 }))
+            n.fill(colour)
                 .child(icon(icons::effect_icon(pedal.kind), 19.0).color(Color { r: 0.03, g: 0.03, b: 0.03, a: 0.82 }))
         } else {
             n.fill(p.well).border(1.5, p.line).child(icon(icons::effect_icon(pedal.kind), 18.0).color(p.ink3))
         }
     };
     let id = pedal.id;
-    let power = el().key(format!("power-{id}")).size(30.0, 30.0).radius(15.0).center().cursor(Cursor::Pointer)
+    let power = el().key(format!("power-{id}")).size(30.0, 30.0).radius(6.0).center().cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.08)).press(p.ink.alpha(0.14))
         .role("switch").label(format!("{} on", kind.name)).checked(on).focusable(true)
         .help(if on { "Bypass this effect" } else { "Turn this effect on" })
@@ -186,7 +184,7 @@ fn effect_row(s: &State, p: &Pal, i: usize, pedal: &Pedal, flowing: bool, shift:
         .child(text(kind.name.clone()).font(TextStyle::new(14.0, if selected { 650.0 } else { 560.0 }).tracking(-0.1))
             .color(if on { p.ink } else { p.ink2 }).truncate().w_full())
         .child(text(format!("{:02} · {}", i + 1, caption(pedal))).font(SMALL).color(if selected { p.accent } else { p.ink3 }).truncate().w_full());
-    let mut r = row().key(format!("fx-{id}")).w_full().h(ROW).items_center().pr(6.0).radius(16.0).cursor(Cursor::Grab)
+    let mut r = row().key(format!("fx-{id}")).w_full().h(ROW).items_center().pr(6.0).radius(6.0).cursor(Cursor::Grab)
         .role("button").label(format!("{}. {}", i + 1, kind.name)).focusable(true)
         .child(cable(0.0, ROW, flowing, p))
         .child(row().w(GUTTER).center().child(node))
@@ -220,12 +218,13 @@ fn effect_row(s: &State, p: &Pal, i: usize, pedal: &Pedal, flowing: bool, shift:
         })
         .motion(rune::tok::motion::SNAPPY);
     if selected {
-        r = r.fill(p.raised).border(1.0, p.line).shadow(3.0, 12.0, p.shadow.alpha(if p.dark { 0.35 } else { 0.08 }));
+        r = r.fill(p.raised).border(1.0, p.line)
+            .child(el().key("selected-bar").absolute(0.0, 14.0).size(3.0, ROW - 28.0).radius(1.0).fill(p.accent));
     } else {
         r = r.hover(p.ink.alpha(0.04));
     }
     if let Some(dy) = lift {
-        r = r.offset(0.0, dy).raise().fill(p.raised).shadow(10.0, 26.0, p.shadow.alpha(0.35)).cursor(Cursor::Grabbing);
+        r = r.offset(0.0, dy).raise().fill(p.raised).border(1.0, p.accent).shadow(4.0, 12.0, p.shadow.alpha(0.25)).cursor(Cursor::Grabbing);
     } else if shift != 0.0 {
         r = r.offset(0.0, shift);
     }
@@ -260,7 +259,7 @@ pub fn icon_strip(kinds: &[usize], size: f32, max: usize, p: &Pal) -> El {
     let mut r = row().gap(4.0).items_center();
     for &k in kinds.iter().take(max) {
         let e = &catalog().effects[k];
-        r = r.child(row().size(size, size).radius(size / 2.0).center().fill(rgb(e.color))
+        r = r.child(row().size(size, size).radius(size * 0.2).center().fill(rgb(e.color))
             .child(icon(icons::effect_icon(k), size * 0.56).color(Color { r: 0.03, g: 0.03, b: 0.03, a: 0.8 })));
     }
     if kinds.len() > max { r = r.child(text(format!("+{}", kinds.len() - max)).font(mono(10.0, 600.0)).color(p.ink3)); }

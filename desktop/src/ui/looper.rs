@@ -29,7 +29,7 @@ pub fn state_colour(state: LoopState, p: &Pal) -> Color {
 }
 
 fn transport(key: &str, glyph: &'static rune::text::Icon, help: &str, on: bool, enabled: bool, p: &Pal, command: LoopCommand) -> El {
-    let mut b = row().key(key.to_string()).size(38.0, 38.0).radius(12.0).center().cursor(Cursor::Pointer)
+    let mut b = row().key(key.to_string()).size(38.0, 38.0).radius(6.0).center().cursor(Cursor::Pointer)
         .role("button").label(help.to_string()).focusable(true).help(help.to_string()).disabled(!enabled)
         .child(icon(glyph, 16.0).color(if on { p.on_fill() } else { p.ink2 }))
         .on_press(move |s: &mut State| s.audio.loop_command(command));
@@ -48,7 +48,6 @@ pub fn record_button(l: &Looper, size: f32, p: &Pal) -> El {
     row().key("loop-rec").size(size, size).radius(size / 2.0).center().cursor(Cursor::Pointer)
         .role("button").label(label).focusable(true).help(format!("{label} (⌘Y)"))
         .fill(if active { p.clip } else { p.raised }).border(2.0, p.clip)
-        .shadow(3.0, 14.0, p.clip.alpha(if active { 0.5 } else { 0.0 }))
         .child(el().size(size * 0.34, size * 0.34).radius(size * 0.17).fill(if active { Color::WHITE } else { p.clip }))
         .on_press(|s: &mut State| s.audio.loop_command(LoopCommand::Record))
         .motion(rune::tok::motion::SNAPPY)
@@ -59,8 +58,8 @@ pub fn strip(s: &State, p: &Pal) -> El {
     let empty = l.state == LoopState::Empty;
     let playing = matches!(l.state, LoopState::Playing | LoopState::Overdubbing);
     let progress = if l.length > 0.0 { (l.position / l.length).clamp(0.0, 1.0) as f32 } else { 0.0 };
-    let bar = row().key("loop-bar").h(8.0).grow(1.0).radius(4.0).fill(p.well)
-        .child(el().grow(progress.max(0.0001)).h(8.0).radius(4.0).fill(state_colour(l.state, p)))
+    let bar = row().key("loop-bar").h(6.0).grow(1.0).radius(1.0).fill(p.well)
+        .child(el().grow(progress.max(0.0001)).h(6.0).radius(1.0).fill(state_colour(l.state, p)))
         .child(el().grow((1.0 - progress).max(0.0001)));
     let level = s.audio.looper_level;
     let body = col().grow(1.0).min_w(0.0).gap(8.0)
@@ -82,8 +81,7 @@ pub fn strip(s: &State, p: &Pal) -> El {
         .child(row().w_full().child(fader("loop-level", ((level + 30.0) / 36.0) as f32, "Loop level", db(level), p,
             |s: &mut State, r, _| s.audio.set_looper_level(((r * 36.0 - 30.0) * 2.0).round() / 2.0))));
     row().key("looper").w_full().px(16.0).pb(16.0)
-        .child(row().w_full().h(84.0).px(18.0).gap(18.0).items_center().fill(p.panel).border(1.0, p.line).radius(20.0)
-            .shadow(6.0, 24.0, p.shadow.alpha(if p.dark { 0.3 } else { 0.07 }))
+        .child(row().w_full().h(80.0).px(18.0).gap(18.0).items_center().fill(p.panel).border(1.0, p.line).radius(10.0)
             .child(record_button(l, 52.0, p))
             .child(body)
             .child(tools)

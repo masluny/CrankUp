@@ -36,7 +36,7 @@ fn scenes(s: &State, p: &Pal) -> El {
     let pad = |i: usize| {
         let on = s.rig.scene == i;
         let name = if s.rig.separate { s.rig.sound_name(i) } else if on { "Playing".into() } else if used.contains(&i) { "Stored".into() } else { "Not set yet".into() };
-        let mut pad = col().key(format!("scene-{i}")).grow(1.0).h(68.0).px(12.0).py(10.0).gap(2.0).justify_between().radius(16.0).cursor(Cursor::Pointer)
+        let mut pad = col().key(format!("scene-{i}")).grow(1.0).h(68.0).px(12.0).py(10.0).gap(2.0).justify_between().radius(6.0).cursor(Cursor::Pointer)
             .role("radio").label(format!("Scene {}", SCENES[i])).checked(on).focusable(true)
             .help(if s.rig.separate { format!("Scene {}: {} (⌘{})", SCENES[i], s.rig.sound_name(i), i + 1) } else { format!("Scene {} (⌘{})", SCENES[i], i + 1) })
             .child(row().w_full().items_center()
@@ -47,8 +47,7 @@ fn scenes(s: &State, p: &Pal) -> El {
             .on_press(move |s: &mut State| s.select_scene(i))
             .motion(rune::tok::motion::SNAPPY);
         if on {
-            pad = pad.fill(p.on_fill()).shadow(6.0, 20.0, p.on_fill().alpha(0.4));
-            if p.glow { pad = pad.linear_gradient(2.3, [(0.0, p.accent), (0.5, p.accent_mid), (1.0, p.accent2)]); }
+            pad = pad.fill(p.on_fill());
         } else {
             pad = pad.fill(p.well).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1));
         }
@@ -61,7 +60,7 @@ fn scenes(s: &State, p: &Pal) -> El {
 }
 
 fn badge(t: &str, p: &Pal) -> El {
-    row().px(7.0).h(18.0).center().radius(9.0).fill(p.accent_soft).child(text(t.to_string()).font(TextStyle::new(10.0, 650.0)).color(p.accent))
+    row().px(6.0).h(18.0).center().radius(3.0).fill(p.accent_soft).child(text(t.to_string()).font(TextStyle::new(10.0, 650.0)).color(p.accent))
 }
 
 fn scene_menu(s: &mut State, tx: &mut Tx) {
@@ -108,17 +107,17 @@ fn tempo(s: &State, p: &Pal) -> El {
         })
         .on_double_press(|s: &mut State| s.set_tempo(120.0))
         .on_step(|s: &mut State, dir: i32, _| { let t = s.rig.tempo; s.set_tempo(t + dir as f64) });
-    let tap = row().key("tap").h(46.0).px(20.0).center().radius(14.0).cursor(Cursor::Pointer).fill(p.ink).press(p.on_ink.alpha(0.18))
+    let tap = row().key("tap").h(46.0).px(22.0).center().radius(6.0).cursor(Cursor::Pointer).fill(p.ink).press(p.on_ink.alpha(0.18))
         .role("button").label("Tap tempo").focusable(true).help("Tap the tempo (⌘J)")
         .child(text("TAP").font(mono(15.0, 750.0).tracking(2.0)).color(p.on_ink))
         .on_press(|s: &mut State| s.tap());
     let mut dots = row().gap(5.0).items_center();
     for b in 0..beats.min(12) {
         let lit = metro && s.audio.running && (beat as usize) % beats == b;
-        dots = dots.child(el().size(if b == 0 { 9.0 } else { 7.0 }, if b == 0 { 9.0 } else { 7.0 }).radius(4.5)
+        dots = dots.child(el().size(if b == 0 { 9.0 } else { 7.0 }, if b == 0 { 9.0 } else { 7.0 }).radius(1.5)
             .fill(if lit { if b == 0 { p.accent } else { p.ink } } else { p.line }));
     }
-    let metronome = row().key("metronome").w_full().h(36.0).px(10.0).gap(10.0).items_center().radius(12.0).cursor(Cursor::Pointer)
+    let metronome = row().key("metronome").w_full().h(36.0).px(10.0).gap(10.0).items_center().radius(6.0).cursor(Cursor::Pointer)
         .role("switch").label("Metronome").checked(metro).focusable(true).help("Metronome on or off (⌘K)")
         .fill(if metro { p.on_fill().alpha(0.14) } else { p.well })
         .child(icon(&icons::METRONOME, 16.0).color(if metro { p.on_fill() } else { p.ink2 }))
@@ -133,7 +132,7 @@ fn tempo(s: &State, p: &Pal) -> El {
 
 fn tool(key: &str, glyph: &'static rune::text::Icon, label: String, on: bool, hot: bool, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
     let tint = if hot { p.clip } else { p.on_fill() };
-    let mut t = col().key(key.to_string()).grow(1.0).h(64.0).padding(10.0).gap(6.0).justify_between().radius(14.0).cursor(Cursor::Pointer)
+    let mut t = col().key(key.to_string()).grow(1.0).h(60.0).padding(10.0).gap(6.0).justify_between().radius(6.0).cursor(Cursor::Pointer)
         .role("button").label(label.clone()).checked(on).focusable(true).help(help.to_string())
         .child(icon(glyph, 18.0).color(if on { tint } else { p.ink2 }))
         .child(text(label).font(TextStyle::new(12.0, 600.0)).color(if on { p.ink } else { p.ink2 }).truncate().w_full())
@@ -171,15 +170,15 @@ fn engine(s: &State, p: &Pal) -> El {
     let a = &s.audio;
     let load = a.load.clamp(0.0, 1.0) as f32;
     let hot = a.load > 0.8;
-    let bar = el().key("dsp-bar").h(5.0).grow(1.0).radius(2.5).fill(p.well)
-        .child(el().h(5.0).w((150.0 * load.max(if a.running { 0.02 } else { 0.0 })).min(150.0)).radius(2.5).fill(if hot { p.clip } else { p.on_fill() }));
+    let bar = el().key("dsp-bar").h(5.0).grow(1.0).radius(1.0).fill(p.well)
+        .child(el().h(5.0).w((150.0 * load.max(if a.running { 0.02 } else { 0.0 })).min(150.0)).radius(1.0).fill(if hot { p.clip } else { p.on_fill() }));
     let readout = if a.running {
         format!("{:.1} ms · {} · {:.1} kHz", a.latency_ms, a.frames, a.rate / 1000.0)
     } else {
         "Not monitoring".into()
     };
     let bypass = s.bypass;
-    let by = row().key("bypass").w_full().h(40.0).gap(8.0).center().radius(12.0).cursor(Cursor::Pointer)
+    let by = row().key("bypass").w_full().h(38.0).gap(8.0).center().radius(6.0).cursor(Cursor::Pointer)
         .role("switch").label("Bypass").checked(bypass).focusable(true).help("Compare the chain with your dry guitar (⌘B)")
         .child(icon(&icons::BYPASS, 18.0).color(if bypass { p.on_ink } else { p.ink2 }))
         .child(text(if bypass { "Bypass On" } else { "Bypass" }).font(LABEL).color(if bypass { p.on_ink } else { p.ink }))

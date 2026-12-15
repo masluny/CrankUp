@@ -80,9 +80,7 @@ pub fn knob(spec: KnobSpec, p: &Pal) -> El {
     let font = if long { mono((size * 0.1).max(9.5), 650.0) } else { mono((size * 0.15).max(11.0), 650.0) };
     let unit = if dial.stepped() { String::new() } else { dial.unit.clone() };
     let face = col().key(format!("cap-{di}")).size(cap, cap).radius(cap / 2.0).center().gap(1.0)
-        .fill(p.disc).border(1.0, p.disc_edge)
-        .gradient(p.disc.mix(Color::WHITE, if p.dark { 0.05 } else { 0.5 }), p.disc)
-        .shadow(size * 0.04, size * 0.14, p.shadow.alpha(if p.dark { 0.5 } else { 0.22 }))
+        .fill(p.disc).border(1.5, p.disc_edge)
         .child(text(reading.clone()).font(font).color(if dimmed { p.ink3 } else { p.ink }).truncate().max_w(cap - 8.0))
         .child(if unit.is_empty() { el().h(0.0) } else { text(unit.clone()).font(TextStyle::new((size * 0.085).max(9.0), 550.0)).color(p.ink3) });
 
@@ -135,12 +133,12 @@ pub fn knob(spec: KnobSpec, p: &Pal) -> El {
     let mut name = row().gap(6.0).items_center()
         .child(text(dial.name.to_uppercase()).font(TextStyle::new(10.5, 650.0).tracking(1.0)).color(if dimmed { p.ink3 } else { p.ink2 }));
     if let Some(b) = badge {
-        name = name.child(row().px(5.0).h(15.0).center().radius(4.0).fill(p.accent).child(text(b).font(mono(9.0, 700.0)).color(p.on_accent)));
+        name = name.child(row().px(5.0).h(15.0).center().radius(2.0).fill(p.accent).child(text(b).font(mono(9.0, 700.0)).color(p.on_accent)));
     }
     let mut outer = col().key(format!("knob-{di}")).items_center().gap(8.0).child(ring).child(name);
     if learning {
         outer = outer.child(text("Move a control…").font(SMALL).color(p.accent))
-            .padding(6.0).radius(16.0).border(1.5, p.accent).fill(p.accent_soft.alpha(0.4));
+            .padding(6.0).radius(8.0).border(1.5, p.accent).fill(p.accent_soft.alpha(0.4));
     }
     outer
 }
@@ -185,8 +183,7 @@ pub fn fader_v(index: usize, di: usize, dial: &Dial, value: f64, p: &Pal) -> El 
         .child(el().absolute(15.0, 0.0).size(4.0, H).radius(2.0).fill(p.well))
         .child(el().absolute(8.0, mid - 0.5).size(18.0, 1.0).fill(p.ink3))
         .child(el().absolute(15.0, top).size(4.0, len.max(0.0)).radius(2.0).fill(p.accent))
-        .child(el().absolute(3.0, y).size(28.0, CAP).radius(4.0).fill(p.disc).border(1.5, p.ink)
-            .shadow(1.0, 4.0, p.shadow.alpha(0.25))
+        .child(el().absolute(3.0, y).size(28.0, CAP).radius(2.0).fill(p.disc).border(1.5, p.ink)
             .child(el().absolute(7.0, 6.0).size(12.0, 1.5).fill(p.ink)))
         .on_drag(move |s: &mut State, d: &mut Drag, _: &mut Tx| {
             let Some(dial) = s.rig.pedals.get(index).and_then(|p| p.kind().dials.get(di)).cloned() else { return };

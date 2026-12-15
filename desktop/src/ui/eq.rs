@@ -52,7 +52,7 @@ pub fn curve(pedal: &Pedal, spectrum: &[f32], p: &Pal) -> El {
         labels = labels.child(el().grow(share)).child(text(w[1].1).font(mono(9.0, 500.0)).color(p.ink3));
     }
     col().key("eq-curve").w_full().gap(4.0)
-        .child(el().key("eq-plot").w_full().h(H).radius(12.0).fill(p.bg).border(1.0, p.line).clip_rounded(12.0).shape(shape)
+        .child(el().key("eq-plot").w_full().h(H).radius(6.0).fill(p.bg).border(1.0, p.line).clip_rounded(6.0).shape(shape)
             .child(text(format!("+{RANGE:.0}")).font(mono(9.0, 500.0)).color(p.ink3).absolute(8.0, 5.0))
             .child(text(format!("−{RANGE:.0}")).font(mono(9.0, 500.0)).color(p.ink3).absolute(8.0, H - 17.0))
             .a11y_hidden())

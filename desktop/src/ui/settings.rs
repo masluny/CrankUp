@@ -41,7 +41,7 @@ fn section(title: &str, p: &Pal) -> El { row().w_full().pt(18.0).pb(2.0).child(c
 
 /// A button that opens a native menu of choices.
 fn picker_button(key: &str, label: String, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).h(32.0).min_w(220.0).max_w(300.0).pl(12.0).pr(10.0).gap(8.0).items_center().radius(10.0).cursor(Cursor::Pointer)
+    row().key(key.to_string()).h(32.0).min_w(220.0).max_w(300.0).pl(12.0).pr(10.0).gap(8.0).items_center().radius(6.0).cursor(Cursor::Pointer)
         .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05))
         .role("combobox").label(label.clone()).focusable(true)
         .child(text(label).font(TextStyle::new(13.0, 500.0)).color(p.ink).truncate().grow(1.0))
@@ -67,7 +67,7 @@ fn audio(s: &State, p: &Pal) -> El {
     let pairs = r.output.as_ref().map_or(0, |d| (d.outputs / 2).max(1));
     let mut col_ = col().w_full();
     if let Some(msg) = a.stand_in() {
-        col_ = col_.child(row().w_full().px(14.0).py(10.0).mb(6.0).gap(10.0).radius(12.0).fill(p.clip.alpha(0.1)).border(1.0, p.clip.alpha(0.35))
+        col_ = col_.child(row().w_full().px(14.0).py(10.0).mb(6.0).gap(10.0).radius(6.0).fill(p.clip.alpha(0.1)).border(1.0, p.clip.alpha(0.35))
             .child(text(format!("{msg} Plug it in, or choose another device to use that from now on.")).font(BODY).color(p.ink).wrap().w_full()));
     }
     col_ = col_
@@ -139,12 +139,12 @@ fn swatch(t: &'static ThemeInfo, chosen: bool, dark_paper: bool, p: &Pal) -> El 
     shape = shape.stroke_with(arc(cx, cy, r, 135f32.to_radians(), 405f32.to_radians()), false, 5.0, LineCap::Round, rgb(tk.well))
         .stroke_with(arc(cx, cy, r, 135f32.to_radians(), 330f32.to_radians()), false, 5.0, LineCap::Round, accent)
         .fill(rounded(cx - 12.0, cy - 12.0, 24.0, 24.0, 12.0), rgb(tk.disc));
-    let mut preview = el().size(w, h).radius(12.0).fill(rgb(tk.paper)).clip_rounded(12.0).shape(shape);
+    let mut preview = el().size(w, h).radius(5.0).fill(rgb(tk.paper)).clip_rounded(5.0).shape(shape);
     if t.glow() {
         preview = preview.radial_gradient([1.0, 0.0], [140.0, 100.0], [(0.0, accent.alpha(0.35)), (1.0, accent.alpha(0.0))]);
     }
     let raw = t.raw;
-    let mut card = col().key(format!("theme-{raw}")).gap(7.0).padding(6.0).radius(16.0).cursor(Cursor::Pointer)
+    let mut card = col().key(format!("theme-{raw}")).gap(7.0).padding(6.0).radius(8.0).cursor(Cursor::Pointer)
         .role("radio").checked(chosen).label(t.title).focusable(true)
         .child(preview)
         .child(row().px(4.0).pb(2.0).gap(8.0).items_center()
@@ -177,7 +177,7 @@ fn learn_button(key: String, target: Target, s: &State, p: &Pal) -> El {
     let t2 = target.clone();
     let mut r = row().gap(6.0).items_center();
     if let Some(cc) = bound {
-        r = r.child(row().px(7.0).h(20.0).center().radius(6.0).fill(p.accent).child(text(format!("CC {cc}")).font(mono(10.5, 700.0)).color(p.on_accent)));
+        r = r.child(row().px(7.0).h(20.0).center().radius(3.0).fill(p.accent).child(text(format!("CC {cc}")).font(mono(10.5, 700.0)).color(p.on_accent)));
     }
     r = r.child(button(&format!("{key}-learn"), if learning { "Listening…" } else { "Learn" }, if learning { Kind::Accent } else { Kind::Plain }, p,
         move |s: &mut State, _| s.midi.toggle_learn(t1.clone())).h(28.0));
@@ -221,7 +221,7 @@ fn midi(s: &State, p: &Pal) -> El {
 }
 
 fn stepper(key: &str, value: String, p: &Pal, down: impl Fn(&mut State) + 'static, up: impl Fn(&mut State) + 'static) -> El {
-    row().key(key.to_string()).gap(4.0).items_center().padding(3.0).radius(11.0).fill(p.well)
+    row().key(key.to_string()).gap(4.0).items_center().padding(3.0).radius(7.0).fill(p.well)
         .child(icon_button(&format!("{key}-down"), &icons::CHEVRON_LEFT, "Less", p, move |s: &mut State, _| down(s)).size(28.0, 28.0))
         .child(row().min_w(64.0).justify_center().child(text(value).font(mono(12.5, 650.0)).color(p.ink)))
         .child(icon_button(&format!("{key}-up"), &icons::CHEVRON_RIGHT, "More", p, move |s: &mut State, _| up(s)).size(28.0, 28.0))

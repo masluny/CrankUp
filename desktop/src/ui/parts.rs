@@ -35,9 +35,7 @@ pub enum Kind {
 fn paint(b: El, kind: Kind, p: &Pal) -> (El, Color) {
     match kind {
         Kind::Accent => {
-            let mut b = b.fill(p.on_fill()).hover(p.on_accent.alpha(0.08)).press(p.on_accent.alpha(0.16));
-            if p.glow { b = b.linear_gradient(std::f32::consts::FRAC_PI_2, [(0.0, p.accent), (0.55, p.accent_mid), (1.0, p.accent2)]); }
-            (b, p.on_accent)
+            (b.fill(p.on_fill()).hover(p.on_accent.alpha(0.08)).press(p.on_accent.alpha(0.16)), p.on_accent)
         }
         Kind::Plain => (b.fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1)), p.ink),
         Kind::Quiet => (b.hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12)), p.ink2),
@@ -48,7 +46,7 @@ fn paint(b: El, kind: Kind, p: &Pal) -> (El, Color) {
 
 /// A text button 34 points tall.
 pub fn button(key: &str, label: &str, kind: Kind, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    let b = row().key(key.to_string()).h(34.0).px(15.0).items_center().justify_center().radius(10.0).cursor(Cursor::Pointer)
+    let b = row().key(key.to_string()).h(34.0).px(15.0).items_center().justify_center().radius(6.0).cursor(Cursor::Pointer)
         .role("button").label(label.to_string()).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6));
     let (b, ink) = paint(b, kind, p);
     b.child(text(label.to_string()).font(LABEL).color(ink)).on_press_tx(f)
@@ -56,7 +54,7 @@ pub fn button(key: &str, label: &str, kind: Kind, p: &Pal, f: impl Fn(&mut State
 
 /// A button with an icon before its label.
 pub fn button_with(key: &str, glyph: &'static Icon, label: &str, kind: Kind, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    let b = row().key(key.to_string()).h(34.0).pl(12.0).pr(15.0).gap(7.0).items_center().radius(10.0).cursor(Cursor::Pointer)
+    let b = row().key(key.to_string()).h(34.0).pl(12.0).pr(15.0).gap(7.0).items_center().radius(6.0).cursor(Cursor::Pointer)
         .role("button").label(label.to_string()).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6));
     let (b, ink) = paint(b, kind, p);
     b.child(icon(glyph, 16.0).color(ink)).child(text(label.to_string()).font(LABEL).color(ink)).on_press_tx(f)
@@ -64,14 +62,14 @@ pub fn button_with(key: &str, glyph: &'static Icon, label: &str, kind: Kind, p: 
 
 /// A square button holding only an icon, in a button style.
 pub fn button_icon(key: &str, glyph: &'static Icon, kind: Kind, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    let b = row().key(key.to_string()).size(30.0, 34.0).center().radius(10.0).cursor(Cursor::Pointer).role("button").focusable(true);
+    let b = row().key(key.to_string()).size(30.0, 34.0).center().radius(6.0).cursor(Cursor::Pointer).role("button").focusable(true);
     let (b, ink) = paint(b, kind, p);
     b.child(icon(glyph, 14.0).color(ink)).on_press_tx(f)
 }
 
 /// A quiet 32-point icon button with a tooltip that names it.
 pub fn icon_button(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(32.0, 32.0).center().radius(10.0).cursor(Cursor::Pointer)
+    row().key(key.to_string()).size(32.0, 32.0).center().radius(6.0).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.13))
         .role("button").label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true).focus_ring(2.0, 1.0, p.accent.alpha(0.6))
         .help(help.to_string())
@@ -81,7 +79,7 @@ pub fn icon_button(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl
 
 /// A round icon button with a hairline, for stepping (previous and next).
 pub fn round_icon(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(34.0, 34.0).center().radius(17.0).cursor(Cursor::Pointer)
+    row().key(key.to_string()).size(34.0, 34.0).center().radius(6.0).cursor(Cursor::Pointer)
         .fill(p.panel).border(1.0, p.line).hover(p.ink.alpha(0.06)).press(p.ink.alpha(0.12))
         .role("button").label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true)
         .help(help.to_string())
@@ -91,7 +89,7 @@ pub fn round_icon(key: &str, glyph: &'static Icon, help: &str, p: &Pal, f: impl 
 
 /// An icon button that shows an on state in the accent colour.
 pub fn icon_toggle(key: &str, glyph: &'static Icon, on: bool, help: &str, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
-    row().key(key.to_string()).size(34.0, 34.0).center().radius(17.0).cursor(Cursor::Pointer)
+    row().key(key.to_string()).size(34.0, 34.0).center().radius(6.0).cursor(Cursor::Pointer)
         .hover(p.ink.alpha(0.07)).press(p.ink.alpha(0.12))
         .role("switch").checked(on).label(help.split(" (").next().unwrap_or(help).to_string()).focusable(true)
         .help(help.to_string())
@@ -101,9 +99,9 @@ pub fn icon_toggle(key: &str, glyph: &'static Icon, on: bool, help: &str, p: &Pa
 
 /// A switch: a track with a sliding knob, filled when on.
 pub fn switch(key: &str, on: bool, label: &str, p: &Pal, f: impl Fn(&mut State) + 'static) -> El {
-    let knob = el().key(format!("{key}-knob")).size(16.0, 16.0).radius(8.0).fill(if on { p.on_accent } else { p.knob })
-        .shadow(1.0, 3.0, Color::BLACK.alpha(0.25)).absolute(if on { 18.0 } else { 2.0 }, 2.0).motion(rune::tok::motion::SNAPPY);
-    let mut track = el().key(key.to_string()).size(36.0, 20.0).radius(10.0).cursor(Cursor::Pointer)
+    let knob = el().key(format!("{key}-knob")).size(16.0, 16.0).radius(3.0).fill(if on { p.on_accent } else { p.knob })
+        .border(1.0, if on { p.on_fill() } else { p.disc_edge }).absolute(if on { 18.0 } else { 2.0 }, 2.0).motion(rune::tok::motion::SNAPPY);
+    let mut track = el().key(key.to_string()).size(36.0, 20.0).radius(5.0).cursor(Cursor::Pointer)
         .role("switch").label(label.to_string()).checked(on).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
         .motion(rune::tok::motion::SNAPPY)
         .on_press(f)
@@ -120,16 +118,16 @@ pub fn segmented<T: Clone + PartialEq + 'static>(
     p: &Pal,
     f: impl Fn(&mut State, T) + Clone + 'static,
 ) -> El {
-    let mut bar = row().key(key.to_string()).padding(3.0).gap(2.0).radius(11.0).fill(p.well).role("radiogroup").focus_group();
+    let mut bar = row().key(key.to_string()).padding(3.0).gap(2.0).radius(7.0).fill(p.well).role("radiogroup").focus_group();
     for (i, (value, title)) in options.iter().enumerate() {
         let on = value == chosen;
         let v = value.clone();
         let g = f.clone();
-        let mut seg = row().key(format!("{key}-{i}")).h(28.0).px(12.0).grow(1.0).center().radius(8.0).cursor(Cursor::Pointer)
+        let mut seg = row().key(format!("{key}-{i}")).h(28.0).px(12.0).grow(1.0).center().radius(5.0).cursor(Cursor::Pointer)
             .role("radio").checked(on).label(title.clone()).focusable(true)
             .child(text(title.clone()).font(TextStyle::new(12.5, if on { 650.0 } else { 500.0 })).color(if on { p.ink } else { p.ink2 }))
             .on_press(move |s: &mut State| g(s, v.clone()));
-        seg = if on { seg.fill(p.raised).shadow(1.0, 4.0, p.shadow.alpha(0.18)) } else { seg.hover(p.ink.alpha(0.05)) };
+        seg = if on { seg.fill(p.raised).border(1.0, p.line) } else { seg.hover(p.ink.alpha(0.05)) };
         bar = bar.child(seg);
     }
     bar
@@ -138,32 +136,27 @@ pub fn segmented<T: Clone + PartialEq + 'static>(
 /// A thin vertical rule between groups of buttons.
 pub fn divider_v(p: &Pal) -> El { el().size(1.0, 20.0).fill(p.line).mx(4.0) }
 
-/// A horizontal hairline.
-pub fn hairline(p: &Pal) -> El { el().w_full().h(1.0).fill(p.line) }
-
 /// A panel: the surface the columns and cards are drawn on.
 pub fn panel(key: &str, p: &Pal) -> El {
-    col().key(key.to_string()).fill(p.panel).border(1.0, p.line).radius(20.0).shadow(8.0, 28.0, p.shadow.alpha(if p.dark { 0.32 } else { 0.07 }))
+    col().key(key.to_string()).fill(p.panel).border(1.0, p.line).radius(10.0)
 }
 
 /// A small card inside the rail.
 pub fn card(key: &str, p: &Pal) -> El {
-    col().key(key.to_string()).w_full().padding(14.0).gap(12.0).fill(p.panel).border(1.0, p.line).radius(18.0)
-        .shadow(6.0, 22.0, p.shadow.alpha(if p.dark { 0.28 } else { 0.06 }))
+    col().key(key.to_string()).w_full().padding(14.0).gap(12.0).fill(p.panel).border(1.0, p.line).radius(10.0)
 }
 
 /// A horizontal fader: a track, a filled part and a round thumb. `value` is 0…1; the handler
 /// gets the new ratio and whether the gesture just began.
 pub fn fader(key: &str, value: f32, label: &str, reading: String, p: &Pal, f: impl Fn(&mut State, f64, bool) + 'static) -> El {
     let v = value.clamp(0.0, 1.0);
-    let thumb = el().key(format!("{key}-thumb")).size(14.0, 14.0).radius(7.0).fill(p.knob).border(1.0, p.disc_edge)
-        .shadow(1.0, 4.0, Color::BLACK.alpha(0.3));
+    let thumb = el().key(format!("{key}-thumb")).size(10.0, 16.0).radius(2.0).fill(p.knob).border(1.5, p.ink);
     // The thumb sits between two growing spacers weighted v and 1 − v, so it lands at v of the way.
     row().key(key.to_string()).h(18.0).grow(1.0).items_center().cursor(Cursor::Pointer)
         .role("slider").label(label.to_string()).a11y_value(reading).focusable(true)
-        .child(el().key(format!("{key}-track")).pin(Some(4.0), Some(7.0), Some(4.0), None).h(4.0).radius(2.0).fill(p.well))
-        .child(el().key(format!("{key}-fill")).grow(v.max(0.0001)).h(4.0).ml(4.0).radius(2.0).fill(p.on_fill()))
-        .child(thumb.ml(-4.0))
+        .child(el().key(format!("{key}-track")).pin(Some(4.0), Some(7.0), Some(4.0), None).h(4.0).radius(1.0).fill(p.well))
+        .child(el().key(format!("{key}-fill")).grow(v.max(0.0001)).h(4.0).ml(4.0).radius(1.0).fill(p.on_fill()))
+        .child(thumb.ml(-2.0).mr(2.0))
         .child(el().grow((1.0 - v).max(0.0001)).h(4.0))
         .on_drag(move |s: &mut State, d: &mut Drag, _: &mut Tx| {
             let ratio = ((d.x - 7.0) / (d.w - 14.0).max(1.0)).clamp(0.0, 1.0) as f64;

@@ -7,14 +7,31 @@ use crate::catalog::catalog;
 use crate::model::{Pedal, Rig};
 use crate::studio::{Pick, Sheet, State};
 
-fn window(prepare: impl FnOnce(&mut State)) -> Runtime<State> {
+/// One view at a time: Rune loads the system's mono font the first time text asks for it, and
+/// several runtimes doing that at once on parallel test threads can bring the process down.
+static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+struct Window {
+    rt: Runtime<State>,
+    _turn: std::sync::MutexGuard<'static, ()>,
+}
+impl std::ops::Deref for Window {
+    type Target = Runtime<State>;
+    fn deref(&self) -> &Runtime<State> { &self.rt }
+}
+impl std::ops::DerefMut for Window {
+    fn deref_mut(&mut self) -> &mut Runtime<State> { &mut self.rt }
+}
+
+fn window(prepare: impl FnOnce(&mut State)) -> Window {
+    let turn = ONE_AT_A_TIME.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut s = State::fresh();
     s.started = true;
     prepare(&mut s);
     let mut rt = Runtime::new(s, super::view, (1360.0, 860.0), Env { system_dark: false, scale: 2.0 });
     rt.frame(0.0);
     rt.frame(1.0 / 60.0);
-    rt
+    Window { rt, _turn: turn }
 }
 
 fn settle(rt: &mut Runtime<State>) { for _ in 0..40 { rt.frame(1.0 / 60.0); } }

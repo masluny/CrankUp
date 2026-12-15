@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use rune::{FileDialogOptions, TextEdit, Tx};
 
-use crate::audio::{self, Audio, LoopCommand};
+use crate::audio::{Audio, LoopCommand};
 use crate::catalog::catalog;
 use crate::library::{self, Library, UserPreset};
 use crate::midi::{Action, Event, Midi, Target};
@@ -92,7 +92,6 @@ pub struct State {
     pub name_edit: TextEdit,
     pub picker_query: TextEdit,
     pub dragging: Option<(i32, f32)>,
-    pub hover_dial: Option<usize>,
     pub about_open: bool,
     /// The meters' unlit parts, set ~30 times a second without rebuilding the view.
     pub meter_in: rune::Live<[f32; 4]>,
@@ -172,7 +171,6 @@ impl State {
             name_edit: TextEdit::new(""),
             picker_query: TextEdit::new(""),
             dragging: None,
-            hover_dial: None,
             about_open: false,
             meter_in: rune::Live::new(cover(0.0, METER_W, METER_H)),
             meter_out: rune::Live::new(cover(0.0, METER_W, METER_H)),

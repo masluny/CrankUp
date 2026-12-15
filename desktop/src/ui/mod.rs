@@ -24,7 +24,6 @@ mod tests;
 
 use rune::{Cx, El, PopupItem, PopupMenu, Tx, col, el, row, text};
 
-use crate::model::SCENES;
 use crate::studio::{Sheet, State};
 use crate::theme::Pal;
 use parts::*;
@@ -49,10 +48,6 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         root = root
             .child(el().key("glow-a").absolute(0.0, 0.0).w_full().h_full().radial_gradient([1.0, 0.0], [900.0, 700.0], [(0.0, p.accent.alpha(0.20)), (1.0, p.accent.alpha(0.0))]))
             .child(el().key("glow-b").absolute(0.0, 0.0).w_full().h_full().radial_gradient([0.0, 1.0], [860.0, 680.0], [(0.0, p.accent2.alpha(0.16)), (1.0, p.accent2.alpha(0.0))]));
-    } else {
-        // A faint light from above the stage, so the panels sit on something.
-        root = root.child(el().key("glow-a").absolute(0.0, 0.0).w_full().h_full()
-            .radial_gradient([0.5, 0.0], [1100.0, 520.0], [(0.0, p.ink.alpha(if p.dark { 0.045 } else { 0.035 })), (1.0, p.ink.alpha(0.0))]));
     }
     root = root.child(body.w_full().h_full())
         .on_drop_files(|s: &mut State, paths: &[std::path::PathBuf], _: &mut Tx| {
@@ -88,7 +83,7 @@ fn header(s: &State, p: &Pal, inset: f32) -> El {
     let fav_key = s.current_favorite_key();
     let fav = s.is_favorite(&fav_key);
     let dirty = s.dirty;
-    let name = col().key("preset-name").items_center().gap(2.0).px(18.0).py(6.0).radius(14.0).cursor(rune::Cursor::Pointer)
+    let name = col().key("preset-name").items_center().gap(2.0).px(18.0).py(6.0).radius(6.0).cursor(rune::Cursor::Pointer)
         .hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.09))
         .child(row().gap(6.0).items_center()
             .child(caps(&s.origin(), p.ink3))
@@ -109,7 +104,7 @@ fn header(s: &State, p: &Pal, inset: f32) -> El {
     let save_help = match &linked { Some(n) => format!("Save the changes to “{n}” in My Presets (⌘S)"), None => "Save to My Presets (⌘S)".into() };
     let save = row().key("save-group").items_center()
         .child(button("save", "Save", if dirty { Kind::Accent } else { Kind::Plain }, p, |s: &mut State, _| s.save_preset())
-            .help(save_help).corners([10.0, 0.0, 0.0, 10.0]))
+            .help(save_help).corners([6.0, 0.0, 0.0, 6.0]))
         .child(button_icon("save-more", &icons::CHEVRON_DOWN, if dirty { Kind::Accent } else { Kind::Plain }, p, |_: &mut State, tx: &mut Tx| {
             let menu = PopupMenu::new()
                 .item(PopupItem::new("new", "Save as New Preset…").key_equivalent("cmd+shift+s".parse().unwrap()))
@@ -124,7 +119,7 @@ fn header(s: &State, p: &Pal, inset: f32) -> El {
                 Some("import") => State::import_presets(tx),
                 _ => {}
             });
-        }).help("More ways to save").label("More ways to save").corners([0.0, 10.0, 10.0, 0.0]).ml(1.0));
+        }).help("More ways to save").label("More ways to save").corners([0.0, 6.0, 6.0, 0.0]).ml(1.0));
     let can_undo = s.can_undo();
     let can_redo = s.can_redo();
     let monitor = monitor_button(s, p);
@@ -145,9 +140,8 @@ fn header(s: &State, p: &Pal, inset: f32) -> El {
 fn monitor_button(s: &State, p: &Pal) -> El {
     let on = s.audio.running;
     let label = if on { format!("Live · {:.1} ms", s.audio.latency_ms) } else { "Monitor".into() };
-    let dot = el().size(9.0, 9.0).radius(4.5).fill(if on { p.on_accent } else { p.clip })
-        .shadow(0.0, 6.0, if on { p.on_accent.alpha(0.5) } else { p.clip.alpha(0.45) });
-    let mut b = row().key("monitor").h(36.0).px(16.0).gap(9.0).items_center().radius(18.0).cursor(rune::Cursor::Pointer)
+    let dot = el().size(8.0, 8.0).radius(4.0).fill(if on { p.on_accent } else { p.clip });
+    let mut b = row().key("monitor").h(34.0).px(14.0).gap(9.0).items_center().radius(6.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Monitoring").checked(on).focusable(true)
         .child(dot)
         .child(text(label).font(rune::TextStyle::new(13.0, 650.0)).color(if on { p.on_accent } else { p.ink }))
@@ -155,8 +149,7 @@ fn monitor_button(s: &State, p: &Pal) -> El {
         .on_press(|s: &mut State| s.toggle_monitor())
         .motion(rune::tok::motion::SNAPPY);
     if on {
-        b = b.fill(p.on_fill()).shadow(4.0, 18.0, p.on_fill().alpha(0.45));
-        if p.glow { b = b.linear_gradient(std::f32::consts::FRAC_PI_2, [(0.0, p.accent), (0.55, p.accent_mid), (1.0, p.accent2)]); }
+        b = b.fill(p.on_fill());
     } else {
         b = b.fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05));
     }
@@ -165,8 +158,8 @@ fn monitor_button(s: &State, p: &Pal) -> El {
 
 /// A message across the bottom of the window: an error, or a device that is not plugged in.
 fn notice(message: String, closable: bool, p: &Pal) -> El {
-    let mut card = row().key("notice").max_w(640.0).gap(12.0).items_center().px(16.0).py(12.0).radius(14.0)
-        .fill(p.raised).border(1.0, p.clip.alpha(0.5)).shadow(10.0, 30.0, p.shadow.alpha(0.28)).role("alert")
+    let mut card = row().key("notice").max_w(640.0).gap(12.0).items_center().px(16.0).py(12.0).radius(8.0)
+        .fill(p.raised).border(1.0, p.clip.alpha(0.6)).shadow(4.0, 14.0, p.shadow.alpha(0.2)).role("alert")
         .child(el().size(8.0, 8.0).radius(4.0).fill(p.clip))
         .child(text(message).font(rune::TextStyle::new(13.0, 450.0).lh(18.0)).color(p.ink).wrap().grow(1.0).shrink())
         .transition(rune::Transition::offset(0.0, 20.0).combined(rune::Transition::opacity()));
@@ -198,6 +191,3 @@ pub fn logo(height: f32, p: &Pal) -> El {
         .fill(vec![pt(217.6, 129.2), pt(228.4, 129.2), pt(236.0, 131.0), pt(241.0, 134.5), pt(244.0, 140.0), pt(241.0, 145.5), pt(236.0, 149.0), pt(228.4, 150.8), pt(217.6, 150.8)], p.accent);
     el().key("logo").size(245.0 * k, height).shape(shape).a11y_hidden()
 }
-
-/// The scene letters, for menus and labels.
-pub fn scene_letter(i: usize) -> &'static str { SCENES[i] }

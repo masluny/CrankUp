@@ -50,6 +50,7 @@ pub fn minus(s: String) -> String { s.replace('-', "−") }
 
 #[derive(Clone, Debug)]
 pub struct EffectType {
+    #[allow(dead_code)]
     pub kind: usize,
     pub name: String,
     pub group: String,
@@ -180,6 +181,7 @@ impl Catalog {
         Ok(Catalog { effects, menu_order, banks, tones })
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn tones_in(&self, bank: &str) -> Vec<usize> { (0..self.tones.len()).filter(|&i| self.tones[i].bank == bank).collect() }
     pub fn tone_named(&self, name: &str) -> Option<usize> { self.tones.iter().position(|t| t.name == name) }
     /// Factory tones that hold a chain (the Empty Chain bank holds one with none).

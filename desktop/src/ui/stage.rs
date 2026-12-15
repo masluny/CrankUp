@@ -18,12 +18,12 @@ pub fn view(s: &State, p: &Pal, width: f32) -> El {
         Some((i, pedal)) => effect(s, p, i, pedal, width),
         None => empty(p),
     };
-    panel("stage", p).grow(1.0).min_w(0.0).h_full().clip_rounded(20.0).child(body)
+    panel("stage", p).grow(1.0).min_w(0.0).h_full().clip_rounded(10.0).child(body)
 }
 
 fn empty(p: &Pal) -> El {
     col().key("stage-empty").w_full().h_full().center().gap(14.0)
-        .child(row().size(72.0, 72.0).radius(36.0).center().border_dash(4.0, 4.0).border(2.0, p.line)
+        .child(row().size(72.0, 72.0).radius(10.0).center().border_dash(4.0, 4.0).border(2.0, p.line)
             .child(icon(&icons::PLUS, 26.0).color(p.ink3)))
         .child(text("The chain is empty").font(TextStyle::new(20.0, 650.0).tracking(-0.3)).color(p.ink))
         .child(text("Add the first effect, or pick a preset.").font(BODY).color(p.ink2))
@@ -35,10 +35,8 @@ fn empty(p: &Pal) -> El {
 fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, width: f32) -> El {
     let kind = pedal.kind();
     let colour = rgb(kind.color);
-    let badge = row().key("stage-badge").size(68.0, 68.0).radius(22.0).center()
+    let badge = row().key("stage-badge").size(64.0, 64.0).radius(8.0).center()
         .fill(colour)
-        .gradient(colour.mix(Color::WHITE, 0.22), colour.mix(Color::BLACK, 0.12))
-        .shadow(8.0, 26.0, colour.alpha(if pedal.enabled { 0.45 } else { 0.0 }))
         .opacity(if pedal.enabled { 1.0 } else { 0.45 })
         .child(icon(icons::effect_icon(pedal.kind), 34.0).color(Color { r: 0.03, g: 0.03, b: 0.03, a: 0.85 }));
     let title = col().grow(1.0).min_w(0.0).gap(3.0)
@@ -48,10 +46,10 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, width: f32) -> El {
         .child(text(kind.name.clone()).font(TextStyle::new(30.0, 680.0).tracking(-0.8)).color(p.ink).truncate().w_full());
     let on = pedal.enabled;
     let about_open = s.about_open;
-    let state = row().key("stage-power").h(36.0).pl(8.0).pr(14.0).gap(9.0).items_center().radius(18.0).cursor(rune::Cursor::Pointer)
+    let state = row().key("stage-power").h(34.0).pl(6.0).pr(13.0).gap(9.0).items_center().radius(6.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Effect on").checked(on).focusable(true)
         .fill(if on { p.on_fill().alpha(0.14) } else { p.well }).border(1.0, if on { p.on_fill().alpha(0.5) } else { p.line })
-        .child(row().size(22.0, 22.0).radius(11.0).center().fill(if on { p.on_fill() } else { p.panel })
+        .child(row().size(22.0, 22.0).radius(4.0).center().fill(if on { p.on_fill() } else { p.panel })
             .child(icon(&icons::POWER, 13.0).color(if on { p.on_accent } else { p.ink3 })))
         .child(text(if on { "On" } else { "Bypassed" }).font(LABEL).color(if on { p.ink } else { p.ink2 }))
         .help(if on { "Bypass this effect" } else { "Turn this effect on" })
@@ -73,7 +71,7 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, width: f32) -> El {
     };
     let mut top = col().key("stage-top").w_full().gap(14.0).child(head);
     if about_open {
-        top = top.child(row().key("stage-about-text").w_full().px(16.0).py(12.0).radius(14.0).fill(p.well)
+        top = top.child(row().key("stage-about-text").w_full().px(16.0).py(12.0).radius(6.0).fill(p.well)
             .child(text(kind.about.clone()).font(BODY).color(p.ink2).wrap().w_full())
             .transition(rune::Transition::opacity()));
     }
@@ -134,7 +132,7 @@ fn controls(s: &State, p: &Pal, i: usize, pedal: &Pedal, room: f32) -> El {
 /// What belongs to one effect beside its dials.
 fn extras(s: &State, p: &Pal, pedal: &Pedal) -> Option<El> {
     let shelf = |title: &str, body: El| {
-        col().key("stage-extra").w_full().gap(10.0).padding(16.0).radius(16.0).fill(p.well.alpha(0.6)).border(1.0, p.line)
+        col().key("stage-extra").w_full().gap(10.0).padding(16.0).radius(8.0).fill(p.well.alpha(0.6)).border(1.0, p.line)
             .child(caps(title, p.ink3)).child(body)
     };
     match pedal.kind {
