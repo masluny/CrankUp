@@ -19,6 +19,7 @@ const EMPTY_BANK: &str = "Empty Chain";
 struct Entry {
     pick: Pick,
     name: String,
+    /// The player's description of a preset of their own; empty for the factory's.
     detail: String,
     bank: String,
     kinds: Vec<usize>,
@@ -34,7 +35,7 @@ fn entries(s: &State, source: &Source) -> Vec<Entry> {
         order.into_iter().map(|i| (i, &catalog().tones[i])).filter(|(_, t)| t.bank != EMPTY_BANK).map(|(i, t)| Entry {
             pick: Pick::Factory(i),
             name: t.name.clone(),
-            detail: t.hint.clone(),
+            detail: String::new(),
             bank: t.bank.clone(),
             kinds: t.pedals.iter().map(|(k, _)| *k).collect(),
             scenes: if t.scenes.is_empty() { 0 } else { t.scenes.len() + 1 },
@@ -45,7 +46,7 @@ fn entries(s: &State, source: &Source) -> Vec<Entry> {
         s.library.items.iter().map(|i| Entry {
             pick: Pick::User(i.path.clone()),
             name: i.name.clone(),
-            detail: "My preset".into(),
+            detail: i.description.clone(),
             bank: "My Presets".into(),
             kinds: i.kinds.clone(),
             scenes: i.scenes,
@@ -112,7 +113,9 @@ fn sidebar(s: &State, p: &Pal) -> El {
         .child(col().w_full().grow(1.0).min_h(0.0).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(14.0).child(list))
 }
 
-fn card_for(s: &State, e: &Entry, p: &Pal) -> El {
+/// A preset's card: its name, where it comes from when the list mixes sources, the player's
+/// description of a preset of their own, and its chain.
+fn card_for(s: &State, e: &Entry, p: &Pal, mixed: bool) -> El {
     let picked = s.browser.pick.as_ref() == Some(&e.pick);
     let current = match &e.pick {
         Pick::Factory(_) => s.linked.is_none() && s.sound_name() == e.name,
@@ -123,10 +126,10 @@ fn card_for(s: &State, e: &Entry, p: &Pal) -> El {
     let pick = e.pick.clone();
     let pick2 = e.pick.clone();
     let key = match &e.pick { Pick::Factory(i) => format!("tone-{i}"), Pick::User(path) => format!("mine-{}", path.display()) };
-    let mut top = row().w_full().items_start().gap(6.0)
-        .child(col().grow(1.0).min_w(0.0).gap(3.0)
-            .child(text(e.name.clone()).font(TextStyle::new(13.0, 600.0)).color(p.ink).truncate().w_full())
-            .child(text(e.bank.to_uppercase()).font(CAPS).color(if current { p.accent } else { p.ink3 }).truncate().w_full()));
+    let mut titles = col().grow(1.0).min_w(0.0).gap(3.0)
+        .child(text(e.name.clone()).font(TextStyle::new(13.5, 600.0)).color(if current { p.accent } else { p.ink }).truncate().w_full());
+    if mixed { titles = titles.child(text(e.bank.to_uppercase()).font(CAPS).color(p.ink3).truncate().w_full()); }
+    let mut top = row().w_full().items_start().gap(6.0).child(titles);
     top = top.child(row().key(format!("{key}-fav")).size(26.0, 26.0).center().g2(5.0).cursor(Cursor::Pointer).hover(p.ink.alpha(0.08))
         .role("switch").checked(fav).label("Favourite").help(if fav { "Remove from favourites" } else { "Add to favourites" })
         .child(icon(if fav { &icons::STAR_FILLED } else { &icons::STAR }, 14.0).color(if fav { p.accent } else { p.ink3 }))
@@ -137,10 +140,13 @@ fn card_for(s: &State, e: &Entry, p: &Pal) -> El {
             .child(text(format!("{} SCENES", e.scenes)).font(mono(9.0, 650.0)).color(p.ink2)));
     }
     if current { bottom = bottom.child(el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Playing now")); }
-    let mut c = col().key(key).w(242.0).h(118.0).padding(12.0).gap(6.0).g2(8.0).cursor(Cursor::Pointer)
+    let mut c = col().key(key).w(242.0).min_h(if mixed { 84.0 } else { 72.0 }).padding(12.0).gap(8.0).g2(8.0).cursor(Cursor::Pointer)
         .role("option").checked(picked).label(e.name.clone()).focusable(true)
-        .child(top)
-        .child(text(e.detail.clone()).font(SMALL).color(p.ink2).max_lines(2).w_full().grow(1.0))
+        .child(top);
+    if !e.detail.is_empty() {
+        c = c.child(text(e.detail.clone()).font(SMALL).color(p.ink2).max_lines(2).w_full()).help(e.detail.clone());
+    }
+    c = c.child(el().grow(1.0))
         .child(bottom)
         .on_press(move |s: &mut State| s.browser.pick = Some(pick.clone()))
         .on_double_press(move |s: &mut State| { let p = pick2.clone(); choose(s, &p, false) });
@@ -178,8 +184,10 @@ pub fn sheet(s: &State, p: &Pal) -> El {
         chips = chips.child(chip);
     }
     let filtering = !s.browser.kinds.is_empty() || !s.browser.query.text.trim().is_empty();
-    let mut grid = row().key("browser-grid").w_full().flex_wrap().gap(12.0);
-    for e in &shown { grid = grid.child(card_for(s, e, p)); }
+    // Cards say where a preset comes from only where the list mixes sources.
+    let mixed = matches!(s.browser.source, Source::All | Source::Favorites);
+    let mut grid = row().key("browser-grid").w_full().flex_wrap().items_stretch().gap(12.0);
+    for e in &shown { grid = grid.child(card_for(s, e, p, mixed)); }
     let body = if shown.is_empty() {
         col().w_full().py(60.0).gap(10.0).items_center()
             .child(text(match &s.browser.source {
@@ -208,13 +216,14 @@ pub fn sheet(s: &State, p: &Pal) -> El {
             else { s.replace_all(Rig::new("Empty Chain", -6.0, Vec::new()), None); s.sheet = None; }
         }).help("Start from a chain with no effects"));
     if let Some((path, name)) = picked_user {
-        let (p1, p2, p3, p4) = (path.clone(), path.clone(), path.clone(), path.clone());
+        let (p1, p2, p3, p4, p5) = (path.clone(), path.clone(), path.clone(), path.clone(), path.clone());
         let n1 = name.clone();
         footer = footer.child(divider_v(p))
             .child(button("rename", "Rename…", Kind::Quiet, p, move |s: &mut State, _| {
                 s.name_edit = rune::TextEdit::new(n1.clone());
                 s.sheet = Some(Sheet::Rename(p1.clone()));
             }))
+            .child(button("describe", "Description…", Kind::Quiet, p, move |s: &mut State, _| s.ask_description(&p5)))
             .child(button("duplicate", "Duplicate", Kind::Quiet, p, move |s: &mut State, _| {
                 let item = s.library.item(Some(&p2)).cloned();
                 if let Some(item) = item { match s.library.duplicate(&item) { Ok(new) => s.browser.pick = Some(Pick::User(new)), Err(e) => s.notice = Some(e) } }

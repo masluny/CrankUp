@@ -1,7 +1,7 @@
 //! Sheets over the window: each a card on a dimmed backdrop that Escape or a click outside closes.
 
 use rune::{Color, Cursor, El, LineCap, Shape, TextEdit, TextStyle, Tx, col, el, icon, row, text};
-use rune_kit::TextInput;
+use rune_kit::{TextArea, TextInput};
 
 use crate::audio::note;
 use crate::catalog::{catalog, minus};
@@ -19,6 +19,7 @@ pub fn build(s: &State, p: &Pal, layer: &mut Vec<El>) {
         Sheet::Tuner => ("tuner", 560.0, tuner(s, p)),
         Sheet::Name { save_as_new } => ("name", 470.0, name_prompt(s, p, *save_as_new)),
         Sheet::Rename(path) => ("rename", 470.0, rename_prompt(s, p, path.clone())),
+        Sheet::Describe(path) => ("describe", 500.0, describe_prompt(s, p, path.clone())),
         Sheet::Delete(path) => ("delete", 440.0, delete_prompt(s, p, path.clone())),
         Sheet::Picker => ("picker", 760.0, picker(s, p)),
         Sheet::Shortcuts => ("shortcuts", 620.0, shortcuts(p)),
@@ -106,6 +107,17 @@ fn name_field(edit: &TextEdit, p: &Pal, submit: impl Fn(&mut State, &mut Tx) + '
         .build(&k).w_full().autofocus()
 }
 
+/// A preset's description: a few lines, optional. Return saves, Shift-Return starts a line.
+fn description_field(edit: &TextEdit, p: &Pal, focus: bool) -> El {
+    let k = p.kit();
+    let area = TextArea::new(edit).placeholder("How to play it, what it is for… (optional)").label("Description").rows(3)
+        .on_edit(|s: &mut State| &mut s.desc_edit)
+        .build(&k).w_full();
+    col().w_full().gap(6.0)
+        .child(caps("Description", p.ink3))
+        .child(if focus { area.autofocus() } else { area })
+}
+
 fn name_prompt(s: &State, p: &Pal, save_as_new: bool) -> El {
     let name = s.name_edit.text.trim().to_string();
     let taken = s.library.named(&name).is_some();
@@ -114,6 +126,7 @@ fn name_prompt(s: &State, p: &Pal, save_as_new: bool) -> El {
         .child(title_bar("My Presets", if save_as_new { "Save as New Preset" } else { "Save to My Presets" }, p))
         .child(name_field(&s.name_edit, p, |s: &mut State, _| { let n = s.name_edit.text.clone(); if !n.trim().is_empty() { s.store(&n) } }))
         .child(text(note).font(SMALL).color(if taken { p.accent } else { p.ink3 }))
+        .child(description_field(&s.desc_edit, p, false))
         .child(footer(p)
             .child(el().grow(1.0))
             .child(button("name-cancel", "Cancel", Kind::Plain, p, |s: &mut State, _| s.close_sheet()))
@@ -133,6 +146,17 @@ fn rename_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
             .child(el().grow(1.0))
             .child(button("rename-cancel", "Cancel", Kind::Plain, p, |s: &mut State, _| s.open_browser()))
             .child(button("rename-ok", "Rename", Kind::Accent, p, move |s: &mut State, _| { let n = s.name_edit.text.clone(); s.rename(&path2, &n) }).default_button()))
+}
+
+fn describe_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
+    let name = s.library.item(Some(&path)).map(|i| i.name.clone()).unwrap_or_default();
+    col().key("describe").w_full().padding(26.0).gap(16.0)
+        .child(title_bar("My Presets", &format!("Describe “{name}”"), p))
+        .child(description_field(&s.desc_edit, p, true))
+        .child(footer(p)
+            .child(el().grow(1.0))
+            .child(button("describe-cancel", "Cancel", Kind::Plain, p, |s: &mut State, _| s.open_browser()))
+            .child(button("describe-ok", "Save", Kind::Accent, p, move |s: &mut State, _| s.describe(&path)).default_button()))
 }
 
 fn delete_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {

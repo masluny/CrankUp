@@ -154,6 +154,8 @@ pub struct SceneSound {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rig {
     pub name: String,
+    /// What the player wrote about a preset of their own; factory presets have none.
+    pub description: String,
     pub master: f64,
     pub pedals: Vec<Pedal>,
     /// The scene the live values belong to (0...3).
@@ -170,11 +172,13 @@ pub struct Rig {
 }
 
 pub const LIMIT: usize = 24;
+/// The longest description a preset keeps, in characters.
+pub const DESCRIPTION_LIMIT: usize = 400;
 pub const SCENES: [&str; 4] = ["A", "B", "C", "D"];
 
 impl Rig {
     pub fn new(name: impl Into<String>, master: f64, pedals: Vec<Pedal>) -> Rig {
-        Rig { name: name.into(), master, pedals, scene: 0, tempo: 120.0, separate: false, scene_name: None, sounds: BTreeMap::new() }
+        Rig { name: name.into(), description: String::new(), master, pedals, scene: 0, tempo: 120.0, separate: false, scene_name: None, sounds: BTreeMap::new() }
     }
 
     /// Scenes that hold their own settings (the current one always counts).
@@ -306,6 +310,7 @@ impl Rig {
     pub fn to_xml(&self) -> String {
         let mut out = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
         out += &format!("<crankup version=\"1\" name=\"{}\" master=\"{}\" tempo=\"{}\"", esc(&self.name), self.master, self.tempo);
+        if !self.description.trim().is_empty() { out += &format!(" description=\"{}\"", esc(self.description.trim())); }
         if self.scene != 0 { out += &format!(" scene=\"{}\"", self.scene); }
         if self.separate {
             out += " separate=\"true\"";
@@ -343,6 +348,7 @@ impl Rig {
         }
         let name: String = root.attribute("name").unwrap_or("My Preset").trim().chars().take(100).collect();
         let mut rig = Rig::new(name, level(root.attribute("master"))?, Vec::new());
+        rig.description = root.attribute("description").map(|d| d.trim().chars().take(DESCRIPTION_LIMIT).collect()).unwrap_or_default();
         if let Some(t) = root.attribute("tempo") {
             match t.parse::<f64>() {
                 Ok(v) if v.is_finite() && (20.0..=320.0).contains(&v) => rig.tempo = v,
@@ -474,5 +480,15 @@ mod tests {
         assert_eq!(back.scene, 2);
         assert!(back.pedals[0].stash.contains_key(&0));
         assert!(!back.pedals[0].enabled);
+    }
+
+    #[test]
+    fn a_description_survives_a_save_and_factory_tones_have_none() {
+        let mut rig = Rig::factory(0);
+        assert!(rig.description.is_empty());
+        assert!(!rig.to_xml().contains("description="), "no attribute without a description");
+        rig.description = "Verse: neck pickup, \"soft\" picking.\nChorus: bridge & stomp.".into();
+        let back = Rig::parse(&rig.to_xml()).unwrap();
+        assert_eq!(back.description, rig.description);
     }
 }

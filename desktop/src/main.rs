@@ -138,6 +138,23 @@ fn main_scene(s: &mut State) {
     playing(s);
 }
 
+/// Three presets of one's own, in a folder of their own, for the browser's screens.
+fn my_presets(s: &mut State) {
+    let folder = std::env::temp_dir().join("crankup-rune-shots").join("Presets");
+    let _ = std::fs::remove_dir_all(&folder);
+    s.library = crate::library::Library::new(folder);
+    for (tone_name, name, description) in [
+        ("Glass Chorus", "Sunday Clean", "Neck pickup, light touch. For the quiet verses."),
+        ("Arena Voice", "Rhythm Crunch", ""),
+        ("Neon Vocal", "Solo Boost", "Bridge pickup; scene B adds the delay for the long notes."),
+    ] {
+        let Some(i) = catalog().tone_named(tone_name) else { continue };
+        let mut rig = Rig::factory(i);
+        rig.description = description.into();
+        let _ = s.library.save(&rig, name);
+    }
+}
+
 const SCENES: &[(&str, fn(&mut State))] = &[
     ("main", main_scene),
     ("compressor", |s| { demo(s, "Octave Halo", &[(1, &[-26.0, 3.0, 3.0]), (3, &[]), (4, &[]), (17, &[]), (15, &[])], 0); playing(s); }),
@@ -179,6 +196,9 @@ const SCENES: &[(&str, fn(&mut State))] = &[
     ("browser", |s| { main_scene(s); s.browser.source = Source::All; s.browser.pick = catalog().tone_named("Glass Chorus").map(Pick::Factory); s.sheet = Some(Sheet::Browser); }),
     ("browser-bank", |s| { main_scene(s); s.browser.source = Source::Bank("Thrash".into()); s.sheet = Some(Sheet::Browser); }),
     ("browser-filter", |s| { main_scene(s); s.browser.kinds = vec![17]; s.sheet = Some(Sheet::Browser); }),
+    ("browser-mine", |s| { main_scene(s); my_presets(s); s.browser.source = Source::Mine; s.sheet = Some(Sheet::Browser); }),
+    ("browser-all", |s| { main_scene(s); my_presets(s); s.browser.source = Source::All; s.sheet = Some(Sheet::Browser); }),
+    ("describe", |s| { main_scene(s); my_presets(s); let p = s.library.items[0].path.clone(); s.ask_description(&p); }),
     ("settings", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Audio)); }),
     ("look", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Look)); }),
     ("midi", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Midi)); }),

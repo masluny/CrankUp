@@ -110,7 +110,6 @@ pub struct ToneScene {
 pub struct FactoryTone {
     pub bank: String,
     pub name: String,
-    pub hint: String,
     pub master: f64,
     pub pedals: Vec<(usize, Vec<f64>)>,
     /// A song rig: scenes with presets of their own (scene A is `pedals`, named `scene_name`).
@@ -197,7 +196,6 @@ impl Catalog {
                     .map(|t| FactoryTone {
                         bank: attr(t, "bank"),
                         name: attr(t, "name"),
-                        hint: text_of(t, "hint"),
                         master: num(t, "master"),
                         pedals: pedals(t),
                         scene_name: t.attribute("sceneName").filter(|s| !s.is_empty()).map(str::to_string),

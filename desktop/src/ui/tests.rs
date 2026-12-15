@@ -221,3 +221,31 @@ fn text_that_is_not_a_value_is_marked_and_a_click_away_sets_a_good_one() {
     assert!(rt.state.entry.is_none());
     assert_eq!(rt.state.rig.pedals[0].values[0], 500.0);
 }
+
+#[test]
+fn a_preset_of_your_own_takes_a_description() {
+    let dir = std::env::temp_dir().join(format!("crankup-rune-describe-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let folder = dir.clone();
+    let mut rt = window(move |s| s.library = crate::library::Library::new(folder));
+    // Save the sound with a description.
+    tap(&mut rt, "save");
+    assert!(matches!(rt.state.sheet, Some(Sheet::Name { .. })));
+    rt.update(|s, _| s.desc_edit = rune::TextEdit::new("  Neck pickup, light touch.  "));
+    tap(&mut rt, "name-save");
+    let item = rt.state.library.items[0].clone();
+    assert_eq!(item.description, "Neck pickup, light touch.");
+    assert_eq!(crate::model::Rig::read(&item.path).unwrap().description, "Neck pickup, light touch.");
+    // Rewrite it from the browser; the playing preset follows.
+    tap(&mut rt, "preset-name");
+    tap(&mut rt, "src-mine");
+    tap(&mut rt, &format!("mine-{}", item.path.display()));
+    tap(&mut rt, "describe");
+    assert!(matches!(rt.state.sheet, Some(Sheet::Describe(_))));
+    rt.update(|s, _| s.desc_edit = rune::TextEdit::new("Bridge pickup."));
+    tap(&mut rt, "describe-ok");
+    assert_eq!(rt.state.sheet, Some(Sheet::Browser));
+    assert_eq!(rt.state.library.items[0].description, "Bridge pickup.");
+    assert_eq!(rt.state.rig.description, "Bridge pickup.");
+    let _ = std::fs::remove_dir_all(&dir);
+}

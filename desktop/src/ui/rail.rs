@@ -35,7 +35,6 @@ fn scenes(s: &State, p: &Pal, compact: bool) -> El {
     let enabled = s.scenes_enabled();
     let head = row().w_full().h(22.0).items_center().gap(8.0)
         .child(caps("Scenes", p.ink3))
-        .child(if s.rig.separate && enabled { badge("Own presets", p) } else { el() })
         .child(el().grow(1.0))
         .child(icon_button("scene-menu", &icons::MORE, "Scene options: one preset in four versions, or a preset of its own in each scene", p,
             |s: &mut State, tx: &mut Tx| scene_menu(s, tx)).size(32.0, 22.0));
@@ -62,10 +61,6 @@ fn scenes(s: &State, p: &Pal, compact: bool) -> El {
         pad
     };
     section("scenes", head, row().w_full().gap(10.0).child(pad(0)).child(pad(1)).child(pad(2)).child(pad(3)))
-}
-
-fn badge(t: &str, p: &Pal) -> El {
-    row().px(7.0).h(20.0).center().g2(4.0).fill(p.accent_soft).child(text(t.to_string()).font(TextStyle::new(11.0, 650.0)).color(p.accent))
 }
 
 fn scene_menu(s: &mut State, tx: &mut Tx) {

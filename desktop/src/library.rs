@@ -11,6 +11,7 @@ use crate::model::{Error, Rig};
 pub struct UserPreset {
     pub path: PathBuf,
     pub name: String,
+    pub description: String,
     pub kinds: Vec<usize>,
     pub scenes: usize,
     pub modified: SystemTime,
@@ -74,7 +75,7 @@ impl Library {
                 let Ok(rig) = Rig::read(&path) else { continue };
                 let modified = entry.metadata().and_then(|m| m.modified()).unwrap_or(SystemTime::UNIX_EPOCH);
                 let scenes = if rig.has_scenes() { rig.used_scenes().len().max(if rig.separate { rig.sounds.len() + 1 } else { 0 }) } else { 0 };
-                items.push(UserPreset { path, name: rig.name.clone(), kinds: rig.pedals.iter().map(|p| p.kind).collect(), scenes, modified });
+                items.push(UserPreset { path, name: rig.name.clone(), description: rig.description.clone(), kinds: rig.pedals.iter().map(|p| p.kind).collect(), scenes, modified });
             }
         }
         items.sort_by(|a, b| natural(&a.name, &b.name));
@@ -136,6 +137,14 @@ impl Library {
         if !same(&path, &item.path) { let _ = std::fs::remove_file(&item.path); }
         self.reload();
         Ok(path)
+    }
+    /// Writes a new description into the preset's file; empty text removes it.
+    pub fn describe(&mut self, item: &UserPreset, description: &str) -> Result<(), Error> {
+        let mut rig = Rig::read(&item.path)?;
+        rig.description = description.trim().chars().take(crate::model::DESCRIPTION_LIMIT).collect();
+        rig.write(&item.path)?;
+        self.reload();
+        Ok(())
     }
     pub fn duplicate(&mut self, item: &UserPreset) -> Result<PathBuf, Error> {
         let rig = Rig::read(&item.path)?;

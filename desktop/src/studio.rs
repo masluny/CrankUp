@@ -46,6 +46,8 @@ pub enum Sheet {
     /// Asks for a preset name: Save (when nothing is linked) or Save as New.
     Name { save_as_new: bool },
     Rename(PathBuf),
+    /// Writes the description of a preset in My Presets.
+    Describe(PathBuf),
     Delete(PathBuf),
     Picker,
     Shortcuts,
@@ -98,6 +100,8 @@ pub struct State {
     pub show_looper: bool,
     pub browser: Browser,
     pub name_edit: TextEdit,
+    /// The description being written, when saving or for a preset in My Presets.
+    pub desc_edit: TextEdit,
     pub picker_query: TextEdit,
     /// The dial whose value is being typed in, and the text so far.
     pub entry: Option<Entry>,
@@ -180,6 +184,7 @@ impl State {
             live: false,
             browser: Browser { source: Source::All, kinds: Vec::new(), query: TextEdit::new(""), pick: None },
             name_edit: TextEdit::new(""),
+            desc_edit: TextEdit::new(""),
             picker_query: TextEdit::new(""),
             entry: None,
             entry_edit: TextEdit::new(""),
@@ -767,10 +772,13 @@ impl State {
         let n = name.len();
         self.name_edit = TextEdit::new(name);
         self.name_edit.set_selection(0, n);
+        self.desc_edit = TextEdit::new(self.rig.description.clone());
         self.sheet = Some(Sheet::Name { save_as_new });
     }
-    /// Called by the name prompt. A preset with the same name is replaced.
+    /// Called by the name prompt, with the description written there. A preset with the same
+    /// name is replaced.
     pub fn store(&mut self, name: &str) {
+        self.rig.description = self.desc_edit.text.trim().chars().take(crate::model::DESCRIPTION_LIMIT).collect();
         match self.library.save(&self.rig, name) {
             Ok(path) => {
                 self.rig.name = library::clean(name);
@@ -794,6 +802,29 @@ impl State {
                 if self.browser.pick == Some(Pick::User(item.path.clone())) { self.browser.pick = Some(Pick::User(new)); }
                 self.sheet = Some(Sheet::Browser);
                 self.save_settings();
+            }
+            Err(e) => self.notice = Some(e),
+        }
+    }
+    /// Opens the description of a preset in My Presets for writing.
+    pub fn ask_description(&mut self, path: &Path) {
+        let Some(item) = self.library.item(Some(path)) else { return };
+        let n = item.description.len();
+        self.desc_edit = TextEdit::new(item.description.clone());
+        self.desc_edit.set_selection(n, n);
+        self.sheet = Some(Sheet::Describe(item.path.clone()));
+    }
+    /// Called by the description prompt: writes it into the file, and into the rig when the
+    /// preset is the one playing.
+    pub fn describe(&mut self, path: &Path) {
+        let Some(item) = self.library.item(Some(path)).cloned() else { return };
+        let text = self.desc_edit.text.clone();
+        match self.library.describe(&item, &text) {
+            Ok(()) => {
+                if self.is_linked(&item.path) {
+                    self.rig.description = text.trim().chars().take(crate::model::DESCRIPTION_LIMIT).collect();
+                }
+                self.sheet = Some(Sheet::Browser);
             }
             Err(e) => self.notice = Some(e),
         }
