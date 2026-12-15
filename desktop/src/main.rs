@@ -1,0 +1,264 @@
+//! CrankUp drawn with Rune. The engine, the CoreAudio host, the catalogue, the preset files and
+//! My Presets are the macOS app's; the interface is new.
+//!
+//! `cargo run` opens the window on the real session and devices. `--data-folder DIR` keeps a
+//! development build's session, settings and presets apart from the installed app's.
+//! Headless: `--snap out.png --scene NAME` (see `--list-scenes`), `--tree tree.json`.
+
+mod audio;
+mod catalog;
+mod host;
+mod library;
+mod mic;
+mod midi;
+mod model;
+mod settings;
+mod studio;
+mod theme;
+mod theme_table;
+mod ui;
+
+use std::path::PathBuf;
+
+use rune::{AppSpec, Key, KeyEvent, MenuItem, Tx, Waker};
+
+use crate::audio::{LoopCommand, LoopState, Looper};
+use crate::catalog::catalog;
+use crate::model::{Pedal, Rig};
+use crate::studio::{Pick, SettingsTab, Sheet, Source, State};
+use crate::theme::Appearance;
+
+fn setup(s: &mut State, waker: Waker) { s.waker = Some(waker); }
+
+fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
+    if s.remembers && !s.framed { s.framed = rune_mac::remember_frame("CrankUp"); }
+    let first = !s.started;
+    if first { s.ready(); }
+    s.poll(now, tx) || first
+}
+
+fn on_key(s: &mut State, ev: &KeyEvent, _: &mut Tx) -> bool {
+    if ev.key == Key::Escape && s.sheet.is_none() && s.live {
+        s.live = false;
+        return true;
+    }
+    false
+}
+
+fn quit(s: &mut State, _: &mut Tx) {
+    s.audio.stop();
+    s.persist();
+}
+
+/// The menu bar, as the Swift app's: every item runs on the window's state. Keys go to the window
+/// first, so a text field keeps its own ⌘Z and arrows.
+fn menus() -> Vec<MenuItem<State>> {
+    let item = |title: &str, menu: &str, keys: Option<&str>, f: fn(&mut State, &mut Tx)| {
+        let mut m = MenuItem::new(title.to_string(), f).id(format!("{menu}:{title}")).menu(menu.to_string()).keys_first();
+        if menu == "App" { m = MenuItem::new(title.to_string(), f).id(format!("app:{title}")).keys_first(); }
+        if let Some(k) = keys { m = m.key_equivalent(k.parse().expect("shortcut")); }
+        m
+    };
+    let sep = |menu: &str| MenuItem::separator().menu(menu.to_string());
+    vec![
+        item("Settings…", "App", Some("cmd+comma"), |s, _| s.sheet = Some(Sheet::Settings(SettingsTab::Audio))),
+        item("Browse Presets…", "File", Some("cmd+p"), |s, _| s.open_browser()),
+        item("Open Preset…", "File", Some("cmd+o"), |_, tx| State::choose_preset_file(tx)),
+        sep("File"),
+        item("Save", "File", Some("cmd+s"), |s, _| s.save_preset()),
+        item("Save as New Preset…", "File", Some("cmd+shift+s"), |s, _| s.ask_name(true)),
+        item("Export Preset File…", "File", Some("cmd+e"), |s, tx| s.export_preset(tx)),
+        item("Import into My Presets…", "File", None, |_, tx| State::import_presets(tx)),
+        item("Undo Change", "Edit", Some("cmd+z"), |s, _| s.undo()),
+        item("Redo Change", "Edit", Some("cmd+shift+z"), |s, _| s.redo()),
+        item("Live Mode", "View", Some("cmd+l"), |s, _| s.live ^= true),
+        item("Show or Hide the Looper", "View", Some("cmd+shift+l"), |s, _| s.toggle_looper()),
+        sep("View"),
+        item("Appearance: System", "View", None, |s, _| s.set_appearance(Appearance::System)),
+        item("Appearance: Light", "View", None, |s, _| s.set_appearance(Appearance::Light)),
+        item("Appearance: Dark", "View", None, |s, _| s.set_appearance(Appearance::Dark)),
+        item("Themes…", "View", None, |s, _| s.sheet = Some(Sheet::Settings(SettingsTab::Look))),
+        item("Previous Preset", "Preset", Some("cmd+left"), |s, _| s.step(-1)),
+        item("Next Preset", "Preset", Some("cmd+right"), |s, _| s.step(1)),
+        item("Add or Remove Favourite", "Preset", Some("cmd+d"), |s, _| { let k = s.current_favorite_key(); s.toggle_favorite(&k) }),
+        sep("Preset"),
+        item("Scene A", "Preset", Some("cmd+1"), |s, _| s.select_scene(0)),
+        item("Scene B", "Preset", Some("cmd+2"), |s, _| s.select_scene(1)),
+        item("Scene C", "Preset", Some("cmd+3"), |s, _| s.select_scene(2)),
+        item("Scene D", "Preset", Some("cmd+4"), |s, _| s.select_scene(3)),
+        item("Turn Scenes On or Off", "Preset", None, |s, _| { let on = s.scenes_enabled(); s.set_scenes_enabled(!on) }),
+        sep("Preset"),
+        item("Tap Tempo", "Preset", Some("cmd+j"), |s, _| s.tap()),
+        item("Start or Stop Monitoring", "Monitoring", Some("cmd+r"), |s, _| s.toggle_monitor()),
+        item("Bypass", "Monitoring", Some("cmd+b"), |s, _| s.toggle_bypass()),
+        sep("Monitoring"),
+        item("Tuner", "Monitoring", Some("cmd+t"), |s, _| s.toggle_tuner()),
+        item("Metronome", "Monitoring", Some("cmd+k"), |s, _| s.toggle_metronome()),
+        sep("Monitoring"),
+        item("Looper: Record / Overdub", "Monitoring", Some("cmd+y"), |s, _| { s.show_looper = true; s.audio.loop_command(LoopCommand::Record) }),
+        item("Looper: Play / Stop", "Monitoring", Some("cmd+enter"), |s, _| s.audio.loop_command(LoopCommand::PlayStop)),
+        item("Looper: Undo", "Monitoring", None, |s, _| s.audio.loop_command(LoopCommand::Undo)),
+        item("Looper: Clear", "Monitoring", None, |s, _| s.audio.loop_command(LoopCommand::Clear)),
+        sep("Monitoring"),
+        item("Record to WAV", "Monitoring", Some("cmd+shift+r"), |s, _| s.toggle_recording()),
+        item("Keyboard Shortcuts", "Help", Some("cmd+slash"), |s, _| s.sheet = Some(Sheet::Shortcuts)),
+        item("What's New in CrankUp 3.0", "Help", None, |s, _| s.sheet = Some(Sheet::WhatsNew)),
+    ]
+}
+
+// MARK: Scenes for headless renders. They start from a fresh state and never touch the user's files.
+
+fn tone(s: &mut State, name: &str, select: usize) {
+    if let Some(i) = catalog().tone_named(name) { s.replace_all(Rig::factory(i), None); }
+    s.selected = Some(select.min(s.rig.pedals.len().saturating_sub(1)));
+}
+fn demo(s: &mut State, name: &str, chain: &[(usize, &[f64])], select: usize) {
+    s.replace_all(Rig::new(name, -6.0, chain.iter().map(|(k, v)| Pedal::new(*k, v)).collect()), None);
+    s.selected = Some(select);
+}
+fn playing(s: &mut State) {
+    s.audio.simulated = true;
+    s.audio.running = true;
+    s.audio.input_db = -14.0;
+    s.audio.output_db = -9.0;
+    s.audio.load = 0.21;
+    s.audio.rate = 48000.0;
+    s.audio.frames = 32;
+    s.audio.latency_ms = 4.9;
+    s.audio.devices = vec![
+        host::Device { id: 1, name: "Scarlett Solo USB".into(), uid: "demo.solo".into(), inputs: 2, outputs: 2, rate: 48000.0 },
+        host::Device { id: 2, name: "MacBook Pro Microphone".into(), uid: "demo.mic".into(), inputs: 1, outputs: 0, rate: 48000.0 },
+        host::Device { id: 3, name: "MacBook Pro Speakers".into(), uid: "demo.speakers".into(), inputs: 0, outputs: 2, rate: 48000.0 },
+    ];
+    s.audio.choice = audio::Choice { input_uid: "demo.solo".into(), input_channel: 1, output_uid: "demo.solo".into(), output_pair: 0, frames: 32, input_name: None, output_name: None };
+    s.started = true;
+}
+fn main_scene(s: &mut State) {
+    demo(s, "Velvet Drive", &[(0, &[]), (2, &[5.5, 6.0, 0.0]), (18, &[2.0, 6.0]), (4, &[]), (6, &[]), (23, &[])], 2);
+    playing(s);
+}
+
+const SCENES: &[(&str, fn(&mut State))] = &[
+    ("main", main_scene),
+    ("idle", |s| demo(s, "Velvet Drive", &[(0, &[]), (2, &[5.5, 6.0, 0.0]), (18, &[2.0, 6.0]), (4, &[]), (6, &[]), (23, &[])], 2)),
+    ("dark", |s| { main_scene(s); s.appearance = Appearance::Dark; }),
+    ("carbon", |s| { main_scene(s); s.set_theme("carbon"); }),
+    ("ember", |s| { main_scene(s); s.set_theme("ember"); }),
+    ("peach", |s| { main_scene(s); s.set_theme("peach"); }),
+    ("dual", |s| { main_scene(s); s.set_theme("duoOrangeTeal"); }),
+    ("session", |s| { main_scene(s); s.set_theme("session"); }),
+    ("fuzz", |s| { tone(s, "Lamp Smoke", 1); playing(s); }),
+    ("thrash", |s| { tone(s, "Thrash Rhythm", 1); playing(s); s.set_theme("studio"); }),
+    ("harmonizer", |s| { tone(s, "Twin Lead Thirds", 3); playing(s); }),
+    ("parametric", |s| {
+        demo(s, "Mid Push", &[(2, &[]), (18, &[]), (19, &[80.0, 2.0, 400.0, -3.0, 1800.0, 4.0, 1.5, 9000.0])], 2);
+        playing(s);
+        s.audio.spectrum = (0..audio::BAND_COUNT).map(|b| -30.0 - (b as f32 - 30.0).abs() * 0.45).collect();
+        s.set_theme("graphiteCyan");
+    }),
+    ("graphic", |s| { demo(s, "Smile", &[(2, &[]), (20, &[4.0, 2.0, -1.0, -3.0, 0.0, 2.5, 4.0, 0.0])], 1); playing(s); }),
+    ("cabinet", |s| { demo(s, "Cab", &[(18, &[]), (4, &[])], 1); playing(s); }),
+    ("delay", |s| { demo(s, "Dotted", &[(2, &[]), (22, &[380.0, 5.0])], 1); playing(s); s.rig.tempo = 104.0; }),
+    ("empty", |s| { s.replace_all(Rig::new("Empty Chain", -6.0, Vec::new()), None); }),
+    ("scenes", |s| { tone(s, "Twin Lead Thirds", 2); playing(s); s.rig.switch_scene(1); s.rig.copy_scene(2); s.set_separate_scenes(true); }),
+    ("looper", |s| {
+        main_scene(s);
+        s.show_looper = true;
+        s.audio.looper = Looper { state: LoopState::Playing, length: 8.4, position: 3.1, layers: 2, reverse: false, half: false, can_undo: true, can_redo: false };
+    }),
+    ("browser", |s| { main_scene(s); s.browser.source = Source::All; s.browser.pick = catalog().tone_named("Glass Chorus").map(Pick::Factory); s.sheet = Some(Sheet::Browser); }),
+    ("browser-bank", |s| { main_scene(s); s.browser.source = Source::Bank("Thrash".into()); s.sheet = Some(Sheet::Browser); }),
+    ("browser-filter", |s| { main_scene(s); s.browser.kinds = vec![17]; s.sheet = Some(Sheet::Browser); }),
+    ("settings", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Audio)); }),
+    ("look", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Look)); }),
+    ("midi", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Midi)); }),
+    ("tools", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Tools)); }),
+    ("tuner", |s| { main_scene(s); s.sheet = Some(Sheet::Tuner); s.audio.tuner_active = true; s.audio.pitch = 110.9; }),
+    ("picker", |s| { main_scene(s); s.sheet = Some(Sheet::Picker); }),
+    ("name", |s| { main_scene(s); s.ask_name(false); }),
+    ("whatsnew", |s| { main_scene(s); s.sheet = Some(Sheet::WhatsNew); }),
+    ("shortcuts", |s| { main_scene(s); s.sheet = Some(Sheet::Shortcuts); }),
+    ("live", |s| { tone(s, "Twin Lead Thirds", 2); playing(s); s.live = true; s.audio.pitch = 196.5; }),
+    ("about", |s| { main_scene(s); s.about_open = true; }),
+    ("notice", |s| { main_scene(s); s.notice = Some("The Scarlett Solo USB is not connected. CrankUp uses MacBook Pro Speakers until then. Your device setting is kept.".into()); }),
+];
+
+fn headless() -> bool {
+    if std::env::args().any(|a| a == "--native") { return false; }
+    std::env::args().any(|a| {
+        ["--snap", "--tree", "--script", "--strip", "--video", "--list-scenes", "--html", "--trace", "--frames", "--list-windows", "--playground"]
+            .iter()
+            .any(|f| a == *f || a.starts_with(&format!("{f}=")))
+    })
+}
+
+/// `--selftest`: the catalogue, every factory tone through the preset format, and the engine
+/// started on the default output with no input (silence) for half a second. No microphone.
+fn selftest() -> bool {
+    let mut ok = true;
+    let c = catalog();
+    println!("catalogue: {} effects, {} tones, {} banks", c.effects.len(), c.tones.len(), c.banks.len());
+    for i in 0..c.tones.len() {
+        let rig = Rig::factory(i);
+        match Rig::parse(&rig.to_xml()) {
+            Ok(back) if back.pedals.len() == rig.pedals.len() => {}
+            _ => { println!("tone {} does not round-trip", c.tones[i].name); ok = false; }
+        }
+    }
+    let devices = host::devices();
+    println!("devices: {}", devices.iter().map(|d| format!("{} ({} in, {} out)", d.name, d.inputs, d.outputs)).collect::<Vec<_>>().join(", "));
+    let out = host::default_device(false);
+    if out == 0 { println!("no default output: engine not started"); return ok; }
+    let mut audio = audio::Audio::new();
+    let rig = Rig::factory(c.playable()[0]);
+    audio.publish(&rig, false);
+    match host::start(0, 0, out, 0, 64) {
+        Ok(()) => {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            let m = host::metrics();
+            println!("engine: {} callbacks, {:.1} kHz, {} frames, load {:.0}%, {:.1} ms round trip", m.blocks, m.rate / 1000.0, m.frames, m.load * 100.0, m.latency_ms);
+            if m.blocks <= 0 { println!("the engine ran no callbacks"); ok = false; }
+            host::stop();
+        }
+        Err(e) => { println!("engine did not start: {e}"); ok = false; }
+    }
+    println!("{}", if ok { "selftest passed" } else { "selftest FAILED" });
+    ok
+}
+
+fn main() {
+    rune_mac::launch();
+    if std::env::args().any(|a| a == "--selftest") { std::process::exit(if selftest() { 0 } else { 1 }); }
+    let extra = rune::tooling::extra_args().to_vec();
+    let mut folder: Option<PathBuf> = None;
+    let mut file: Option<PathBuf> = None;
+    let mut i = 0;
+    while i < extra.len() {
+        if extra[i] == "--data-folder" && i + 1 < extra.len() {
+            folder = Some(PathBuf::from(&extra[i + 1]));
+            i += 2;
+            continue;
+        }
+        if extra[i].ends_with(".crankup") || extra[i].ends_with(".copper") { file = Some(PathBuf::from(&extra[i])); }
+        i += 1;
+    }
+    let spec = AppSpec::<State> {
+        min_size: Some((1120.0, 740.0)),
+        scenes: SCENES,
+        setup: Some(setup),
+        poll: Some(poll),
+        on_key: Some(on_key),
+        ..AppSpec::new("CrankUp", if headless() { (1360.0, 860.0) } else { rune_mac::saved_size("CrankUp").unwrap_or((1360.0, 860.0)) }, State::fresh, ui::view)
+    };
+    let chrome = rune::Chrome { full_size_content: true, traffic_lights: Some((22.0, 25.0)), drag_regions: true };
+    let mut app = rune::App::new(spec).chrome(chrome).on_close(quit).on_quit(quit);
+    if !headless() {
+        app = app.init(move || {
+            let mut s = State::restore(folder.clone());
+            if let Some(f) = &file { s.open_whole(f); }
+            s
+        });
+    }
+    for item in menus() { app = app.menu_item(item); }
+    app.run();
+}

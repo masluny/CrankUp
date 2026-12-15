@@ -2,6 +2,15 @@
 
 Versions up to 2.2.0 were released as Copperline.
 
+## CrankUp Rune (branch `pro-rune`)
+
+3.0 with a completely new interface, drawn with Rune (Rust, GPU), in `desktop/`. Same engine, CoreAudio host, catalogue, presets and My Presets as the macOS app; every feature of 3.0 is there.
+- The **signal chain** is one cable from the input jack through every effect to the output, with the meters, trim and master at its ends; drag effects along it.
+- The selected effect fills a **stage** with large ring dials that show their value on the cap (bipolar dials fill from zero), and its EQ curve, impulse, voicing or timing underneath.
+- A **performance rail** holds scenes A–D as pads, tempo with tap and metronome, tuner, looper, recorder, Live mode, the engine readout and bypass.
+- A new **preset browser** (sources down the side, search, effect filters, cards), **settings** with a gallery of the 41 numbered themes, and a new **Live mode**.
+- `--selftest`, headless scenes of every screen, and interface tests that press and drag on the real view.
+
 ## 3.0.0
 
 The biggest update since 2.0. New effects come to both apps; the player tools, scenes, MIDI and themes are in the macOS app.
