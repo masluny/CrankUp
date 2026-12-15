@@ -133,6 +133,68 @@ jobs:
             factory-levels.csv
           if-no-files-found: warn
 
+  rune:
+    name: macOS (CrankUp Rune)
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '14.0'
+      CARGO_TERM_COLOR: always
+    steps:
+      # The app depends on Rune by path (../../rune from desktop/), so both sit side by side.
+      - uses: actions/checkout@v4
+        with:
+          path: Copperline
+      - name: Rune at the pinned revision
+        run: |
+          git clone --quiet --filter=blob:none https://github.com/anomalyco/rune.git rune
+          git -C rune checkout --quiet "$(tr -d '[:space:]' < Copperline/desktop/RUNE_REV)"
+          git -C rune log -1 --format='Rune %h, %cs'
+      - name: Rust toolchain
+        working-directory: Copperline/desktop
+        run: |
+          CHANNEL=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$CHANNEL" --profile minimal --component clippy,rustfmt \
+            --target wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
+          rustc --version
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Copperline/desktop/target
+          key: rune-${{ runner.os }}-${{ hashFiles('Copperline/desktop/Cargo.lock', 'Copperline/desktop/RUNE_REV', 'Copperline/desktop/rust-toolchain.toml') }}
+          restore-keys: rune-${{ runner.os }}-
+      - name: Tests and self-test
+        working-directory: Copperline/desktop
+        run: |
+          cargo test --locked
+          cargo run --locked -- --selftest
+      - name: Universal app and DMG
+        working-directory: Copperline/desktop
+        run: |
+          VERSION=3.0.0
+          if [ "$GITHUB_REF_TYPE" = tag ]; then VERSION="${GITHUB_REF_NAME#v}"; fi
+          UNIVERSAL=1 ./bundle.sh "$VERSION" "$GITHUB_RUN_NUMBER"
+          lipo -info "../dist/CrankUp Rune.app/Contents/MacOS/CrankUp" | grep -q 'x86_64 arm64\|arm64 x86_64'
+          "../dist/CrankUp Rune.app/Contents/MacOS/CrankUp" --selftest
+      - name: Screens
+        continue-on-error: true
+        working-directory: Copperline/desktop
+        run: |
+          mkdir -p ../dist/rune-screens
+          for scene in main browser-filter settings; do
+            target/aarch64-apple-darwin/release/CrankUp --snap "../dist/rune-screens/$scene.png" --scene "$scene" --size 1360x860 --theme dark
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-rune
+          path: |
+            Copperline/dist/CrankUp-Rune-*.dmg
+            Copperline/dist/rune-screens/*.png
+          if-no-files-found: warn
+
   release:
     name: Publish release
     if: startsWith(github.ref, 'refs/tags/v')
