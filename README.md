@@ -258,6 +258,7 @@ On every push, [GitHub Actions](.github/workflows/build.yml) runs on Windows and
 - the CoreAudio host check
 - interface tests with light and dark screenshots
 - an install and uninstall of the Windows installer
+- on this branch, CrankUp Rune's tests, self-test and universal DMG (the `macos-rune` artifact)
 
 Pushing a `v*` tag publishes both installers as a release.
 

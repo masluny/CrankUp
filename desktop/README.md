@@ -4,7 +4,8 @@ CrankUp 3.0 with a new interface drawn with [Rune](https://github.com/anomalyco/
 UI framework in Rust. The sound is the macOS app's: the same C++ engine (`../engine`), the
 same CoreAudio host (`../macos/Sources/CrankHost`, built by `build.rs`), the same catalogue
 (`../shared/catalog.xml`, compiled in) and the same `.crankup` preset format. Only the
-interface is new. It runs on macOS and is not released yet: build it from this branch.
+interface is new. It runs on macOS and is not released yet: build it from this branch, or
+take the installer GitHub Actions builds on every push to it (below).
 
 <p align="center">
   <img src="../docs/rune/main-dark.png" alt="CrankUp Rune, dark: the chain on the left, the Tube Amp's clipping curve and dials, the footswitch deck below" width="860">
@@ -100,6 +101,16 @@ cargo test                                 # the model, the parser, the analyser
 target/debug/CrankUp --selftest            # catalogue, presets and a silent engine start
 ./bundle.sh                                # ../dist/CrankUp Rune.app
 ```
+
+`UNIVERSAL=1 ./bundle.sh` builds one binary for Apple Silicon and Intel (add the
+`x86_64-apple-darwin` and `aarch64-apple-darwin` Rust targets first). Both write
+`../dist/CrankUp-Rune-3.0.0-macOS.dmg` beside the app.
+
+On every push, the **macOS (CrankUp Rune)** job in [`build.yml`](../.github/workflows/build.yml)
+fetches Rune at `RUNE_REV`, runs the tests and the self-test, and builds the universal app and
+its DMG, kept as the run's `macos-rune` artifact with a few headless screens. The app is signed
+ad hoc, as the Swift app: on first launch, use **System Settings → Privacy & Security → Open
+Anyway**.
 
 The app keeps its session (`session.crankup`), device choice (`audio.json`) and My Presets in
 `~/Library/Application Support/CrankUp`, the same files the Swift app uses, and its own
