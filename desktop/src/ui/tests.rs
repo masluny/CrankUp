@@ -58,13 +58,14 @@ fn chain(names: &[usize]) -> Rig { Rig::new("Test", -6.0, names.iter().map(|k| P
 
 #[test]
 fn next_and_previous_step_through_the_factory_tones() {
-    let mut rt = window(|_| {});
+    // The header steps with ⌘← and ⌘→ from the menu; Live mode has the buttons.
+    let mut rt = window(|s| s.live = true);
     let first = rt.state.rig.name.clone();
-    tap(&mut rt, "next");
+    tap(&mut rt, "live-next");
     let second = rt.state.rig.name.clone();
     assert_ne!(first, second);
     assert_eq!(catalog().tone_named(&second), Some(catalog().playable()[1]));
-    tap(&mut rt, "prev");
+    tap(&mut rt, "live-prev");
     assert_eq!(rt.state.rig.name, first);
 }
 

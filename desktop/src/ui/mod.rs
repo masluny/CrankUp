@@ -113,19 +113,8 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let fav_key = s.current_favorite_key();
     let fav = s.is_favorite(&fav_key);
     let dirty = s.dirty;
-    let name = col().key("preset-name").items_center().gap(1.0).px(if compact { 10.0 } else { 16.0 }).py(4.0).min_w(if compact { 150.0 } else { 220.0 }).g2(6.0).cursor(rune::Cursor::Pointer)
-        .hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.09))
-        .child(row().gap(6.0).items_center()
-            .child(caps(&s.origin(), p.ink3))
-            .child(if dirty { el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Unsaved changes") } else { el().size(0.0, 6.0) }))
-        .child(text(s.sound_name()).font(rune::TextStyle::new(15.0, 600.0).tracking(-0.15)).color(p.ink).truncate().max_w(if compact { 200.0 } else { 380.0 }))
-        .help("Browse presets (⌘P)")
-        .role("button").label("Browse presets").focusable(true)
-        .on_press(|s: &mut State| s.open_browser());
-    let center = row().key("navigator").items_center().gap(4.0)
-        .child(round_icon("prev", &icons::CHEVRON_LEFT, "Previous preset (⌘←)", p, |s: &mut State, _| s.step(-1)))
-        .child(name)
-        .child(round_icon("next", &icons::CHEVRON_RIGHT, "Next preset (⌘→)", p, |s: &mut State, _| s.step(1)))
+    let center = row().key("navigator").items_center().gap(6.0)
+        .child(preset_picker(s, p, compact, if compact { 240.0 } else if window_w >= 1500.0 { 380.0 } else { 330.0 }))
         .child(icon_toggle("favorite", if fav { &icons::STAR_FILLED } else { &icons::STAR }, fav,
             if fav { "Remove from favourites (⌘D)" } else { "Add to favourites (⌘D): MIDI program changes pick favourites" }, p,
             move |s: &mut State, _| { let k = s.current_favorite_key(); s.toggle_favorite(&k) }));
@@ -153,7 +142,7 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let can_undo = s.can_undo();
     let can_redo = s.can_redo();
     let monitor = monitor_button(s, p, compact);
-    let right = row().key("header-right").grow(1.0).items_center().justify_end().gap(if compact { 4.0 } else { 8.0 }).pr(14.0)
+    let right = row().key("header-right").grow(1.0).items_center().justify_end().gap(if compact { 4.0 } else { 8.0 }).pl(12.0).pr(14.0)
         .child(icon_button("undo", &icons::UNDO, "Undo (⌘Z)", p, |s: &mut State, _| s.undo()).disabled(!can_undo).opacity(if can_undo { 1.0 } else { 0.35 }))
         .child(icon_button("redo", &icons::REDO, "Redo (⇧⌘Z)", p, |s: &mut State, _| s.redo()).disabled(!can_redo).opacity(if can_redo { 1.0 } else { 0.35 }))
         .child(divider_v(p))
@@ -166,19 +155,49 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
         .child(right)
 }
 
-/// The one button that starts the sound: off, it invites; on, it glows and reads the latency.
+/// The preset in the middle of the header, drawn as a field that opens the library: the
+/// library's icon, where the preset comes from over its name, and a chevron that says it opens.
+fn preset_picker(s: &State, p: &Pal, compact: bool, width: f32) -> El {
+    let name = s.sound_name();
+    let dirty = s.dirty;
+    let tile = row().size(28.0, 28.0).center().g2(6.0).fill(p.well).border(1.0, p.line)
+        .child(icon(&icons::PRESETS, 14.0).color(p.ink2));
+    let titles = col().grow(1.0).min_w(0.0).gap(2.0)
+        .child(row().gap(6.0).items_center()
+            .child(caps(&s.origin(), p.ink3).truncate())
+            .child(if dirty { el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Unsaved changes") } else { el().size(0.0, 6.0) }))
+        .child(text(name.clone()).font(rune::TextStyle::new(15.0, 600.0).tracking(-0.15)).color(p.ink).truncate());
+    // Narrow windows keep the chevron and drop the word.
+    let mut opens = row().h(28.0).pl(10.0).gap(6.0).items_center().border_sides([0.0, 0.0, 0.0, 1.0], p.line);
+    if !compact { opens = opens.child(text("Browse").font(rune::TextStyle::new(12.0, 500.0)).color(p.ink2)); }
+    let opens = opens.child(icon(&icons::CHEVRON_DOWN, 12.0).color(p.ink2));
+    row().key("preset-name").w(width).h(40.0).pl(6.0).pr(10.0).gap(10.0).items_center().g2(8.0)
+        .fill(p.raised).border(1.0, p.line).cursor(rune::Cursor::Pointer)
+        .hover(p.ink.alpha(0.04)).press(p.ink.alpha(0.08))
+        .role("button").label(format!("Preset: {name}. Browse presets")).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
+        .help("Browse and load presets (⌘P). Step through them with ⌘← and ⌘→")
+        .child(tile)
+        .child(titles)
+        .child(opens)
+        .on_press(|s: &mut State| s.open_browser())
+}
+
+/// The one button that starts the sound: off, it invites; on, it lights and reads the latency.
 fn monitor_button(s: &State, p: &Pal, compact: bool) -> El {
     let on = s.audio.running;
-    let label = if on && !compact { format!("LIVE  {:.1} ms", s.audio.latency_ms) } else if on { "LIVE".into() } else { "MONITOR".into() };
-    let mut b = row().key("monitor").h(30.0).px(12.0).gap(8.0).items_center().g2(6.0).cursor(rune::Cursor::Pointer)
-        .role("switch").label("Monitoring").checked(on).focusable(true)
-        .child(led(on, p))
-        .child(text(label).font(mono(11.5, 600.0)).color(p.ink))
-        .help(if on { "Stop monitoring (⌘R)" } else { "Start monitoring: play through the chain (⌘R)" })
+    let mut b = row().key("monitor").h(40.0).min_w(if compact { 112.0 } else { 136.0 }).px(16.0).gap(10.0).items_center().justify_center()
+        .g2(8.0).cursor(rune::Cursor::Pointer)
+        .role("switch").label("Monitoring").checked(on).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
+        .child(led(on, p).size(9.0, 9.0))
+        .child(text(if on { "LIVE" } else { "MONITOR" }).font(mono(13.0, 650.0)).color(p.ink));
+    if on && !compact {
+        b = b.child(text(format!("{:.1} ms", s.audio.latency_ms)).font(mono(12.0, 500.0)).color(p.ink2));
+    }
+    b = b.help(if on { "Stop monitoring (⌘R)" } else { "Start monitoring: play through the chain (⌘R)" })
         .on_press(|s: &mut State| s.toggle_monitor())
         .motion(rune::tok::motion::SNAPPY);
     b = if on { b.fill(p.on_fill().alpha(0.12)).border(1.0, p.on_fill().alpha(0.6)) } else { b.fill(p.raised).border(1.0, p.line) };
-    b.hover(p.ink.alpha(0.05))
+    b.hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.09))
 }
 
 /// A message across the bottom of the window: an error, or a device that is not plugged in.

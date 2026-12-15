@@ -9,6 +9,7 @@ Versions up to 2.2.0 were released as Copperline.
 - The selected effect is a **device panel**: its logo and name, a graph of what it does drawn from its settings (transfer curve for gates, compressors and drives, response for EQs and filters, echoes, reverb decay, LFO, scale and voices for pitch effects), its plug-in style dials at one size, and a line saying what it does.
 - Effect logos are fine line glyphs in their category's colour on a faintly tinted tile, grey while bypassed.
 - A **footswitch deck** under the stage holds scenes A–D as pads, tempo with tap and click, the engine readout and bypass; the tuner, looper, recorder and Live mode are in the header.
+- The preset sits in the middle of the header as one wide field that opens the browser: the library icon, where the preset comes from over its name, and Browse with a chevron. Step through presets with ⌘← and ⌘→. The Monitor button beside it is larger.
 - A studio tool's look: neutral surfaces and hairlines, colour only for values, state and fine category marks, numbers in tabular mono, plug-in style dials, and every rounded corner on the continuous (G2) curve.
 - A new **preset browser** (sources down the side, search, effect filters, cards), **settings** with a gallery of the 41 numbered themes, and a new **Live mode**.
 - `--selftest`, headless scenes of every screen, and interface tests that press and drag on the real view.
