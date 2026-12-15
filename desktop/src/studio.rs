@@ -103,6 +103,10 @@ pub struct State {
     /// The description being written, when saving or for a preset in My Presets.
     pub desc_edit: TextEdit,
     pub picker_query: TextEdit,
+    /// An audio problem closed from the window, hidden while it lasts; and the problem on screen
+    /// with the time it appeared.
+    pub hidden_problem: Option<String>,
+    problem_seen: Option<(String, f64)>,
     /// The dial whose value is being typed in, and the text so far.
     pub entry: Option<Entry>,
     pub entry_edit: TextEdit,
@@ -186,6 +190,8 @@ impl State {
             name_edit: TextEdit::new(""),
             desc_edit: TextEdit::new(""),
             picker_query: TextEdit::new(""),
+            hidden_problem: None,
+            problem_seen: None,
             entry: None,
             entry_edit: TextEdit::new(""),
             dragging: None,
@@ -396,6 +402,29 @@ impl State {
         let Some(e) = self.entry.take() else { return };
         self.entry_edit.focused = false;
         tx.focus(self.dial_key(e), false);
+    }
+    /// The audio problem the window shows, if any: not one closed by hand.
+    pub fn shown_problem(&self) -> Option<String> {
+        self.audio.problem.clone().filter(|m| self.hidden_problem.as_ref() != Some(m))
+    }
+    /// Closes the window's notice: a message of the app's, or the audio problem (until it changes).
+    pub fn dismiss_notice(&mut self) {
+        if self.notice.take().is_none() { self.hidden_problem = self.audio.problem.clone(); }
+    }
+    /// The note that a stand-in plays for a missing device is news, not an error: it closes
+    /// itself after ten seconds (Settings › Audio still says so). A problem that clears forgets
+    /// it was closed, so it shows again if it comes back.
+    pub fn age_problem(&mut self, now: f64) -> bool {
+        let current = self.audio.problem.clone();
+        if self.problem_seen.as_ref().map(|(m, _)| m) != current.as_ref() {
+            self.problem_seen = current.clone().map(|m| (m, now));
+            if current.is_none() { self.hidden_problem = None; }
+        }
+        let Some((message, since)) = &self.problem_seen else { return false };
+        if self.hidden_problem.as_ref() == Some(message) || self.audio.stand_in().as_ref() != Some(message) { return false; }
+        if now - since < 10.0 { return false; }
+        self.hidden_problem = Some(message.clone());
+        true
     }
     /// A click away from the field sets what it holds, or drops text that is not a value.
     pub fn entry_blurred(&mut self) -> bool {
@@ -879,6 +908,7 @@ impl State {
     /// something it shows has changed.
     pub fn poll(&mut self, now: f64, tx: &mut Tx) -> bool {
         let mut changed = self.entry_blurred();
+        changed |= self.age_problem(now);
         if let Some(granted) = self.mic.take() {
             changed = true;
             if granted { self.audio.start(&self.rig, self.bypass); } else { self.notice = Some(DENIED.into()); }

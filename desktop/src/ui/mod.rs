@@ -42,8 +42,11 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let mut layer: Vec<El> = Vec::new();
     let body = if s.live { live::view(s, &p) } else { desk(s, &p, inset, stage, window_w) };
     sheets::build(s, &p, &mut layer);
-    if let Some(message) = s.notice.clone().or_else(|| if s.live { None } else { s.audio.problem.clone() }) {
-        layer.push(notice(message, s.notice.is_some(), &p));
+    let problem = if s.live { None } else { s.shown_problem() };
+    // A missing device is news, drawn quietly; anything else is an error.
+    let news = s.notice.is_none() && problem.is_some() && problem == s.audio.stand_in();
+    if let Some(message) = s.notice.clone().or(problem) {
+        layer.push(notice(message, news, &p));
     }
     let mut root = col().key("root").w_full().h_full().fill(p.bg);
     if p.glow {
@@ -202,16 +205,16 @@ fn monitor_button(s: &State, p: &Pal, compact: bool) -> El {
     b.hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.09))
 }
 
-/// A message across the bottom of the window: an error, or a device that is not plugged in.
-fn notice(message: String, closable: bool, p: &Pal) -> El {
-    let mut card = row().key("notice").max_w(640.0).gap(12.0).items_center().px(16.0).py(12.0).g2(8.0)
-        .fill(p.raised).border(1.0, p.clip.alpha(0.6)).shadow(4.0, 14.0, p.shadow.alpha(0.2)).role("alert")
-        .child(el().size(7.0, 7.0).radius(3.5).fill(p.clip))
+/// A message across the bottom of the window, with a button that closes it: an error in red,
+/// or news (a device that is not plugged in) in the accent.
+fn notice(message: String, news: bool, p: &Pal) -> El {
+    let mark = if news { p.accent } else { p.clip };
+    let card = row().key("notice").max_w(640.0).gap(12.0).items_center().pl(16.0).pr(8.0).py(10.0).g2(8.0)
+        .fill(p.raised).border(1.0, mark.alpha(0.6)).shadow(4.0, 14.0, p.shadow.alpha(0.2)).role(if news { "status" } else { "alert" })
+        .child(el().size(7.0, 7.0).radius(3.5).fill(mark))
         .child(text(message).font(rune::TextStyle::new(13.0, 450.0).lh(18.0)).color(p.ink).wrap().grow(1.0).shrink())
+        .child(icon_button("notice-close", &icons::CLOSE, "Close", p, |s: &mut State, _| s.dismiss_notice()))
         .transition(rune::Transition::offset(0.0, 20.0).combined(rune::Transition::opacity()));
-    if closable {
-        card = card.child(icon_button("notice-close", &icons::CLOSE, "Dismiss", p, |s: &mut State, _| s.notice = None).size(26.0, 26.0));
-    }
     row().key("notice-layer").pin(Some(16.0), None, Some(16.0), Some(26.0)).justify_center().child(card)
 }
 

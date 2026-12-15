@@ -260,3 +260,31 @@ fn a_card_chain_shows_what_fits_on_two_lines_and_counts_the_rest() {
     assert!(shown > 3 && shown < 24, "{shown}");
     assert!(chain_fits(&long_chain, 218.0, 1) < shown, "one line holds fewer");
 }
+
+#[test]
+fn an_audio_problem_closes_and_a_missing_device_note_closes_itself() {
+    let mut rt = window(|s| s.audio.problem = Some("The audio device stopped.".into()));
+    assert!(rt.find("notice").is_some());
+    tap(&mut rt, "notice-close");
+    assert!(rt.find("notice").is_none(), "closed by hand");
+    rt.update(|s, _| s.audio.problem = Some("Choose an audio output in the settings.".into()));
+    settle(&mut rt);
+    assert!(rt.find("notice").is_some(), "a new problem shows again");
+
+    // A saved interface that is not plugged in: news, gone after ten seconds.
+    rt.update(|s, _| {
+        s.audio.choice.input_uid = "AppleUSBAudioEngine:Nowhere:1".into();
+        s.audio.choice.input_name = Some("Practice Interface".into());
+        s.audio.problem = s.audio.stand_in();
+        s.age_problem(100.0);
+    });
+    settle(&mut rt);
+    assert!(rt.state.audio.problem.as_deref().is_some_and(|m| m.starts_with("Practice Interface is not connected")));
+    assert!(rt.find("notice").is_some());
+    rt.update(|s, _| { s.age_problem(105.0); });
+    settle(&mut rt);
+    assert!(rt.find("notice").is_some(), "still there after five seconds");
+    rt.update(|s, _| { s.age_problem(110.5); });
+    settle(&mut rt);
+    assert!(rt.find("notice").is_none(), "gone after ten");
+}

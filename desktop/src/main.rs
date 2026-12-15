@@ -199,6 +199,12 @@ const SCENES: &[(&str, fn(&mut State))] = &[
     ("browser-mine", |s| { main_scene(s); my_presets(s); s.browser.source = Source::Mine; s.sheet = Some(Sheet::Browser); }),
     ("browser-all", |s| { main_scene(s); my_presets(s); s.browser.source = Source::All; s.sheet = Some(Sheet::Browser); }),
     ("describe", |s| { main_scene(s); my_presets(s); let p = s.library.items[0].path.clone(); s.ask_description(&p); }),
+    ("missing", |s| {
+        main_scene(s);
+        s.audio.choice.input_uid = "AppleUSBAudioEngine:Nowhere:1".into();
+        s.audio.choice.input_name = Some("Scarlett Solo USB".into());
+        s.audio.problem = s.audio.stand_in();
+    }),
     ("settings", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Audio)); }),
     ("look", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Look)); }),
     ("midi", |s| { main_scene(s); s.sheet = Some(Sheet::Settings(SettingsTab::Midi)); }),
