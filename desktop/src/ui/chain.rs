@@ -14,7 +14,7 @@ use crate::ui::parts::*;
 
 pub const WIDTH: f32 = 288.0;
 const GUTTER: f32 = 30.0;
-const ROW: f32 = 46.0;
+pub const ROW: f32 = 46.0;
 const IO: f32 = 94.0;
 /// The meters' width: the column, less its padding, the line's gutter and the right margin.
 pub const METER_W: f32 = WIDTH - 2.0 * 8.0 - GUTTER - 14.0;

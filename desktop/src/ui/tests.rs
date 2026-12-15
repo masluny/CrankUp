@@ -98,7 +98,7 @@ fn dragging_a_dial_up_raises_it_and_undo_puts_it_back() {
 fn dragging_an_effect_down_moves_it_in_the_chain() {
     let mut rt = window(|s| { s.replace_all(chain(&[0, 2, 18, 4]), None); });
     let id = rt.state.rig.pedals[0].id;
-    drag(&mut rt, &format!("fx-{id}"), 0.0, 62.0 * 2.0);
+    drag(&mut rt, &format!("fx-{id}"), 0.0, crate::ui::chain::ROW * 2.0);
     let order: Vec<usize> = rt.state.rig.pedals.iter().map(|p| p.kind).collect();
     assert_eq!(order, vec![2, 18, 0, 4]);
     assert_eq!(rt.state.selected, Some(2));
