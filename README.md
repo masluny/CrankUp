@@ -110,39 +110,39 @@ The [user guide](docs/GUIDE.md) covers:
 
 | | Effect | What it does |
 | :---: | --- | --- |
-| <img src="docs/effects/noise-gate.png" width="28"> | **Noise Gate** | Silences hiss and hum between phrases |
-| <img src="docs/effects/compressor.png" width="28"> | **Compressor** | Evens out picking dynamics with stereo-linked detection |
-| <img src="docs/effects/studio-compressor.png" width="28"> | **Studio Compressor** | Soft knee, attack, release and a Mix control for parallel compression |
-| <img src="docs/effects/auto-swell.png" width="28"> | **Auto Swell** | Fades every new note in, like a violin bow |
-| <img src="docs/effects/auto-wah.png" width="28"> | **Auto-Wah** | Resonant filter driven by your picking, from envelope filter to nasal wah |
-| <img src="docs/effects/wah-pedal.png" width="28"> | **Wah Pedal** | A classic wah from 350 Hz to 2.2 kHz; map Position to an expression pedal |
-| <img src="docs/effects/octaver.png" width="28"> | **Octaver** | Analog-style divider one and two octaves down, plus a rectified octave up |
-| <img src="docs/effects/pitch-shifter.png" width="28"> | **Pitch Shifter** | Up to two octaves either way; Detune spreads a doubled guitar across the stereo field |
-| <img src="docs/effects/clean-boost.png" width="28"> | **Clean Boost** | Transparent level boost with bass and treble shelves |
-| <img src="docs/effects/overdrive.png" width="28"> | **Overdrive** | Asymmetric drive, or a boost in front of the amp |
-| <img src="docs/effects/distortion.png" width="28"> | **Distortion** | Op-amp gain stage into silicon diodes. **Tight** cuts the lows before the gain for articulate palm mutes |
-| <img src="docs/effects/fuzz.png" width="28"> | **Fuzz** | Two cascaded diode stages with the classic scooped tone stack and a mid control |
-| <img src="docs/effects/amp-head.png" width="28"> | **Amp Head** | Two-stage amplifier with gain and tone controls |
-| <img src="docs/effects/tube-amp.png" width="28"> | **Tube Amp** | Seven voicings (Clean, Chime, Crunch, Drive, Lead, Modern, Metal), up to three oversampled triode stages, bass, middle, treble, presence and a sagging power stage, level matched across Gain |
-| <img src="docs/effects/cabinet.png" width="28"> | **Cabinet** | Five built-in speakers (4×12 Classic and Modern, 2×12 Open, 1×12 Combo, 4×10 Vintage) and three microphones, or your own WAV impulse, through zero-latency partitioned convolution |
-| <img src="docs/effects/three-band-eq.png" width="28"> | **Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
-| <img src="docs/effects/parametric-eq.png" width="28"> | **Parametric EQ** | Low cut, low shelf, two sweepable bells, high shelf and high cut, drawn over the live spectrum |
-| <img src="docs/effects/graphic-eq.png" width="28"> | **Graphic EQ** | Seven octave bands from 100 Hz to 6.4 kHz on sliders |
-| <img src="docs/effects/harmonizer.png" width="28"> | **Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
-| <img src="docs/effects/stereo-chorus.png" width="28"> | **Stereo Chorus** | Two modulated delays with a phase offset between channels |
-| <img src="docs/effects/phaser.png" width="28"> | **Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
-| <img src="docs/effects/flanger.png" width="28"> | **Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
-| <img src="docs/effects/lamp-vibe.png" width="28"> | **Lamp Vibe** | Photocell phase stages driven by a modelled light bulb: chorus at half mix, vibrato at full |
-| <img src="docs/effects/rotary-speaker.png" width="28"> | **Rotary Speaker** | Horn and drum with their own inertia, Doppler shift and two microphones; Slow and Fast |
-| <img src="docs/effects/tremolo.png" width="28"> | **Tremolo** | Smooth volume modulation |
-| <img src="docs/effects/bit-crusher.png" width="28"> | **Bit Crusher** | Word-length and sample-rate reduction with a tone filter |
-| <img src="docs/effects/volume-pedal.png" width="28"> | **Volume Pedal** | Audio-taper volume for swells by hand or expression pedal |
-| <img src="docs/effects/tape-echo.png" width="28"> | **Tape Echo** | Echo whose repeats grow darker |
-| <img src="docs/effects/digital-delay.png" width="28"> | **Digital Delay** | Up to 2 s, synced to the tempo as a note value, in Digital, Analog, Tape, Ping-Pong and Reverse modes. The repeats ring out when you switch it off |
-| <img src="docs/effects/room-reverb.png" width="28"> | **Room Reverb** | Stereo room reverb |
-| <img src="docs/effects/plate-reverb.png" width="28"> | **Plate Reverb** | Dense modulated plate with pre-delay and a low cut. The tail rings out when you switch it off |
-| <img src="docs/effects/hall-reverb.png" width="28"> | **Hall Reverb** | Eight-line feedback network with modulation, up to 20 s, and Shimmer that adds a rising octave |
-| <img src="docs/effects/spring-reverb.png" width="28"> | **Spring Reverb** | Two dispersive springs for surf drip and amp-tank bounce |
+| <img src="docs/effects/noise-gate.svg" width="44"> | **Noise Gate** | Silences hiss and hum between phrases |
+| <img src="docs/effects/compressor.svg" width="44"> | **Compressor** | Evens out picking dynamics with stereo-linked detection |
+| <img src="docs/effects/studio-compressor.svg" width="44"> | **Studio Compressor** | Soft knee, attack, release and a Mix control for parallel compression |
+| <img src="docs/effects/auto-swell.svg" width="44"> | **Auto Swell** | Fades every new note in, like a violin bow |
+| <img src="docs/effects/auto-wah.svg" width="44"> | **Auto-Wah** | Resonant filter driven by your picking, from envelope filter to nasal wah |
+| <img src="docs/effects/wah-pedal.svg" width="44"> | **Wah Pedal** | A classic wah from 350 Hz to 2.2 kHz; map Position to an expression pedal |
+| <img src="docs/effects/octaver.svg" width="44"> | **Octaver** | Analog-style divider one and two octaves down, plus a rectified octave up |
+| <img src="docs/effects/pitch-shifter.svg" width="44"> | **Pitch Shifter** | Up to two octaves either way; Detune spreads a doubled guitar across the stereo field |
+| <img src="docs/effects/clean-boost.svg" width="44"> | **Clean Boost** | Transparent level boost with bass and treble shelves |
+| <img src="docs/effects/overdrive.svg" width="44"> | **Overdrive** | Asymmetric drive, or a boost in front of the amp |
+| <img src="docs/effects/distortion.svg" width="44"> | **Distortion** | Op-amp gain stage into silicon diodes. **Tight** cuts the lows before the gain for articulate palm mutes |
+| <img src="docs/effects/fuzz.svg" width="44"> | **Fuzz** | Two cascaded diode stages with the classic scooped tone stack and a mid control |
+| <img src="docs/effects/amp-head.svg" width="44"> | **Amp Head** | Two-stage amplifier with gain and tone controls |
+| <img src="docs/effects/tube-amp.svg" width="44"> | **Tube Amp** | Seven voicings (Clean, Chime, Crunch, Drive, Lead, Modern, Metal), up to three oversampled triode stages, bass, middle, treble, presence and a sagging power stage, level matched across Gain |
+| <img src="docs/effects/cabinet.svg" width="44"> | **Cabinet** | Five built-in speakers (4×12 Classic and Modern, 2×12 Open, 1×12 Combo, 4×10 Vintage) and three microphones, or your own WAV impulse, through zero-latency partitioned convolution |
+| <img src="docs/effects/three-band-eq.svg" width="44"> | **Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
+| <img src="docs/effects/parametric-eq.svg" width="44"> | **Parametric EQ** | Low cut, low shelf, two sweepable bells, high shelf and high cut, drawn over the live spectrum |
+| <img src="docs/effects/graphic-eq.svg" width="44"> | **Graphic EQ** | Seven octave bands from 100 Hz to 6.4 kHz on sliders |
+| <img src="docs/effects/harmonizer.svg" width="44"> | **Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
+| <img src="docs/effects/stereo-chorus.svg" width="44"> | **Stereo Chorus** | Two modulated delays with a phase offset between channels |
+| <img src="docs/effects/phaser.svg" width="44"> | **Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
+| <img src="docs/effects/flanger.svg" width="44"> | **Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
+| <img src="docs/effects/lamp-vibe.svg" width="44"> | **Lamp Vibe** | Photocell phase stages driven by a modelled light bulb: chorus at half mix, vibrato at full |
+| <img src="docs/effects/rotary-speaker.svg" width="44"> | **Rotary Speaker** | Horn and drum with their own inertia, Doppler shift and two microphones; Slow and Fast |
+| <img src="docs/effects/tremolo.svg" width="44"> | **Tremolo** | Smooth volume modulation |
+| <img src="docs/effects/bit-crusher.svg" width="44"> | **Bit Crusher** | Word-length and sample-rate reduction with a tone filter |
+| <img src="docs/effects/volume-pedal.svg" width="44"> | **Volume Pedal** | Audio-taper volume for swells by hand or expression pedal |
+| <img src="docs/effects/tape-echo.svg" width="44"> | **Tape Echo** | Echo whose repeats grow darker |
+| <img src="docs/effects/digital-delay.svg" width="44"> | **Digital Delay** | Up to 2 s, synced to the tempo as a note value, in Digital, Analog, Tape, Ping-Pong and Reverse modes. The repeats ring out when you switch it off |
+| <img src="docs/effects/room-reverb.svg" width="44"> | **Room Reverb** | Stereo room reverb |
+| <img src="docs/effects/plate-reverb.svg" width="44"> | **Plate Reverb** | Dense modulated plate with pre-delay and a low cut. The tail rings out when you switch it off |
+| <img src="docs/effects/hall-reverb.svg" width="44"> | **Hall Reverb** | Eight-line feedback network with modulation, up to 20 s, and Shimmer that adds a rising octave |
+| <img src="docs/effects/spring-reverb.svg" width="44"> | **Spring Reverb** | Two dispersive springs for surf drip and amp-tank bounce |
 
 ## Under the hood
 
