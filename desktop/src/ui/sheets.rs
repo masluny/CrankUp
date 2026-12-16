@@ -11,7 +11,8 @@ use crate::theme::Pal;
 use crate::ui::parts::*;
 use crate::ui::{browser, icons, settings};
 
-pub fn build(s: &State, p: &Pal, grid_w: f32, layer: &mut Vec<El>) {
+/// `band`: the height of a title bar drawn over the window's top (Windows), which a sheet stays under.
+pub fn build(s: &State, p: &Pal, grid_w: f32, band: f32, layer: &mut Vec<El>) {
     let Some(sheet) = &s.sheet else { return };
     let (key, width, card) = match sheet {
         Sheet::Browser => ("browser", 1180.0, browser::sheet(s, p, grid_w)),
@@ -33,7 +34,7 @@ pub fn build(s: &State, p: &Pal, grid_w: f32, layer: &mut Vec<El>) {
         .fill(p.panel).border(1.0, p.line).g2(12.0).shadow(8.0, 28.0, Color::BLACK.alpha(0.28))
         .modal(true, |s: &mut State| s.close_sheet())
         .transition(rune::Transition::scale(0.96).combined(rune::Transition::opacity()));
-    layer.push(col().key(format!("{key}-layer")).absolute(0.0, 0.0).w_full().h_full().padding(28.0).center().child(panel));
+    layer.push(col().key(format!("{key}-layer")).absolute(0.0, 0.0).w_full().h_full().padding(28.0).pt(28.0f32.max(band + 10.0)).center().child(panel));
 }
 
 /// A sheet's title row with a close button.

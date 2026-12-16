@@ -36,8 +36,10 @@ pub const BAR: f32 = 38.0;
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let p = Pal::new(s.theme, s.appearance, cx.system_dark());
     let inset = cx.titlebar_inset();
-    // Windows: the window's own buttons sit over the header's right end.
-    let trailing = cx.chrome_insets().trailing;
+    // Windows: the window's own buttons sit over the header's right end, and sheets open below
+    // the title bar, so those buttons never cover a sheet's.
+    let chrome = cx.chrome_insets();
+    let trailing = chrome.trailing;
     // The stage's size from the last frame, so the dials fit it.
     let stage = cx.layout_size("stage").unwrap_or([1000.0, 600.0]);
     let window_w = cx.layout_size("root").map_or(1360.0, |w| w[0]);
@@ -45,7 +47,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let body = if s.live { live::view(s, &p, trailing) } else { desk(s, &p, inset, trailing, stage, window_w) };
     // The width the preset cards share: as laid out last frame, else as the window allows.
     let grid_w = cx.layout_size("browser-grid").map_or((window_w - 56.0).min(1180.0) - 236.0 - 40.0, |g| g[0]);
-    sheets::build(s, &p, grid_w, &mut layer);
+    sheets::build(s, &p, grid_w, chrome.height, &mut layer);
     let problem = if s.live { None } else { s.shown_problem() };
     // A missing device is news, drawn quietly; anything else is an error.
     let news = s.notice.is_none() && problem.is_some() && problem == s.audio.stand_in();
