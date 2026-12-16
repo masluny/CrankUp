@@ -35,10 +35,10 @@ pub const BAR: f32 = 38.0;
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let p = Pal::new(s.theme, s.appearance, cx.system_dark());
-    let inset = cx.titlebar_inset();
     // Windows: the window's own buttons sit over the header's right end, and sheets open below
-    // the title bar, so those buttons never cover a sheet's.
+    // the title bar, so those buttons never cover a sheet's. macOS: the traffic lights' room.
     let chrome = cx.chrome_insets();
+    let inset = if cfg!(windows) { chrome.leading } else { cx.titlebar_inset() };
     let trailing = chrome.trailing;
     // The stage's size from the last frame, so the dials fit it.
     let stage = cx.layout_size("stage").unwrap_or([1000.0, 600.0]);
