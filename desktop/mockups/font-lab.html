@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CrankUp · Font lab</title>
+<title>CrankUp · Design lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
@@ -12,13 +12,13 @@
   --bg:#ECE8E0;--panel:#F8F6F1;--raised:#FFFFFF;--well:#E4DFD5;--line:#D6D0C4;
   --ink:#1C1B19;--ink2:#5F5B53;--ink3:#9C968A;--accent:#0C7F79;--accent-soft:#D4ECE9;
   --clip:#D3301F;--disc:#F8F6F1;--disc-edge:#CFC8BB;--knob:#FFFFFF;--meter:#1C1B19;
-  --tile-a:16%;--tile-b:50%;--glyph-mix:45%;--desk:#D9D4CA;--shadow:0 30px 80px rgba(28,27,25,.18),0 2px 8px rgba(28,27,25,.08);
+  --tile-a:16%;--tile-b:50%;--glyph-mix:45%;--edge-mix:35%;--desk:#D9D4CA;--shadow:0 30px 80px rgba(28,27,25,.18),0 2px 8px rgba(28,27,25,.08);
 }
 [data-theme=studio]{
   --bg:#15171A;--panel:#1C1F23;--raised:#262A30;--well:#2A2E34;--line:#33383F;
   --ink:#ECEEF1;--ink2:#A3A9B2;--ink3:#6C737D;--accent:#FF8A3D;--accent-soft:#3A2618;
   --clip:#FF4D4D;--disc:#2B3037;--disc-edge:#454C55;--knob:#F3F4F6;--meter:#ECEEF1;
-  --tile-a:12%;--tile-b:32%;--glyph-mix:0%;--desk:#0B0C0E;--shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);
+  --tile-a:12%;--tile-b:32%;--glyph-mix:0%;--edge-mix:0%;--desk:#0B0C0E;--shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,10 +38,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #view{position:relative;overflow:hidden}
 #view.actual{overflow:auto}
 #holder{position:absolute;left:0;top:0;transform-origin:0 0}
-#app{position:relative;width:1440px;height:900px;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);
+#holder.four{display:grid;grid-template-columns:1440px 1440px;gap:40px 48px}
+.cap{display:flex;align-items:center;gap:12px;margin-bottom:14px;font:650 26px/1 -apple-system,system-ui,sans-serif;color:var(--ink)}
+.cap .key{font:700 20px ui-monospace,Menlo,monospace;color:var(--accent);border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);padding:2px 9px;border-radius:8px}
+.cap .d{font-weight:450;font-size:20px;color:var(--ink3)}
+.logo{display:flex;align-items:center;justify-content:center;flex:none;position:relative;color:color-mix(in srgb,var(--c),var(--ink) var(--glyph-mix))}
+.logo svg{display:block;overflow:visible}
+.app{position:relative;width:1440px;height:900px;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);
   font-family:var(--ui);color:var(--ink)}
-#app .t{font-family:var(--ui);line-height:1.2;white-space:nowrap}
-#app .m{font-family:var(--num);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.app .t{font-family:var(--ui);line-height:1.2;white-space:nowrap}
+.app .m{font-family:var(--num);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 
 .abs{position:absolute}
 .row{display:flex;align-items:center}
@@ -113,12 +119,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </head>
 <body data-theme="paper">
 
-<main id="view"><div id="holder"><div id="app"></div></div><div id="badge"></div></main>
+<main id="view"><div id="holder"></div><div id="badge"></div></main>
 
 <aside id="lab">
   <div class="sec">
-    <h1>Font lab</h1>
-    <div class="sub">CrankUp · main screen · 100 typefaces</div>
+    <h1>Design lab</h1>
+    <div class="sub">CrankUp · main screen · 100 typefaces · effect logo styles</div>
     <div class="sub" id="note" style="margin-top:4px;color:var(--clip)" hidden></div>
   </div>
   <div class="sec">
@@ -126,6 +132,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div class="seg g2 grow" id="themeSeg"><button class="g2" data-v="paper">Paper</button><button class="g2" data-v="studio">Studio</button></div>
       <div class="seg g2" id="zoomSeg" style="width:110px"><button class="g2" data-v="fit">Fit</button><button class="g2" data-v="1">1:1</button></div>
     </div>
+  </div>
+  <div class="sec">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="lbl">Effect logos</span>
+      <button class="btn g2" id="four" title="All four styles side by side (C)">Compare E · B · L · J</button></div>
+    <div class="seg g2" id="logoSeg"></div>
   </div>
   <div class="sec">
     <div class="slots">
@@ -144,7 +155,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="row" style="justify-content:space-between"><span class="lbl" id="shortLbl">Shortlist</span>
       <div class="row" style="gap:6px"><button class="btn g2" id="copy">Copy</button><button class="btn g2" id="clear">Clear</button></div></div>
     <div id="short"></div>
-    <div class="kbd">↑ ↓ font · S shortlist · N text/numbers · T theme · H hide panel · R app fonts</div>
+    <div class="kbd">↑ ↓ font · S shortlist · N text/numbers · T theme · L logos · C compare · H hide panel · R app fonts</div>
   </div>
 </aside>
 <div id="toast"></div>
@@ -218,7 +229,7 @@ function load(f){
 const css = f => f.src==="Google" ? `"${f.name}"` : f.css;
 
 /* ======================= State ======================= */
-const DEF = {theme:"paper",zoom:"fit",slot:"text",text:"Nunito",num:"SF Mono",same:false,fs:100,wd:0,cat:"All",q:"",stars:[]};
+const DEF = {logo:"A",four:false,theme:"paper",zoom:"fit",slot:"text",text:"Nunito",num:"SF Mono",same:false,fs:100,wd:0,cat:"All",q:"",stars:[]};
 const store = (()=>{ try{ const t="__t"; localStorage.setItem(t,t); localStorage.removeItem(t); return localStorage; }catch{ return null; } })();
 let S = Object.assign({}, DEF, JSON.parse(store?.getItem("crankup-font-lab")||"{}"));
 const save = () => store?.setItem("crankup-font-lab", JSON.stringify(S));
@@ -264,7 +275,21 @@ const DIALS = [
 const T = (s,size,w,col="ink",tr=0,extra="") => `<span class="t ${extra}" style="font-size:calc(${size}px*var(--fs));font-weight:calc(${w} + var(--wd));letter-spacing:${tr}px;color:var(--${col})">${s}</span>`;
 const M = (s,size,w,col="ink",tr=0,extra="") => `<span class="m ${extra}" style="font-size:calc(${size}px*var(--fs));font-weight:calc(${w} + var(--wd));letter-spacing:${tr}px;color:var(--${col})">${s}</span>`;
 const CAPS = (s,col="ink3",size=10,tr=.9) => T(s.toUpperCase(),size,600,col,tr);
-const tile = (f,size) => `<div class="tile g2" style="--c:${f.c};width:${size}px;height:${size}px;--r:${Math.round(size*.24)}">${svg(fx(f.d),Math.round(size*.62))}</div>`;
+/* Effect logo styles (effect-logos.html): A is what the app draws now. */
+const edge = a => `color-mix(in srgb, color-mix(in srgb, var(--c), var(--ink) var(--edge-mix)) ${a}%, transparent)`;
+const gl = (d,s,w=1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const lbox = (c,s,css,inner,over="") => `<div class="logo g2" style="--c:${c};--r:${Math.round(s*.24)};width:${s}px;height:${s}px;${css}">${inner}${over}</div>`;
+const LOGOS = {
+  A:{t:"Current", d:"tinted tile", f:(f,s)=>lbox(f.c,s,`background:color-mix(in srgb,var(--c) var(--tile-a),transparent);border:1px solid color-mix(in srgb,var(--c) var(--tile-b),transparent)`,gl(f.d,Math.round(s*.62)))},
+  E:{t:"Glyph only", d:"no frame", f:(f,s)=>lbox(f.c,s,``,gl(f.d,Math.round(s*.8),1.9))},
+  B:{t:"Outline", d:"coloured edge", f:(f,s)=>lbox(f.c,s,`border:1.5px solid ${edge(85)}`,gl(f.d,Math.round(s*.62)))},
+  L:{t:"Bold outline", d:"heavier edge", f:(f,s)=>lbox(f.c,s,`border:2px solid ${edge(95)}`,gl(f.d,Math.round(s*.6),2.1))},
+  J:{t:"Frame + dot", d:"grey frame, colour dot", f:(f,s)=>lbox(f.c,s,`border:1px solid var(--line);color:var(--ink2)`,gl(f.d,Math.round(s*.6)),
+     `<i style="position:absolute;right:${s*.1}px;top:${s*.1}px;width:${Math.max(4,s*.16)}px;height:${Math.max(4,s*.16)}px;border-radius:50%;background:${edge(100)}"></i>`)},
+};
+const FOUR = ["E","B","L","J"];
+let LOGO = "A";
+const tile = (f,size) => LOGOS[LOGO].f(f,size);
 
 function knob(d,size=64){
   const c=size/2, tw=Math.min(3.5,Math.max(2,size*.028)), rt=c-7, A=n=>(135+270*Math.min(1,Math.max(0,n)))*Math.PI/180;
@@ -416,8 +441,9 @@ function screen(){
 
 /* ======================= Lab panel ======================= */
 const $ = id => document.getElementById(id);
-const app = $("app");
-app.innerHTML = screen();
+const app = $("holder");
+/* The main screen in logo style `k`. */
+function frame(k){ LOGO=k; return `<div class="app">${screen()}</div>`; }
 
 function visible(){
   const q=S.q.trim().toLowerCase();
@@ -453,6 +479,10 @@ function chips(){
 
 function render(){
   document.body.dataset.theme=S.theme;
+  if(S.four){ app.className="four"; app.innerHTML=FOUR.map(k=>`<div><div class="cap"><span class="key">${k}</span>${LOGOS[k].t}<span class="d">${LOGOS[k].d}</span></div>${frame(k)}</div>`).join(""); }
+  else { app.className=""; app.innerHTML=frame(S.logo); }
+  $("logoSeg").innerHTML=Object.keys(LOGOS).map(k=>`<button class="g2 ${!S.four&&S.logo===k?"on":""}" data-v="${k}" title="${LOGOS[k].t}">${k==="A"?"A · now":k}</button>`).join("");
+  $("four").style.borderColor=S.four?"var(--accent)":""; $("four").style.color=S.four?"var(--accent)":"";
   const tf=BY[S.text], nf=S.same?tf:BY[S.num];
   load(tf); load(nf);
   app.style.setProperty("--ui", `${css(tf)}, system-ui, sans-serif`);
@@ -472,15 +502,15 @@ function render(){
   $("fs").value=S.fs; $("fsO").textContent=S.fs+"%"; $("wd").value=S.wd; $("wdO").textContent=(S.wd>0?"+":"")+S.wd;
   $("shortLbl").textContent=`Shortlist · ${S.stars.length}`;
   $("short").textContent=S.stars.length?S.stars.join(", "):"Star the ones you like (S) and copy the list.";
-  $("badge").textContent=`${String(tf.i+1).padStart(3,"0")} ${S.text}  ·  numbers: ${S.same?S.text:S.num}  ·  ${S.theme==="paper"?"Paper":"Studio"}  ·  H panel`;
+  $("badge").textContent=`${String(tf.i+1).padStart(3,"0")} ${S.text}  ·  numbers: ${S.same?S.text:S.num}  ·  ${S.theme==="paper"?"Paper":"Studio"}  ·  logos ${S.four?"E B L J":S.logo}  ·  H panel`;
   chips(); list(); fit(); save();
 }
 
 function fit(){
   const v=$("view"), h=$("holder");
   if(S.zoom==="fit"){ v.classList.remove("actual");
-    const pad=28, s=Math.min((v.clientWidth-pad*2)/1440,(v.clientHeight-pad*2-24)/900);
-    h.style.transform=`scale(${s})`; h.style.left=`${(v.clientWidth-1440*s)/2}px`; h.style.top=`${Math.max(pad,(v.clientHeight-24-900*s)/2)}px`;
+    const W=h.offsetWidth||1440, H=h.offsetHeight||900, pad=28, s=Math.min((v.clientWidth-pad*2)/W,(v.clientHeight-pad*2-24)/H);
+    h.style.transform=`scale(${s})`; h.style.left=`${(v.clientWidth-W*s)/2}px`; h.style.top=`${Math.max(pad,(v.clientHeight-24-H*s)/2)}px`;
   } else { v.classList.add("actual"); h.style.transform="none"; h.style.left="24px"; h.style.top="24px"; h.style.paddingRight="24px"; h.style.paddingBottom="60px"; }
 }
 new ResizeObserver(fit).observe($("view"));
@@ -497,6 +527,8 @@ $("list").addEventListener("click",e=>{
 });
 $("chips").addEventListener("click",e=>{ const c=e.target.closest("[data-c]"); if(c){ S.cat=c.dataset.c; render(); } });
 $("themeSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.theme=b.dataset.v; render(); } };
+$("logoSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.logo=b.dataset.v; S.four=false; render(); } };
+$("four").onclick=()=>{ S.four=!S.four; render(); };
 $("zoomSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.zoom=b.dataset.v; render(); } };
 $("slotText").onclick=()=>{ S.slot="text"; render(); scrollToCur(); };
 $("slotNum").onclick=e=>{ if(e.target.id==="same"){ S.same=!S.same; } S.slot="num"; render(); scrollToCur(); };
@@ -519,6 +551,8 @@ document.addEventListener("keydown",e=>{
   else if(k==="r"){ Object.assign(S,{text:DEF.text,num:DEF.num,same:false,fs:100,wd:0}); render(); toast("Back to the app's fonts: Nunito + SF Mono"); }
   else if(k==="/"){ e.preventDefault(); if(document.body.classList.contains("bare")){ document.body.classList.remove("bare"); fit(); } $("q").focus(); }
   else if(k==="h"){ document.body.classList.toggle("bare"); fit(); }
+  else if(k==="l"){ const ks=Object.keys(LOGOS); S.logo=ks[(ks.indexOf(S.logo)+1)%ks.length]; S.four=false; render(); }
+  else if(k==="c"){ S.four=!S.four; render(); }
 });
 $("q").value=S.q;
 render(); scrollToCur();
