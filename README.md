@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.png" alt="CrankUp 3.0 on macOS in the Paper and Studio themes, with the Tube Amp selected" width="900">
+  <img src="docs/rune/readme/hero.png" alt="CrankUp Rune in the Paper and Studio themes, with the Tube Amp selected" width="900">
 </p>
 
 ## Why CrankUp
@@ -85,79 +85,77 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Screenshots
 
+Every screenshot here is CrankUp Rune, the interface on this branch.
+
 | Studio | Session | Gold & Rose |
 | :---: | :---: | :---: |
-| <img src="docs/theme-studio.png" alt="Studio theme: graphite with an orange accent"> | <img src="docs/theme-session.png" alt="Session theme: grey panels, an orange accent and green meters"> | <img src="docs/theme-duoGoldRose.png" alt="Gold and Rose dual theme: gold knobs, rose switches"> |
+| <img src="docs/rune/readme/theme-studio.png" alt="Studio theme: graphite with an orange accent"> | <img src="docs/rune/readme/theme-session.png" alt="Session theme: grey panels with an orange accent"> | <img src="docs/rune/readme/theme-duoGoldRose.png" alt="Gold and Rose dual theme"> |
 
-| Studio · a preset in each scene | Teal & Coral · looper | Session · Live mode |
+| Studio · scenes A–D | Teal & Coral · looper | Session · Live mode |
 | :---: | :---: | :---: |
-| <img src="docs/song-rig.png" alt="Studio theme with a different preset in each scene"> | <img src="docs/looper.png" alt="Teal and Coral theme with the looper overdubbing"> | <img src="docs/live.png" alt="Live mode: the chain as icons joined by lines and four scene buttons named after their presets"> |
+| <img src="docs/rune/readme/scenes.png" alt="Studio theme on scene B, with the scene pads in the footswitch deck"> | <img src="docs/rune/readme/looper.png" alt="Teal and Coral theme with the looper playing two layers"> | <img src="docs/rune/readme/live.png" alt="Live mode: four large scene pads, the chain as effect logos, tempo and the looper"> |
 
-| Aurora | Graphite Cyan | Deep Ocean |
+| Aurora | Graphite Cyan | Deep Ocean · Hall Reverb |
 | :---: | :---: | :---: |
-| <img src="docs/theme-aurora.png" alt="Aurora theme"> | <img src="docs/theme-graphiteCyan.png" alt="Graphite Cyan theme"> | <img src="docs/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb"> |
+| <img src="docs/rune/readme/theme-aurora.png" alt="Aurora theme"> | <img src="docs/rune/readme/theme-graphiteCyan.png" alt="Graphite Cyan theme"> | <img src="docs/rune/readme/hall-ocean.png" alt="Deep Ocean theme with the Hall Reverb's decay graph"> |
 
 | Ivory Teal | Coral Reef | Blue & Orange |
 | :---: | :---: | :---: |
-| <img src="docs/theme-ivoryTeal.png" alt="Ivory Teal theme"> | <img src="docs/theme-reef.png" alt="Coral Reef theme"> | <img src="docs/theme-duoBlueOrange.png" alt="Blue and Orange dual theme"> |
+| <img src="docs/rune/readme/theme-ivoryTeal.png" alt="Ivory Teal theme"> | <img src="docs/rune/readme/theme-reef.png" alt="Coral Reef theme"> | <img src="docs/rune/readme/theme-duoBlueOrange.png" alt="Blue and Orange dual theme"> |
 
 | Parametric EQ over the live spectrum | Graphic EQ | Digital Delay synced to the tempo |
 | :---: | :---: | :---: |
-| <img src="docs/parametric-eq.png" alt="Parametric EQ with its response curve"> | <img src="docs/graphic-eq.png" alt="Graphic EQ with seven band sliders"> | <img src="docs/digital-delay.png" alt="Digital Delay with Sync and five modes"> |
+| <img src="docs/rune/readme/parametric-eq.png" alt="Parametric EQ with its response curve"> | <img src="docs/rune/readme/graphic-eq.png" alt="Graphic EQ with seven band sliders"> | <img src="docs/rune/readme/digital-delay.png" alt="Digital Delay synced to a dotted eighth, its echoes drawn as fading repeats"> |
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/tuner.png" alt="Chromatic tuner with a cents scale" width="300"> | <img src="docs/add-effect.png" alt="Effect picker: 33 effects in signal-chain order with search" width="300"> | <img src="docs/settings-themes.png" alt="Settings: 41 numbered themes in Dark, Light and Vivid groups" width="300"> |
+| <img src="docs/rune/readme/tuner.png" alt="Chromatic tuner with a cents scale"> | <img src="docs/rune/readme/add-effect.png" alt="Effect picker: 33 effects by category, with search"> | <img src="docs/rune/readme/settings-themes.png" alt="Settings: the 41 numbered themes"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |
-| <img src="docs/presets.png" alt="Preset browser with search, favourites and effect filters" width="360"> | <img src="docs/my-presets.png" alt="My Presets with rename, duplicate and delete" width="360"> | <img src="docs/settings-midi.png" alt="MIDI Learn for footswitch actions and effect controls" width="360"> |
+| <img src="docs/rune/readme/presets.png" alt="Preset browser: sources, search and preset cards with each chain as effect logos"> | <img src="docs/rune/readme/my-presets.png" alt="My Presets with the effect filter open and the Edit Preset menu in the footer"> | <img src="docs/rune/readme/settings-midi.png" alt="MIDI Learn for footswitch actions and effect controls"> |
 
-| macOS · Paper light | macOS · Paper dark |
+| Paper · light | Paper · dark |
 | --- | --- |
-| <img src="docs/macos-light.png" alt="CrankUp on macOS, Paper light"> | <img src="docs/macos-dark.png" alt="CrankUp on macOS, Paper dark"> |
-
-| Windows · light | Windows · dark |
-| --- | --- |
-| <img src="docs/windows-light.png" alt="CrankUp on Windows, light"> | <img src="docs/windows-dark.png" alt="CrankUp on Windows, dark"> |
+| <img src="docs/rune/readme/paper-light.png" alt="CrankUp Rune, Paper light"> | <img src="docs/rune/readme/paper-dark.png" alt="CrankUp Rune, Paper dark"> |
 
 ## Effects
 
 | | Effect | What it does |
 | :---: | --- | --- |
-| <img src="docs/effects/noise-gate.png" width="28"> | **Noise Gate** | Silences hiss and hum between phrases |
-| <img src="docs/effects/compressor.png" width="28"> | **Compressor** | Evens out picking dynamics with stereo-linked detection |
-| <img src="docs/effects/studio-compressor.png" width="28"> | **Studio Compressor** | Soft knee, attack, release and a Mix control for parallel compression |
-| <img src="docs/effects/auto-swell.png" width="28"> | **Auto Swell** | Fades every new note in, like a violin bow |
-| <img src="docs/effects/auto-wah.png" width="28"> | **Auto-Wah** | Resonant filter driven by your picking, from envelope filter to nasal wah |
-| <img src="docs/effects/wah-pedal.png" width="28"> | **Wah Pedal** | A classic wah from 350 Hz to 2.2 kHz; map Position to an expression pedal |
-| <img src="docs/effects/octaver.png" width="28"> | **Octaver** | Analog-style divider one and two octaves down, plus a rectified octave up |
-| <img src="docs/effects/pitch-shifter.png" width="28"> | **Pitch Shifter** | Up to two octaves either way; Detune spreads a doubled guitar across the stereo field |
-| <img src="docs/effects/clean-boost.png" width="28"> | **Clean Boost** | Transparent level boost with bass and treble shelves |
-| <img src="docs/effects/overdrive.png" width="28"> | **Overdrive** | Asymmetric drive, or a boost in front of the amp |
-| <img src="docs/effects/distortion.png" width="28"> | **Distortion** | Op-amp gain stage into silicon diodes. **Tight** cuts the lows before the gain for articulate palm mutes |
-| <img src="docs/effects/fuzz.png" width="28"> | **Fuzz** | Two cascaded diode stages with the classic scooped tone stack and a mid control |
-| <img src="docs/effects/amp-head.png" width="28"> | **Amp Head** | Two-stage amplifier with gain and tone controls |
-| <img src="docs/effects/tube-amp.png" width="28"> | **Tube Amp** | Seven voicings (Clean, Chime, Crunch, Drive, Lead, Modern, Metal), up to three oversampled triode stages, bass, middle, treble, presence and a sagging power stage, level matched across Gain |
-| <img src="docs/effects/cabinet.png" width="28"> | **Cabinet** | Five built-in speakers (4×12 Classic and Modern, 2×12 Open, 1×12 Combo, 4×10 Vintage) and three microphones, or your own WAV impulse, through zero-latency partitioned convolution |
-| <img src="docs/effects/three-band-eq.png" width="28"> | **Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
-| <img src="docs/effects/parametric-eq.png" width="28"> | **Parametric EQ** | Low cut, low shelf, two sweepable bells, high shelf and high cut, drawn over the live spectrum |
-| <img src="docs/effects/graphic-eq.png" width="28"> | **Graphic EQ** | Seven octave bands from 100 Hz to 6.4 kHz on sliders |
-| <img src="docs/effects/harmonizer.png" width="28"> | **Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
-| <img src="docs/effects/stereo-chorus.png" width="28"> | **Stereo Chorus** | Two modulated delays with a phase offset between channels |
-| <img src="docs/effects/phaser.png" width="28"> | **Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
-| <img src="docs/effects/flanger.png" width="28"> | **Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
-| <img src="docs/effects/lamp-vibe.png" width="28"> | **Lamp Vibe** | Photocell phase stages driven by a modelled light bulb: chorus at half mix, vibrato at full |
-| <img src="docs/effects/rotary-speaker.png" width="28"> | **Rotary Speaker** | Horn and drum with their own inertia, Doppler shift and two microphones; Slow and Fast |
-| <img src="docs/effects/tremolo.png" width="28"> | **Tremolo** | Smooth volume modulation |
-| <img src="docs/effects/bit-crusher.png" width="28"> | **Bit Crusher** | Word-length and sample-rate reduction with a tone filter |
-| <img src="docs/effects/volume-pedal.png" width="28"> | **Volume Pedal** | Audio-taper volume for swells by hand or expression pedal |
-| <img src="docs/effects/tape-echo.png" width="28"> | **Tape Echo** | Echo whose repeats grow darker |
-| <img src="docs/effects/digital-delay.png" width="28"> | **Digital Delay** | Up to 2 s, synced to the tempo as a note value, in Digital, Analog, Tape, Ping-Pong and Reverse modes. The repeats ring out when you switch it off |
-| <img src="docs/effects/room-reverb.png" width="28"> | **Room Reverb** | Stereo room reverb |
-| <img src="docs/effects/plate-reverb.png" width="28"> | **Plate Reverb** | Dense modulated plate with pre-delay and a low cut. The tail rings out when you switch it off |
-| <img src="docs/effects/hall-reverb.png" width="28"> | **Hall Reverb** | Eight-line feedback network with modulation, up to 20 s, and Shimmer that adds a rising octave |
-| <img src="docs/effects/spring-reverb.png" width="28"> | **Spring Reverb** | Two dispersive springs for surf drip and amp-tank bounce |
+| <img src="docs/rune/effects/noise-gate.svg" width="28"> | **Noise Gate** | Silences hiss and hum between phrases |
+| <img src="docs/rune/effects/compressor.svg" width="28"> | **Compressor** | Evens out picking dynamics with stereo-linked detection |
+| <img src="docs/rune/effects/studio-compressor.svg" width="28"> | **Studio Compressor** | Soft knee, attack, release and a Mix control for parallel compression |
+| <img src="docs/rune/effects/auto-swell.svg" width="28"> | **Auto Swell** | Fades every new note in, like a violin bow |
+| <img src="docs/rune/effects/auto-wah.svg" width="28"> | **Auto-Wah** | Resonant filter driven by your picking, from envelope filter to nasal wah |
+| <img src="docs/rune/effects/wah-pedal.svg" width="28"> | **Wah Pedal** | A classic wah from 350 Hz to 2.2 kHz; map Position to an expression pedal |
+| <img src="docs/rune/effects/octaver.svg" width="28"> | **Octaver** | Analog-style divider one and two octaves down, plus a rectified octave up |
+| <img src="docs/rune/effects/pitch-shifter.svg" width="28"> | **Pitch Shifter** | Up to two octaves either way; Detune spreads a doubled guitar across the stereo field |
+| <img src="docs/rune/effects/clean-boost.svg" width="28"> | **Clean Boost** | Transparent level boost with bass and treble shelves |
+| <img src="docs/rune/effects/overdrive.svg" width="28"> | **Overdrive** | Asymmetric drive, or a boost in front of the amp |
+| <img src="docs/rune/effects/distortion.svg" width="28"> | **Distortion** | Op-amp gain stage into silicon diodes. **Tight** cuts the lows before the gain for articulate palm mutes |
+| <img src="docs/rune/effects/fuzz.svg" width="28"> | **Fuzz** | Two cascaded diode stages with the classic scooped tone stack and a mid control |
+| <img src="docs/rune/effects/amp-head.svg" width="28"> | **Amp Head** | Two-stage amplifier with gain and tone controls |
+| <img src="docs/rune/effects/tube-amp.svg" width="28"> | **Tube Amp** | Seven voicings (Clean, Chime, Crunch, Drive, Lead, Modern, Metal), up to three oversampled triode stages, bass, middle, treble, presence and a sagging power stage, level matched across Gain |
+| <img src="docs/rune/effects/cabinet.svg" width="28"> | **Cabinet** | Five built-in speakers (4×12 Classic and Modern, 2×12 Open, 1×12 Combo, 4×10 Vintage) and three microphones, or your own WAV impulse, through zero-latency partitioned convolution |
+| <img src="docs/rune/effects/three-band-eq.svg" width="28"> | **Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
+| <img src="docs/rune/effects/parametric-eq.svg" width="28"> | **Parametric EQ** | Low cut, low shelf, two sweepable bells, high shelf and high cut, drawn over the live spectrum |
+| <img src="docs/rune/effects/graphic-eq.svg" width="28"> | **Graphic EQ** | Seven octave bands from 100 Hz to 6.4 kHz on sliders |
+| <img src="docs/rune/effects/harmonizer.svg" width="28"> | **Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
+| <img src="docs/rune/effects/stereo-chorus.svg" width="28"> | **Stereo Chorus** | Two modulated delays with a phase offset between channels |
+| <img src="docs/rune/effects/phaser.svg" width="28"> | **Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
+| <img src="docs/rune/effects/flanger.svg" width="28"> | **Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
+| <img src="docs/rune/effects/lamp-vibe.svg" width="28"> | **Lamp Vibe** | Photocell phase stages driven by a modelled light bulb: chorus at half mix, vibrato at full |
+| <img src="docs/rune/effects/rotary-speaker.svg" width="28"> | **Rotary Speaker** | Horn and drum with their own inertia, Doppler shift and two microphones; Slow and Fast |
+| <img src="docs/rune/effects/tremolo.svg" width="28"> | **Tremolo** | Smooth volume modulation |
+| <img src="docs/rune/effects/bit-crusher.svg" width="28"> | **Bit Crusher** | Word-length and sample-rate reduction with a tone filter |
+| <img src="docs/rune/effects/volume-pedal.svg" width="28"> | **Volume Pedal** | Audio-taper volume for swells by hand or expression pedal |
+| <img src="docs/rune/effects/tape-echo.svg" width="28"> | **Tape Echo** | Echo whose repeats grow darker |
+| <img src="docs/rune/effects/digital-delay.svg" width="28"> | **Digital Delay** | Up to 2 s, synced to the tempo as a note value, in Digital, Analog, Tape, Ping-Pong and Reverse modes. The repeats ring out when you switch it off |
+| <img src="docs/rune/effects/room-reverb.svg" width="28"> | **Room Reverb** | Stereo room reverb |
+| <img src="docs/rune/effects/plate-reverb.svg" width="28"> | **Plate Reverb** | Dense modulated plate with pre-delay and a low cut. The tail rings out when you switch it off |
+| <img src="docs/rune/effects/hall-reverb.svg" width="28"> | **Hall Reverb** | Eight-line feedback network with modulation, up to 20 s, and Shimmer that adds a rising octave |
+| <img src="docs/rune/effects/spring-reverb.svg" width="28"> | **Spring Reverb** | Two dispersive springs for surf drip and amp-tank bounce |
 
 ## Under the hood
 

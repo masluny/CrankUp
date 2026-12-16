@@ -132,7 +132,9 @@ target/debug/CrankUp --list-scenes
 target/debug/CrankUp --snap main.png --scene main --size 1360x860 --theme light
 ```
 
-Scenes use example devices and presets and never read or write your files. The screenshots
+Scenes use example devices and presets and never read or write your files. A render takes any
+of the 41 themes with `CRANKUP_SNAP_THEME`, e.g. `CRANKUP_SNAP_THEME=duoGoldRose`; the root
+README's screenshots (`docs/rune/readme`) were made that way. The screenshots
 above are the `main`, `browser-filter` and `graph-hall` scenes.
 
 `mockups/` holds two design pages, opened in a browser: `font-lab.html`, the main screen in
