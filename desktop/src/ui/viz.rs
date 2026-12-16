@@ -236,32 +236,83 @@ fn filter(pedal: &Pedal, p: &Pal) -> El {
 
 // MARK: Time
 
+/// The echoes as a recording draws them: the note played, then each repeat a burst that rings
+/// and fades, softer by the feedback each time. Tape and Analog repeats come back darker and
+/// smeared, Ping-Pong's alternate sides (left above the line, right below), Reverse's swell in,
+/// and a dotted line follows the feedback's decay.
 fn echoes(pedal: &Pedal, tempo: f64, p: &Pal) -> El {
     let v = &pedal.values;
     let digital = pedal.kind == DIGITAL_DELAY;
     let time = if digital { synced_time(v[1], tempo).unwrap_or(v[0]) } else { v[0] };
     let (fb, mix) = if digital { (v[2] / 100.0, v[3] / 100.0) } else { (v[1] / 100.0, v[2] / 100.0) };
     let mode = if digital { v[4].round() as i64 } else { 2 };
+    let (tone, wobble) = if digital { (v[5], v[6] / 100.0) } else { (4200.0, 0.35) };
+    // How much each repeat loses of its top: the tone control, and more on tape or analog.
+    let dark = (1.0 - ((tone / 800.0).ln() / (18000.0f64 / 800.0).ln())).clamp(0.0, 1.0) as f32
+        + match mode { 1 => 0.35, 2 => 0.5, _ => 0.0 };
     let mut taps = 1;
     let mut a = mix.max(0.05);
-    while a > 0.02 && taps < 24 { a *= fb.max(0.05); taps += 1; }
-    let span = time * (taps as f64 + 0.6).max(4.0);
+    while a > 0.016 && taps < 24 { a *= fb.max(0.05); taps += 1; }
+    let span = time * (taps as f64 + 0.8).max(4.0);
     let px = |ms: f64| (ms / span) as f32 * W;
-    let mut s = grid(8, 4, p);
-    // The dry note, then each echo a little softer (feedback), its height in dB.
-    let db_y = |amp: f64| H - ((20.0 * amp.max(1e-4).log10() + 48.0) / 48.0).clamp(0.0, 1.0) as f32 * (H - 12.0);
-    s = s.line([px(0.0) + 2.0, H], [px(0.0) + 2.0, db_y(1.0)], 3.0, LineCap::Butt, p.ink2);
-    let mut amp = mix;
+    let mid = H / 2.0;
+    let reach = mid - 16.0;
+    // Height for an amplitude, on a 48 dB scale.
+    let height = |amp: f64| ((20.0 * amp.max(1e-4).log10() + 48.0) / 48.0).clamp(0.0, 1.0) as f32 * reach;
+    let mut s = Shape::new();
+    for j in 1..4 { let y = H * j as f32 / 4.0; s = s.line([0.0, y], [W, y], 1.0, LineCap::Butt, p.line.alpha(if j == 2 { 0.9 } else { 0.45 })); }
+    // One burst: an envelope (attack, then a ring that dies away) filled faintly, and the wave
+    // inside it. `side` is 0 for both halves, 1 for the top only, -1 for the bottom only.
+    let burst = |s: Shape, start: f32, len: f32, h: f32, n: usize, side: f32, reverse: bool, col: Color| -> Shape {
+        let soft = 1.0 + dark * n as f32 * 0.55;
+        let attack = (len * 0.03 * soft).min(len * 0.3);
+        let steps = (len / 1.2).clamp(24.0, 400.0) as usize;
+        let env = |u: f32| {
+            let u = if reverse { len - u } else { u };
+            let e = if u < attack { u / attack } else { (-(u - attack) / (len * 0.28)).exp() };
+            if reverse { e * (1.0 - (1.0 - u / len).powf(6.0)) } else { e }
+        };
+        let period = 7.5 * soft;
+        let (mut top, mut bottom, mut wave) = (Vec::new(), Vec::new(), Vec::new());
+        for i in 0..=steps {
+            let u = len * i as f32 / steps as f32;
+            let x = start + u;
+            let e = env(u) * h;
+            let phase = u / period * std::f32::consts::TAU + wobble as f32 * 2.2 * (u * 0.045 + n as f32).sin();
+            let w = phase.sin() * (0.55 + 0.45 * (phase * 0.37).cos().abs());
+            top.push([x, if side < 0.0 { mid } else { mid - e }]);
+            bottom.push([x, if side > 0.0 { mid } else { mid + e }]);
+            // One side (Ping-Pong) swings between the line and the envelope.
+            wave.push([x, mid - e * if side == 0.0 { w } else { (0.5 + 0.5 * phase.sin()) * side }]);
+        }
+        bottom.reverse();
+        let mut area = top;
+        area.extend(bottom);
+        s.fill(area, col.alpha(0.13)).stroke(wave, 1.1, col.alpha(0.9))
+    };
+    let len_of = |n: usize| px(time * if n == 0 { 0.8 } else { 0.85 });
+    // The note played.
+    s = burst(s, 2.0, len_of(0), height(1.0), 0, 0.0, false, p.ink2);
+    let mut amp = mix.max(0.02);
+    let mut peaks = vec![[2.0, mid - height(1.0)]];
     for n in 1..=taps {
         let x = px(time * n as f64);
-        let col = if mode == 3 && n % 2 == 0 { p.accent.alpha(0.55) } else { p.accent };
-        s = if mode == 4 {
-            // Reverse: each repeat swells up to its peak.
-            s.fill(vec![[x - px(time) * 0.8, H], [x, db_y(amp)], [x, H]], col.alpha(0.35))
-        } else {
-            s.line([x, H], [x, db_y(amp)], 3.0, LineCap::Butt, col)
-        };
+        let ping = mode == 3;
+        let side = if ping { if n % 2 == 1 { 1.0 } else { -1.0 } } else { 0.0 };
+        let col = if ping && n % 2 == 0 { p.accent2.mix(p.accent, if p.dual { 0.0 } else { 0.35 }) } else { p.accent };
+        s = s.line([x, mid - reach], [x, mid + reach], 1.0, LineCap::Butt, p.line.alpha(0.5));
+        s = burst(s, x, len_of(n), height(amp), n, side, mode == 4, col);
+        peaks.push([x, mid - height(amp)]);
         amp *= fb;
+    }
+    // The feedback's decay, dotted through the peaks.
+    for w in peaks.windows(2).skip(1) {
+        let ([x0, y0], [x1, y1]) = (w[0], w[1]);
+        let dots = (((x1 - x0) / 9.0) as usize).max(2);
+        for d in (0..dots).step_by(2) {
+            let (t0, t1) = (d as f32 / dots as f32, (d as f32 + 1.0) / dots as f32);
+            s = s.line([x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0], [x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1], 1.0, LineCap::Round, p.accent.alpha(0.55));
+        }
     }
     let mode_name = if digital { pedal.kind().dials[4].number(v[4]) } else { "Tape".into() };
     frame("Echoes", format!("{time:.0} ms · {:.0}% · {}", fb * 100.0, mode_name), s,

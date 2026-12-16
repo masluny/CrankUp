@@ -240,7 +240,9 @@ fn a_preset_of_your_own_takes_a_description() {
     tap(&mut rt, "preset-name");
     tap(&mut rt, "src-mine");
     tap(&mut rt, &format!("mine-{}", item.path.display()));
-    tap(&mut rt, "describe");
+    tap(&mut rt, "preset-actions");
+    rt.resolve_popup(Some("describe")).unwrap();
+    settle(&mut rt);
     assert!(matches!(rt.state.sheet, Some(Sheet::Describe(_))));
     rt.update(|s, _| s.desc_edit = rune::TextEdit::new("Bridge pickup."));
     tap(&mut rt, "describe-ok");
@@ -251,14 +253,15 @@ fn a_preset_of_your_own_takes_a_description() {
 }
 
 #[test]
-fn a_card_chain_shows_what_fits_on_two_lines_and_counts_the_rest() {
-    use crate::ui::chain::chain_fits;
-    let short_chain = [0, 2, 4];
-    assert_eq!(chain_fits(&short_chain, 218.0, 2), 3);
-    let long_chain: Vec<usize> = (0..24).collect();
-    let shown = chain_fits(&long_chain, 218.0, 2);
-    assert!(shown > 3 && shown < 24, "{shown}");
-    assert!(chain_fits(&long_chain, 218.0, 1) < shown, "one line holds fewer");
+fn a_preset_card_shows_its_whole_chain_as_logos_or_counts_the_rest() {
+    use crate::ui::browser::logos_fit;
+    // A card's foot holds nine logos a row: two rows take eighteen, or seventeen and a count.
+    assert_eq!(logos_fit(6, 240.0, 2), 6);
+    assert_eq!(logos_fit(18, 240.0, 2), 18);
+    assert_eq!(logos_fit(24, 240.0, 2), 17);
+    let first = crate::catalog::catalog().tones.iter().position(|t| t.bank != "Empty Chain").unwrap();
+    let rt = window(|s| s.sheet = Some(Sheet::Browser));
+    assert!(rt.find(&format!("tone-{first}-chain")).is_some(), "cards show their chains");
 }
 
 #[test]

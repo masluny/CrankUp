@@ -62,7 +62,8 @@ The `pro-rune` branch adds **CrankUp Rune** in [`desktop/`](desktop): CrankUp 3.
 - **A signal-flow chain** from the input jack to the output, with the meters, trim and master at its ends. Each effect is its logo, its name and a lamp.
 - **An effect panel** with a graph of what the effect does, drawn from its settings, over plug-in style dials of one size. Click a dial's value to type one in: `15%`, `+3`, `2k`, `1.2s`, `Crunch`.
 - **A footswitch deck** with scenes A–D, tap tempo and the metronome, the engine's load and the bypass.
-- **A preset browser** with an effect filter of logo chips grouped by category, and cards that show each preset's whole chain. Your own presets can carry a description.
+- **A preset browser** with an effect filter of logo chips grouped by category, and cards that show each preset's whole chain as effect logos. Your own presets can carry a description.
+- Text in **Nunito** (bundled, SIL Open Font License), numbers in SF Mono.
 - The same player tools, scenes, MIDI, 41 themes, My Presets and `.crankup` files as the Swift app.
 
 ## Download

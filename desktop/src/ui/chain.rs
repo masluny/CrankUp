@@ -5,7 +5,6 @@
 
 use rune::{Cursor, Drag, El, Phase, PopupItem, PopupMenu, PointerPress, TextStyle, Tx, col, el, icon, row, text};
 
-use crate::catalog::{catalog, effect};
 use crate::model::{LIMIT, Pedal};
 use crate::studio::{Sheet, State};
 use crate::theme::Pal;
@@ -19,33 +18,6 @@ const IO: f32 = 104.0;
 /// The meters' width: the column, less its padding, the line's gutter and the right margin.
 pub const METER_W: f32 = WIDTH - 2.0 * 8.0 - GUTTER - 14.0;
 pub const METER_H: f32 = 6.0;
-
-/// A short name for lists of effects: Gate, Comp, Amp, Cab…
-pub fn short(kind: usize) -> &'static str {
-    match effect(kind).name.as_str() {
-        "Noise Gate" => "Gate",
-        "Compressor" | "Studio Compressor" => "Comp",
-        "Amp Head" | "Tube Amp" => "Amp",
-        "Cabinet" => "Cab",
-        "Three Band EQ" | "Parametric EQ" | "Graphic EQ" => "EQ",
-        "Stereo Chorus" => "Chorus",
-        "Tape Echo" => "Tape",
-        "Digital Delay" => "Delay",
-        "Room Reverb" => "Room",
-        "Plate Reverb" => "Plate",
-        "Hall Reverb" => "Hall",
-        "Spring Reverb" => "Spring",
-        "Lamp Vibe" => "Vibe",
-        "Rotary Speaker" => "Rotary",
-        "Pitch Shifter" => "Pitch",
-        "Bit Crusher" => "Crush",
-        "Clean Boost" => "Boost",
-        "Wah Pedal" => "Wah",
-        "Volume Pedal" => "Volume",
-        "Auto Swell" => "Swell",
-        _ => effect(kind).name.as_str(),
-    }
-}
 
 pub fn view(s: &State, p: &Pal) -> El {
     let n = s.rig.pedals.len();
@@ -248,44 +220,4 @@ fn context_menu(s: &mut State, i: usize, at: PointerPress, tx: &mut Tx) {
         Some("remove") => s.remove(),
         _ => {}
     });
-}
-
-/// How many of `kinds` fit on `lines` lines `width` points wide, as [`chain_line`] sets them,
-/// leaving room for the count of the rest. Names are measured generously, so a guess errs
-/// towards fewer.
-pub fn chain_fits(kinds: &[usize], width: f32, lines: usize) -> usize {
-    const GAP: f32 = 6.0;
-    const MORE: f32 = 26.0;
-    // A piece: the mark, its name and the arrow after it.
-    let piece = |k: usize| 2.0 + 4.0 + short(k).chars().count() as f32 * 6.3 + 4.0 + 6.0;
-    let (mut line, mut used) = (1, 0.0f32);
-    for (i, &k) in kinds.iter().enumerate() {
-        let w = piece(k);
-        if used > 0.0 && used + GAP + w > width {
-            line += 1;
-            used = 0.0;
-        }
-        if line > lines {
-            // The count of the rest goes at the end of the last line.
-            return if used + GAP + MORE > width || (used == 0.0 && i > 0) { i.saturating_sub(1) } else { i };
-        }
-        used += if used > 0.0 { GAP } else { 0.0 } + w;
-    }
-    kinds.len()
-}
-
-/// A chain in short names with a fine mark in each effect's category colour, for preset cards:
-/// it wraps onto up to `lines` lines of `width` points, and counts what does not fit.
-pub fn chain_line(kinds: &[usize], width: f32, lines: usize, p: &Pal) -> El {
-    let shown = chain_fits(kinds, width, lines);
-    let mut r = row().w(width).flex_wrap().gap(6.0).items_center();
-    for (n, &k) in kinds.iter().take(shown).enumerate() {
-        let mut piece = row().gap(4.0).items_center()
-            .child(el().size(2.0, 10.0).g2(1.0).fill(tint(catalog().effects[k].color, p)))
-            .child(text(short(k)).font(TextStyle::new(10.5, 500.0)).color(p.ink2));
-        if n + 1 < kinds.len() { piece = piece.child(text("›").font(SMALL).color(p.ink3)); }
-        r = r.child(piece);
-    }
-    if kinds.len() > shown { r = r.child(text(format!("+{}", kinds.len() - shown)).font(mono(10.0, 500.0)).color(p.ink3)); }
-    r
 }

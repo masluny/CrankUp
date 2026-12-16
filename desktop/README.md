@@ -5,7 +5,9 @@ UI framework in Rust. The sound is the macOS app's: the same C++ engine (`../eng
 same CoreAudio host (`../macos/Sources/CrankHost`, built by `build.rs`), the same catalogue
 (`../shared/catalog.xml`, compiled in) and the same `.crankup` preset format. Only the
 interface is new. It runs on macOS and is not released yet: build it from this branch, or
-take the installer GitHub Actions builds on every push to it (below).
+take the installer GitHub Actions builds on every push to it (below). Text is set in
+[Nunito](https://github.com/googlefonts/nunito), bundled under the SIL Open Font License
+(`assets/fonts`); numbers in the system's monospaced font, SF Mono.
 
 <p align="center">
   <img src="../docs/rune/main-dark.png" alt="CrankUp Rune, dark: the chain on the left, the Tube Amp's clipping curve and dials, the footswitch deck below" width="860">
@@ -26,7 +28,8 @@ take the installer GitHub Actions builds on every push to it (below).
 - **Effect panel** on the right: the selected effect's logo and name, reset, duplicate,
   remove and its on switch. A graph of what it does, drawn from its settings, fills the top:
   the transfer curve of a gate, compressor or drive, the response of an EQ (over the live
-  spectrum) or a filter, a delay's echoes, a reverb's decay, a modulation's LFO, a pitch
+  spectrum) or a filter, a delay's echoes (as a recording draws them: each repeat a burst
+  that fades with the feedback, darker on tape and analog, left and right for ping-pong), a reverb's decay, a modulation's LFO, a pitch
   effect's scale or voices. Under it the dials, all one size, drawn as a studio plug-in draws
   them: the name above, a fine scale with a thin value arc, a flat cap with a pointer, the
   value in a field underneath. A Cabinet adds its impulse response below the dials. In a
@@ -62,14 +65,16 @@ value back like any other change.
 </p>
 
 The browser has the sources down the side (all presets, favourites, My Presets and the factory
-banks), search, and a filter: every effect in the presets shown, as a chip with its logo and a
-short name, grouped by category. Pick several to find the presets that use them all. Each card
-holds the preset's name, its bank where the list mixes sources, and its whole chain on up to
-two lines.
+banks), search, and the **Effects** filter beside it: every effect in the presets shown, as a
+chip with its logo and a short name, grouped by category. Pick several to find the presets
+that use them all; folded away, the picked effects stay in a row above the cards. The cards
+sit two or three across, as the window allows, each with the preset's name (on two lines if it
+needs them), its bank where the list mixes sources, its scenes, and its whole chain as the
+effects' logos (hover one for its name). The browser fits the window's height.
 
 Factory presets carry no description. **Your own presets can have one**: write it when you
-save, or later with **Description…** in the browser, beside Rename, Duplicate, Export, Show in
-Finder and Move to Trash. It is kept in the `.crankup` file as a `description` attribute,
+save, or later with **Description…** in the **Edit Preset** menu (or a right click on the
+card), beside Rename, Duplicate, Export, Show in Finder and Move to Trash. It is kept in the `.crankup` file as a `description` attribute,
 which the Swift and Windows apps ignore (saving the preset there drops it).
 
 ### Notices
@@ -129,6 +134,10 @@ target/debug/CrankUp --snap main.png --scene main --size 1360x860 --theme light
 
 Scenes use example devices and presets and never read or write your files. The screenshots
 above are the `main`, `browser-filter` and `graph-hall` scenes.
+
+`mockups/` holds two design pages, opened in a browser: `font-lab.html`, the main screen in
+Paper and Studio with a hundred typefaces to try, and `effect-logos.html`, the effect logos in
+twelve styles.
 
 ## Layout of the code
 

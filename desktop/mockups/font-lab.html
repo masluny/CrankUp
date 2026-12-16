@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrankUp · Font lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* ---------- Theme tokens (desktop/src/theme_table.rs: paper, studio) ---------- */
+[data-theme=paper]{
+  --bg:#ECE8E0;--panel:#F8F6F1;--raised:#FFFFFF;--well:#E4DFD5;--line:#D6D0C4;
+  --ink:#1C1B19;--ink2:#5F5B53;--ink3:#9C968A;--accent:#0C7F79;--accent-soft:#D4ECE9;
+  --clip:#D3301F;--disc:#F8F6F1;--disc-edge:#CFC8BB;--knob:#FFFFFF;--meter:#1C1B19;
+  --tile-a:16%;--tile-b:50%;--glyph-mix:45%;--desk:#D9D4CA;--shadow:0 30px 80px rgba(28,27,25,.18),0 2px 8px rgba(28,27,25,.08);
+}
+[data-theme=studio]{
+  --bg:#15171A;--panel:#1C1F23;--raised:#262A30;--well:#2A2E34;--line:#33383F;
+  --ink:#ECEEF1;--ink2:#A3A9B2;--ink3:#6C737D;--accent:#FF8A3D;--accent-soft:#3A2618;
+  --clip:#FF4D4D;--disc:#2B3037;--disc-edge:#454C55;--knob:#F3F4F6;--meter:#ECEEF1;
+  --tile-a:12%;--tile-b:32%;--glyph-mix:0%;--desk:#0B0C0E;--shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--desk);color:var(--ink);font:13px/1.35 -apple-system,system-ui,sans-serif;overflow:hidden;
+  display:grid;grid-template-columns:1fr min(352px,42vw);-webkit-font-smoothing:antialiased}
+body.bare{grid-template-columns:1fr 0}
+body.bare #lab{display:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* G2 (continuous) corners where the browser can draw them: a squircle needs a larger radius. */
+:root{--g2k:1}
+@supports (corner-shape: squircle){ :root{--g2k:1.45} .g2{corner-shape:squircle} }
+.g2{border-radius:calc(var(--r,8) * var(--g2k) * 1px)}
+
+/* ---------- Stage around the window ---------- */
+#view{position:relative;overflow:hidden}
+#view.actual{overflow:auto}
+#holder{position:absolute;left:0;top:0;transform-origin:0 0}
+#app{position:relative;width:1440px;height:900px;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);
+  font-family:var(--ui);color:var(--ink)}
+#app .t{font-family:var(--ui);line-height:1.2;white-space:nowrap}
+#app .m{font-family:var(--num);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+
+.abs{position:absolute}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1 1 auto;min-width:0}
+.ib{width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--ink2);--r:8}
+.ib:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ib svg{display:block}
+.vsep{width:1px;background:var(--line);align-self:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);--r:12}
+.raisedbtn{background:var(--raised);border:1px solid var(--line)}
+.led{width:10px;height:10px;border-radius:2px;background:var(--accent);flex:none}
+.led.off{background:transparent;border:1px solid var(--line)}
+.tile{display:flex;align-items:center;justify-content:center;flex:none;
+  background:color-mix(in srgb,var(--c) var(--tile-a),transparent);
+  border:1px solid color-mix(in srgb,var(--c) var(--tile-b),transparent);
+  color:color-mix(in srgb,var(--c),var(--ink) var(--glyph-mix))}
+.field{background:var(--well);border:1px solid var(--line);--r:4;height:22px;padding:0 8px;display:flex;align-items:center;gap:4px}
+.ellipsis{overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Lab panel (fixed font: only the window changes) ---------- */
+#lab{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;
+  font:13px/1.35 -apple-system,system-ui,sans-serif;color:var(--ink)}
+#lab .sec{padding:12px 16px;border-bottom:1px solid var(--line)}
+#lab h1{font-size:15px;font-weight:650;letter-spacing:-.1px}
+#lab .sub{color:var(--ink3);font-size:12px}
+#lab .lbl{font-size:10px;font-weight:650;letter-spacing:.9px;text-transform:uppercase;color:var(--ink3)}
+.seg{display:flex;background:var(--well);border:1px solid var(--line);padding:2px;gap:2px;--r:8}
+.seg button{flex:1;height:28px;font-size:12.5px;font-weight:550;color:var(--ink2);--r:6}
+.seg button.on{background:var(--raised);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{text-align:left;padding:8px 10px;background:var(--raised);border:1px solid var(--line);--r:8;min-width:0}
+.slot.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.slot .v{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.slot .k{display:flex;justify-content:space-between;align-items:center}
+.mini{font-size:11px;color:var(--accent);font-weight:600}
+.mini:disabled{color:var(--ink3);cursor:default}
+.sl{display:grid;grid-template-columns:62px 1fr 46px;align-items:center;gap:8px;margin-top:8px}
+.sl input{accent-color:var(--accent);width:100%}
+.sl output{font:12px ui-monospace,Menlo,monospace;color:var(--ink2);text-align:right}
+#q{width:100%;height:32px;padding:0 10px;background:var(--raised);border:1px solid var(--line);color:var(--ink);--r:8;font:inherit;outline:none}
+#q:focus{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{height:24px;padding:0 9px;font-size:11.5px;font-weight:550;color:var(--ink2);background:var(--raised);border:1px solid var(--line);--r:6}
+.chip.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 9%,var(--raised))}
+#list{flex:1 1 auto;overflow:auto;min-height:0;padding:6px 8px}
+.f{display:grid;grid-template-columns:28px 1fr auto 26px;align-items:center;gap:8px;padding:7px 8px;--r:8;cursor:pointer;border:1px solid transparent}
+.f:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.f.cur{background:var(--raised);border-color:var(--line)}
+.f .n{font:10.5px ui-monospace,Menlo,monospace;color:var(--ink3)}
+.f .nm{font-size:16.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.f .smp{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.f .tag{font-size:10px;color:var(--ink3);text-align:right;line-height:1.3}
+.f .tag b{display:inline-block;font:600 9.5px ui-monospace,Menlo,monospace;color:var(--on,#fff);background:var(--accent);padding:1px 4px;border-radius:3px;margin-left:3px}
+.f.na .nm,.f.na .smp{opacity:.4}
+.star{width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--ink3);--r:6}
+.star:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.star.on{color:var(--accent)}
+#foot{padding:10px 16px 12px;border-top:1px solid var(--line)}
+#short{font-size:12px;color:var(--ink2);margin-top:4px;max-height:54px;overflow:auto}
+.kbd{font:11px ui-monospace,Menlo,monospace;color:var(--ink3);margin-top:8px}
+.btn{height:26px;padding:0 10px;font-size:12px;font-weight:600;background:var(--raised);border:1px solid var(--line);--r:6}
+.btn:hover{border-color:var(--ink3)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:8px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#badge{position:absolute;left:16px;bottom:14px;font:12px/1.3 ui-monospace,Menlo,monospace;color:var(--ink2);background:color-mix(in srgb,var(--panel) 85%,transparent);
+  border:1px solid var(--line);padding:6px 10px;border-radius:8px;pointer-events:none}
+</style>
+</head>
+<body data-theme="paper">
+
+<main id="view"><div id="holder"><div id="app"></div></div><div id="badge"></div></main>
+
+<aside id="lab">
+  <div class="sec">
+    <h1>Font lab</h1>
+    <div class="sub">CrankUp · main screen · 100 typefaces</div>
+    <div class="sub" id="note" style="margin-top:4px;color:var(--clip)" hidden></div>
+  </div>
+  <div class="sec">
+    <div class="row" style="gap:8px">
+      <div class="seg g2 grow" id="themeSeg"><button class="g2" data-v="paper">Paper</button><button class="g2" data-v="studio">Studio</button></div>
+      <div class="seg g2" id="zoomSeg" style="width:110px"><button class="g2" data-v="fit">Fit</button><button class="g2" data-v="1">1:1</button></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="slots">
+      <button class="slot g2" id="slotText" data-v="text"><div class="k"><span class="lbl">Text</span></div><div class="v" id="vText"></div></button>
+      <button class="slot g2" id="slotNum" data-v="num"><div class="k"><span class="lbl">Numbers</span><span class="mini" id="same" role="button">= text</span></div><div class="v" id="vNum"></div></button>
+    </div>
+    <div class="sl"><span class="lbl">Size</span><input id="fs" type="range" min="85" max="125" step="1"><output id="fsO"></output></div>
+    <div class="sl"><span class="lbl">Weight</span><input id="wd" type="range" min="-150" max="150" step="50"><output id="wdO"></output></div>
+  </div>
+  <div class="sec">
+    <input id="q" class="g2" placeholder="Search 100 fonts  ( / )" autocomplete="off" spellcheck="false">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="list"></div>
+  <div id="foot">
+    <div class="row" style="justify-content:space-between"><span class="lbl" id="shortLbl">Shortlist</span>
+      <div class="row" style="gap:6px"><button class="btn g2" id="copy">Copy</button><button class="btn g2" id="clear">Clear</button></div></div>
+    <div id="short"></div>
+    <div class="kbd">↑ ↓ font · S shortlist · N text/numbers · T theme · H hide panel · R app fonts</div>
+  </div>
+</aside>
+<div id="toast"></div>
+
+<script>
+/* ======================= 100 fonts ======================= */
+// [name, style, source, candidates for macOS fonts]
+const FONTS = [
+  ["SF Pro","Neo-grotesque","macOS",["-apple-system","system-ui","'SF Pro Text'","'SF Pro'"]],
+  ["SF Pro Rounded","Rounded","macOS",["ui-rounded","'SF Pro Rounded'"]],
+  ["SF Mono","Mono","macOS",["ui-monospace","'SF Mono'","SFMono-Regular"]],
+  ["Helvetica Neue","Neo-grotesque","macOS",["'Helvetica Neue'"]],
+  ["Avenir Next","Geometric","macOS",["'Avenir Next'"]],
+  ["Avenir Next Condensed","Technical","macOS",["'Avenir Next Condensed'"]],
+  ["Futura","Geometric","macOS",["Futura"]],
+  ["Gill Sans","Humanist","macOS",["'Gill Sans'"]],
+  ["Optima","Humanist","macOS",["Optima"]],
+  ["DIN Alternate","Technical","macOS",["'DIN Alternate'"]],
+  ["DIN Condensed","Technical","macOS",["'DIN Condensed'"]],
+  ["PT Sans","Humanist","macOS",["'PT Sans'"]],
+  ["Verdana","Humanist","macOS",["Verdana"]],
+  ["Menlo","Mono","macOS",["Menlo"]],
+  ["Monaco","Mono","macOS",["Monaco"]],
+  ...[ "Inter","Inter Tight","Geist","Roboto","Public Sans","Work Sans","Archivo","Schibsted Grotesk","Hanken Grotesk",
+       "Host Grotesk","Funnel Sans","Instrument Sans","Onest","Golos Text","Albert Sans","Reddit Sans","Mona Sans"].map(n=>[n,"Neo-grotesque","Google"]),
+  ...[ "Open Sans","Source Sans 3","IBM Plex Sans","Noto Sans","Fira Sans","Lato","Ubuntu Sans","Cabin","Karla","Mulish",
+       "Nunito Sans","Atkinson Hyperlegible Next","Asap","Overpass","Red Hat Text"].map(n=>[n,"Humanist","Google"]),
+  ...[ "DM Sans","Manrope","Plus Jakarta Sans","Figtree","Outfit","Urbanist","Sora","Lexend","Be Vietnam Pro","Poppins",
+       "Montserrat","Jost","Red Hat Display","Epilogue"].map(n=>[n,"Geometric","Google"]),
+  ...[ "Rubik","Nunito","Quicksand","Varela Round","M PLUS Rounded 1c"].map(n=>[n,"Rounded","Google"]),
+  ...[ "Barlow","Barlow Semi Condensed","Barlow Condensed","IBM Plex Sans Condensed","Roboto Condensed","Saira","Archivo Narrow",
+       "Titillium Web","Exo 2","Rajdhani","Chakra Petch","Oxanium","Tomorrow","B612","Share Tech","Space Grotesk","Hubot Sans","Michroma"].map(n=>[n,"Technical","Google"]),
+  ...[ "JetBrains Mono","IBM Plex Mono","Roboto Mono","Fira Code","Source Code Pro","Space Mono","DM Mono","Red Hat Mono","Geist Mono",
+       "Martian Mono","Azeret Mono","Spline Sans Mono","Chivo Mono","B612 Mono","Share Tech Mono","Atkinson Hyperlegible Mono"].map(n=>[n,"Mono","Google"]),
+].map(([name,style,src,cands],i)=>({i,name,style,src,cands,ok:src==="Google"?null:undefined}));
+const BY = Object.fromEntries(FONTS.map(f=>[f.name,f]));
+const CATS = ["All","★","macOS","Neo-grotesque","Humanist","Geometric","Rounded","Technical","Mono"];
+const SAMPLE = "Velvet Drive  −6.0 dB  120 BPM";
+
+/* ---------- macOS font detection (canvas widths against generic fallbacks) ---------- */
+const cv = document.createElement("canvas").getContext("2d");
+function has(family){
+  const s = "mmmmmmmmmmlli WQ@#0123456789 Velvet";
+  return ["monospace","serif","sans-serif"].some(b=>{
+    cv.font = `72px ${b}`; const w0 = cv.measureText(s).width;
+    cv.font = `72px ${family}, ${b}`; return cv.measureText(s).width !== w0;
+  });
+}
+for (const f of FONTS) if (f.src==="macOS"){ const c=f.cands.find(has); f.ok=!!c; f.css=c||f.cands[0]; }
+
+/* ---------- Google Fonts: a subset for the list, all weights once chosen ---------- */
+const previewed=new Set(), full=new Map();
+function link(href, ok, bad){ const l=document.createElement("link"); l.rel="stylesheet"; l.href=href; l.onload=ok; l.onerror=bad; document.head.appendChild(l); }
+const fam = n => n.replace(/ /g,"+");
+function preview(f){
+  if (f.src!=="Google"||previewed.has(f.name)) return; previewed.add(f.name);
+  const text = encodeURIComponent([...new Set(f.name+SAMPLE)].join(""));
+  link(`https://fonts.googleapis.com/css2?family=${fam(f.name)}&text=${text}&display=swap`,
+    ()=>{ f.ok=true; }, ()=>{ f.ok=false; markRow(f); });
+}
+function load(f){
+  if (f.src!=="Google"||full.has(f.name)) return;
+  full.set(f.name,"loading");
+  const tries=["wght@400;500;600;700","wght@400;700",""];
+  const go=k=>{ if(k>=tries.length){ f.ok=false; full.set(f.name,"failed"); markRow(f); toast(`${f.name} did not load`); return; }
+    const spec=tries[k]?`:${tries[k]}`:"";
+    link(`https://fonts.googleapis.com/css2?family=${fam(f.name)}${spec}&display=swap`,
+      ()=>{ f.ok=true; full.set(f.name,"ok"); document.fonts.ready.then(()=>render()); }, ()=>go(k+1)); };
+  go(0);
+}
+const css = f => f.src==="Google" ? `"${f.name}"` : f.css;
+
+/* ======================= State ======================= */
+const DEF = {theme:"paper",zoom:"fit",slot:"text",text:"Nunito",num:"SF Mono",same:false,fs:100,wd:0,cat:"All",q:"",stars:[]};
+const store = (()=>{ try{ const t="__t"; localStorage.setItem(t,t); localStorage.removeItem(t); return localStorage; }catch{ return null; } })();
+let S = Object.assign({}, DEF, JSON.parse(store?.getItem("crankup-font-lab")||"{}"));
+const save = () => store?.setItem("crankup-font-lab", JSON.stringify(S));
+
+/* ======================= Icons (desktop/src/ui/icons.rs) ======================= */
+const I = {
+  PLUS:`<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  CHEV:`<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  STAR:`<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
+  STARF:`<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
+  GEAR:`<path d="M19.38 10.19 L22.05 10.27 L22.05 13.73 L19.38 13.81 L18.50 15.94 L20.33 17.89 L17.89 20.33 L15.94 18.50 L13.81 19.38 L13.73 22.05 L10.27 22.05 L10.19 19.38 L8.06 18.50 L6.11 20.33 L3.67 17.89 L5.50 15.94 L4.62 13.81 L1.95 13.73 L1.95 10.27 L4.62 10.19 L5.50 8.06 L3.67 6.11 L6.11 3.67 L8.06 5.50 L10.19 4.62 L10.27 1.95 L13.73 1.95 L13.81 4.62 L15.94 5.50 L17.89 3.67 L20.33 6.11 L18.50 8.06 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
+  UNDO:`<path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  REDO:`<path d="M15 14l5-5-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  TRASH:`<path d="M4 7h16M10 3.5h4M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  COPY:`<rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 4.5H6.5A2.5 2.5 0 0 0 4 7v9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  RESET:`<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 3.8v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  TUNER:`<path d="M9 3v7a3 3 0 0 0 6 0V3M12 13v8M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  LOOP:`<path d="M17 2.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 11.5V10a4.5 4.5 0 0 1 4.5-4.5H20M7 21.5l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12.5V14a4.5 4.5 0 0 1-4.5 4.5H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  RECORD:`<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="currentColor"/>`,
+  STAGE:`<rect x="3" y="4.5" width="18" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20.5h8M12 17v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 8.5l4.5 2.25L10 13z" fill="currentColor"/>`,
+  MORE:`<circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/>`,
+  METRO:`<path d="M9.2 3.5h5.6l4 17H5.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15.5l5-9M7 16.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  PRESETS:`<rect x="3.5" y="3.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
+};
+const svg = (body,s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24">${body}</svg>`;
+const fx = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* The chain (shared/catalog.xml colours and glyphs) */
+const CHAIN = [
+  {name:"Noise Gate",c:"#9CC9A4",d:"M1,17 L8,17 10,5 14,5 16,17 23,17"},
+  {name:"Overdrive",c:"#A6CF73",d:"M1,17 Q6,17 8,11 T16,5 L23,5"},
+  {name:"Tube Amp",c:"#E89B5C",d:"M2,6 L22,6 22,18 2,18 Z M2,13 L22,13 M6,9 L6,10 M10,9 L10,10 M14,9 L14,10 M18,9 L18,10",sel:true},
+  {name:"Cabinet",c:"#CDAE8E",d:"M3,4 L21,4 21,19 3,19 Z M7,15 Q12,5 17,15"},
+  {name:"Stereo Chorus",c:"#7FCAD8",d:"M1,12 Q5,2 10,12 T20,12 L23,9"},
+  {name:"Hall Reverb",c:"#E3A7D4",d:"M2,20 L2,10 Q12,0 22,10 L22,20 M6,20 L6,12 M10,20 L10,10 M14,20 L14,10 M18,20 L18,12"},
+];
+const DIALS = [
+  {n:"Model",v:"Crunch",norm:2/6},{n:"Gain",v:"6.0",norm:.6},{n:"Bass",v:"5.0",norm:.5},{n:"Middle",v:"5.0",norm:.5},
+  {n:"Treble",v:"5.0",norm:.5},{n:"Presence",v:"5.0",norm:.5},{n:"Master",v:"0.0",u:"dB",norm:24/36,o:24/36},
+];
+
+/* ======================= Text helpers (sizes from the Rune code) ======================= */
+const T = (s,size,w,col="ink",tr=0,extra="") => `<span class="t ${extra}" style="font-size:calc(${size}px*var(--fs));font-weight:calc(${w} + var(--wd));letter-spacing:${tr}px;color:var(--${col})">${s}</span>`;
+const M = (s,size,w,col="ink",tr=0,extra="") => `<span class="m ${extra}" style="font-size:calc(${size}px*var(--fs));font-weight:calc(${w} + var(--wd));letter-spacing:${tr}px;color:var(--${col})">${s}</span>`;
+const CAPS = (s,col="ink3",size=10,tr=.9) => T(s.toUpperCase(),size,600,col,tr);
+const tile = (f,size) => `<div class="tile g2" style="--c:${f.c};width:${size}px;height:${size}px;--r:${Math.round(size*.24)}">${svg(fx(f.d),Math.round(size*.62))}</div>`;
+
+function knob(d,size=64){
+  const c=size/2, tw=Math.min(3.5,Math.max(2,size*.028)), rt=c-7, A=n=>(135+270*Math.min(1,Math.max(0,n)))*Math.PI/180;
+  const P=(r,a)=>[c+r*Math.cos(a),c+r*Math.sin(a)];
+  const arc=(a0,a1)=>{const [x0,y0]=P(rt,a0),[x1,y1]=P(rt,a1);return `M${x0} ${y0}A${rt} ${rt} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}`;};
+  let s=`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block">`;
+  for(let i=0;i<=10;i++){const a=A(i/10),L=i===0||i===5||i===10,[x0,y0]=P(c-.5,a),[x1,y1]=P(c-(L?4.5:3),a);
+    s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--${L?"ink3":"line"})" stroke-width="1"/>`;}
+  s+=`<path d="${arc(A(0),A(1))}" fill="none" stroke="var(--line)" stroke-width="${tw}"/>`;
+  const o=d.o||0, a0=A(Math.min(o,d.norm)), a1=A(Math.max(o,d.norm));
+  if(a1-a0>.002) s+=`<path d="${arc(a0,a1)}" fill="none" stroke="var(--accent)" stroke-width="${tw}"/>`;
+  const cap=size*.62; s+=`<circle cx="${c}" cy="${c}" r="${cap/2-.5}" fill="var(--disc)" stroke="var(--disc-edge)" stroke-width="1"/>`;
+  const a=A(d.norm),[px0,py0]=P(cap*.16,a),[px1,py1]=P(cap*.44,a);
+  s+=`<line x1="${px0}" y1="${py0}" x2="${px1}" y2="${py1}" stroke="var(--ink)" stroke-width="${Math.min(3,Math.max(1.8,size*.026))}" stroke-linecap="round"/></svg>`;
+  return s;
+}
+
+function graph(W,H){
+  const cx=W/2, cy=H/2, k=.82*H/2, g=5;
+  const f=x=>{const y=Math.tanh(g*x)/Math.tanh(g);return x<0?y*.8:y;};
+  let pts=[];for(let i=0;i<=240;i++){const x=-1+2*i/240;pts.push(`${(i/240*W).toFixed(1)},${(cy-f(x)*k).toFixed(1)}`);}
+  let grid="";for(const q of [.25,.5,.75]){grid+=`<line x1="${W*q}" y1="0" x2="${W*q}" y2="${H}" stroke="var(--line)" stroke-width="1"/><line x1="0" y1="${H*q}" x2="${W}" y2="${H*q}" stroke="var(--line)" stroke-width="1"/>`;}
+  return `<svg width="${W}" height="${H}" style="display:block;position:absolute;left:0;top:0">${grid}
+    <line x1="0" y1="${cy+k}" x2="${W}" y2="${cy-k}" stroke="var(--ink3)" stroke-opacity=".55" stroke-width="1"/>
+    <polyline points="${pts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+const meter = (lit) => `<div style="height:6px;width:100%;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 3px);position:relative">
+  <div style="position:absolute;inset:0;width:${lit*100}%;background:repeating-linear-gradient(90deg,var(--meter) 0 2px,transparent 2px 3px)"></div></div>`;
+const fader = (lbl,v) => `<div class="row" style="gap:8px;height:20px">${`<span style="width:52px">${CAPS(lbl)}</span>`}
+  <div class="grow" style="position:relative;height:20px;margin-right:8px">
+    <div style="position:absolute;left:0;right:0;top:8px;height:4px;border-radius:2px;background:var(--well)"></div>
+    <div style="position:absolute;left:0;width:${v*100}%;top:8px;height:4px;border-radius:2px;background:var(--accent)"></div>
+    <div class="g2" style="--r:3;position:absolute;left:calc(${v*100}% - 6px);top:0;width:12px;height:20px;background:var(--knob);border:1px solid var(--disc-edge);box-shadow:0 1px 2px rgba(0,0,0,.12)"></div>
+  </div></div>`;
+
+function io(top,jack,title,reading,device,lit,fl,fv){
+  return `<div class="abs g2" style="left:9px;top:${top+3}px;width:30px;height:22px;border:1.5px solid var(--accent);background:var(--panel);display:flex;align-items:center;justify-content:center;--r:5">${M(jack,10,700)}</div>
+  <div class="abs col" style="left:49px;right:14px;top:${top}px">
+    <div class="row" style="height:24px">${T(title,14,600)}<span class="grow"></span>${M(reading,12,600,"accent")}</div>
+    <div style="margin-top:2px;height:18px">${T(device,12,450,"ink3",0,"ellipsis")}</div>
+    <div style="margin-top:8px">${meter(lit)}</div>
+    <div style="margin-top:9px">${fader(fl,fv)}</div>
+  </div>`;
+}
+
+/* ======================= The main screen ======================= */
+function screen(){
+  const logo = `<svg height="22" viewBox="0 0 245 169" style="display:block"><path d="M117.9,30.5 A62,62 0 1 0 78,140 L110,140" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><rect x="106" y="112.4" width="55.2" height="55.2" rx="8.4" fill="var(--ink)"/><rect x="158.8" y="120.8" width="12" height="38.4" rx="2.4" fill="var(--ink)"/><rect x="169.6" y="129.2" width="43.2" height="21.6" fill="var(--accent)"/><rect x="211.6" y="129.2" width="7.2" height="21.6" fill="var(--ink)"/><path d="M217.6,129.2 L228.4,129.2 Q240.4,129.2 244,140 Q240.4,150.8 228.4,150.8 L217.6,150.8 Z" fill="var(--accent)"/></svg>`;
+  const lights = ["#FF5F57","#FEBC2E","#28C840"].map((c,i)=>`<div class="abs" style="left:${20+i*20}px;top:25px;width:12px;height:12px;border-radius:50%;background:${c};box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18)"></div>`).join("");
+
+  const header = `${lights}
+  <div class="abs row" style="left:97px;top:0;height:62px;gap:10px">${logo}${T("CrankUp",14.5,650,"ink",-.1)}
+    <div style="width:1px;height:22px;background:var(--line);margin:0 6px 0 8px"></div>
+    <div class="row" style="gap:4px">${[I.TUNER,I.LOOP,I.RECORD,I.STAGE].map(b=>`<button class="ib g2">${svg(b,20)}</button>`).join("")}</div></div>
+
+  <div class="abs row" style="left:574px;top:8px;gap:6px">
+    <div class="row g2" style="--r:10;height:46px;width:320px;background:var(--raised);border:1px solid var(--line);padding:0 6px 0 7px;gap:9px">
+      <div class="g2" style="--r:7;width:32px;height:32px;background:var(--well);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2)">${svg(I.PRESETS,17)}</div>
+      <div class="col grow" style="gap:1px">${CAPS("Preset")}${T("Velvet Drive",16,600,"ink",-.15,"ellipsis")}</div>
+      <div style="width:1px;height:28px;background:var(--line)"></div>
+      <div class="row" style="gap:6px;padding:0 8px 0 6px;color:var(--ink2)">${T("Browse",13,500,"ink2")}${svg(I.CHEV,13)}</div>
+    </div>
+    <button class="ib g2">${svg(I.STAR,20)}</button>
+  </div>
+
+  <div class="abs row" style="right:15px;top:0;height:62px;gap:4px">
+    <button class="ib g2">${svg(I.UNDO,20)}</button><button class="ib g2" style="color:var(--ink3)">${svg(I.REDO,20)}</button>
+    <div style="width:1px;height:22px;background:var(--line);margin:0 8px"></div>
+    <div class="row">
+      <div class="row g2" style="--r:8;height:38px;padding:0 16px;background:var(--raised);border:1px solid var(--line);border-top-right-radius:0;border-bottom-right-radius:0">${T("Save",13,600)}</div>
+      <div class="row g2" style="--r:8;height:38px;width:33px;justify-content:center;background:var(--raised);border:1px solid var(--line);border-left:0;border-top-left-radius:0;border-bottom-left-radius:0;color:var(--ink2)">${svg(I.CHEV,13)}</div>
+    </div>
+    <button class="ib g2" style="margin-left:4px">${svg(I.GEAR,20)}</button>
+    <div class="row g2" style="--r:10;margin-left:4px;height:46px;width:148px;padding:0 14px;gap:10px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)">
+      <span class="led"></span>${M("LIVE",14,650,"ink",.6)}<span class="grow"></span>${M("4.9 ms",12.5,500,"ink2")}</div>
+  </div>`;
+
+  const rows = CHAIN.map((f,k)=>{const top=163+56*k;return `
+    <div class="abs row g2" style="--r:8;left:7px;right:8px;top:${top}px;height:56px;${f.sel?"background:var(--raised);border:1px solid var(--line);":"border:1px solid transparent;"}">
+      <div class="g2" style="--r:2.5;position:absolute;left:${24-7-5.5-1}px;top:21.5px;width:11px;height:11px;background:var(--accent)"></div>
+      <div style="margin-left:${66-15-7-1}px">${tile(f,36)}</div>
+      <div class="grow" style="margin-left:10px">${T(f.name,14.5,f.sel?600:500)}</div>
+      <span class="led" style="margin-right:13px"></span>
+    </div>`;}).join("");
+
+  const chain = `<div class="abs panel g2" style="left:15px;top:62px;width:314px;height:823px;overflow:hidden">
+    <div class="row" style="height:52px;padding:0 6px 0 17px;border-bottom:1px solid var(--line);gap:10px">${CAPS("Chain","ink2")}${M("6/24",11,500,"ink3")}<span class="grow"></span><button class="ib g2">${svg(I.PLUS,20)}</button></div>
+    <div class="abs" style="left:23px;top:94px;width:2px;height:${561-94}px;background:var(--accent)"></div>
+    ${io(66,"IN","Input","+0.0 dB","Scarlett Solo USB · In 2",.76,"Trim",.5)}
+    ${rows}
+    <div class="abs row" style="left:7px;right:8px;top:${163+56*6}px;height:44px">
+      <div class="g2" style="--r:4;position:absolute;left:${24-7-9-1}px;top:13px;width:18px;height:18px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink3)">${svg(I.PLUS,12)}</div>
+      <div style="margin-left:${66-15-7}px">${T("Add effect",13.5,500,"ink3")}</div>
+    </div>
+    ${io(558,"OUT","Output","−6.0 dB","Scarlett Solo USB",.85,"Master",.8)}
+  </div>`;
+
+  const GW=1082-2-34, GH=438;
+  const knobs = DIALS.map(d=>`<div class="col" style="width:100px;align-items:center">
+      <div style="height:14px;display:flex;align-items:center">${T(d.n.toUpperCase(),10,600,"ink2",.8)}</div>
+      <div style="margin-top:9px">${knob(d)}</div>
+      <div class="field g2" style="margin-top:12px">${M(d.v,11.5,600)}${d.u?T(d.u,10,500,"ink3"):""}</div></div>`).join("");
+
+  const stage = `<div class="abs panel g2" style="left:343px;top:62px;width:1082px;height:677px;overflow:hidden">
+    <div class="row" style="height:52px;padding:0 16px 0 17px;border-bottom:1px solid var(--line);gap:12px">
+      ${tile(CHAIN[2],32)}${T("Tube Amp",17,600,"ink",-.2)}<span class="grow"></span>
+      <div class="row" style="gap:4px">${[I.RESET,I.COPY,I.TRASH].map(b=>`<button class="ib g2">${svg(b,18)}</button>`).join("")}</div>
+      <div style="width:1px;height:22px;background:var(--line);margin:0 6px"></div>
+      <div class="row g2" style="--r:7;height:30px;padding:0 12px;gap:8px;background:var(--raised);border:1px solid var(--line)"><span class="led" style="width:8px;height:8px"></span>${M("ON",11,650,"ink",.6)}</div>
+    </div>
+    <div class="abs g2" style="--r:6;left:17px;top:70px;width:${GW}px;height:${GH}px;background:var(--bg);border:1px solid var(--line);overflow:hidden">
+      ${graph(GW-2,GH-2)}
+      <div class="abs g2 row" style="--r:3;left:6px;top:6px;padding:2px 4px;background:var(--bg)">${CAPS("Transfer · Clipping")}</div>
+      <div class="abs g2 row" style="--r:3;right:6px;top:6px;padding:2px 4px;background:var(--bg)">${M("Crunch · gain 6.0",10.5,600,"accent")}</div>
+    </div>
+    <div class="abs row" style="left:25px;right:25px;top:${70+GH+5}px">${M("−1",9,500,"ink3")}<span class="grow"></span>${M("in",9,500,"ink3")}<span class="grow"></span>${M("+1",9,500,"ink3")}</div>
+    <div class="abs row" style="left:0;right:0;top:540px;justify-content:center;gap:14px">${knobs}</div>
+  </div>`;
+
+  const pad = (L,name,on) => `<div class="col g2" style="--r:8;flex:1;height:77px;padding:9px 11px;justify-content:space-between;${on?"background:var(--raised);border:1.5px solid var(--accent)":"background:var(--well);border:1px solid var(--line)"}">
+    <div class="row" style="gap:9px"><span class="led ${on?"":"off"}"></span>${M(L,19,650,on?"ink":"ink2")}</div>
+    ${T(name,12.5,450,on?"ink2":"ink3")}</div>`;
+  const rail = `<div class="abs panel g2 row" style="left:343px;top:753px;width:1082px;height:132px;padding:10px 16px 11px;align-items:stretch;gap:14px">
+    <div class="col" style="width:533px">
+      <div class="row" style="height:22px">${CAPS("Scenes")}<span class="grow"></span><span style="color:var(--ink2);display:flex">${svg(I.MORE,18)}</span></div>
+      <div class="row" style="gap:11px;margin-top:auto">${pad("A","Playing",true)}${pad("B","Not set yet")}${pad("C","Not set yet")}${pad("D","Not set yet")}</div>
+    </div>
+    <div class="vsep"></div>
+    <div class="col" style="width:265px">
+      <div class="row" style="height:22px;gap:4px">${CAPS("Tempo")}<span class="grow"></span>${[0,1,2,3].map(()=>`<span style="width:9px;height:9px;border-radius:2px;background:var(--line)"></span>`).join("")}</div>
+      <div class="row" style="gap:11px;margin-top:auto">
+        <div class="col grow" style="justify-content:center;gap:2px">${M("120",30,600,"ink",-.8)}${CAPS("BPM")}</div>
+        <div class="row g2" style="--r:8;width:90px;height:77px;justify-content:center;background:var(--raised);border:1px solid var(--line)">${M("TAP",15,650,"ink",1.8)}</div>
+        <div class="col g2" style="--r:8;width:60px;height:77px;align-items:center;justify-content:center;gap:9px;background:var(--raised);border:1px solid var(--line);color:var(--ink2)">${svg(I.METRO,20)}<span class="led off" style="width:8px;height:8px"></span></div>
+      </div>
+    </div>
+    <div class="vsep"></div>
+    <div class="col grow">
+      <div class="row" style="height:22px">${CAPS("DSP")}<span class="grow"></span>${M("21%",13,650,"accent")}</div>
+      <div style="height:6px;border-radius:3px;background:var(--well);margin-top:9px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:21%;border-radius:3px;background:var(--accent)"></div></div>
+      <div style="margin-top:8px">${M("4.9 ms · 32 · 48k",11.5,500,"ink2")}</div>
+      <div class="row g2" style="--r:8;margin-top:auto;height:41px;justify-content:center;gap:10px;background:var(--raised);border:1px solid var(--line)"><span class="led off"></span>${M("BYPASS",13.5,650,"ink",1)}</div>
+    </div>
+  </div>`;
+
+  return header + chain + stage + rail;
+}
+
+/* ======================= Lab panel ======================= */
+const $ = id => document.getElementById(id);
+const app = $("app");
+app.innerHTML = screen();
+
+function visible(){
+  const q=S.q.trim().toLowerCase();
+  return FONTS.filter(f=>(S.cat==="All"||(S.cat==="★"?S.stars.includes(f.name):S.cat==="macOS"?f.src==="macOS":f.style===S.cat))
+    &&(!q||f.name.toLowerCase().includes(q)||f.style.toLowerCase().includes(q)));
+}
+const cur = () => S.slot==="num" && !S.same ? S.num : S.text;
+
+let io2;
+function list(){
+  const L=$("list"); const fs=visible();
+  if(io2) io2.disconnect();
+  io2=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ preview(FONTS[+e.target.dataset.i]); io2.unobserve(e.target);} }),{root:L,rootMargin:"300px"});
+  L.innerHTML = fs.length ? fs.map(f=>{
+    const st=S.stars.includes(f.name), na=f.ok===false;
+    const tags=(f.name===S.text?"<b>T</b>":"")+(((S.same?S.text:S.num)===f.name)?"<b>N</b>":"");
+    const fam=`${css(f)}, ${f.style==="Mono"?"ui-monospace, Menlo, monospace":"system-ui, sans-serif"}`;
+    return `<div class="f g2 ${f.name===cur()?"cur":""} ${na?"na":""}" data-i="${f.i}">
+      <span class="n">${String(f.i+1).padStart(3,"0")}</span>
+      <div style="min-width:0"><div class="nm" style='font-family:${fam}'>${f.name}</div><div class="smp" style='font-family:${fam}'>${SAMPLE}</div></div>
+      <div class="tag">${na?(f.src==="macOS"?"not installed":"failed to load"):f.style}${tags}<br>${f.src}</div>
+      <button class="star g2 ${st?"on":""}" data-star="${f.name}" title="Shortlist (S)">${svg(st?I.STARF:I.STAR,15)}</button></div>`;}).join("")
+    : `<div style="padding:20px;color:var(--ink3)">No fonts match.</div>`;
+  L.querySelectorAll(".f").forEach(r=>io2.observe(r));
+}
+function markRow(f){ const r=$("list").querySelector(`.f[data-i="${f.i}"]`); if(r){ r.classList.toggle("na",f.ok===false); const t=r.querySelector(".tag"); if(t&&f.ok===false) t.firstChild.textContent=f.src==="macOS"?"not installed":"failed to load"; } }
+
+function chips(){
+  $("chips").innerHTML = CATS.map(c=>{
+    const n = c==="All"?100:c==="★"?S.stars.length:c==="macOS"?FONTS.filter(f=>f.src==="macOS").length:FONTS.filter(f=>f.style===c).length;
+    return `<button class="chip g2 ${S.cat===c?"on":""}" data-c="${c}">${c==="★"?"★ Shortlist":c} <span style="opacity:.6">${n}</span></button>`;}).join("");
+}
+
+function render(){
+  document.body.dataset.theme=S.theme;
+  const tf=BY[S.text], nf=S.same?tf:BY[S.num];
+  load(tf); load(nf);
+  app.style.setProperty("--ui", `${css(tf)}, system-ui, sans-serif`);
+  app.style.setProperty("--num", `${css(nf)}, ui-monospace, Menlo, monospace`);
+  app.style.setProperty("--fs", S.fs/100);
+  app.style.setProperty("--wd", S.wd);
+  const miss=FONTS.filter(f=>f.src==="macOS"&&f.ok===false).map(f=>f.name);
+  $("note").hidden=!miss.length;
+  $("note").textContent=miss.length?`${miss.join(" and ")} ${miss.length>1?"are":"is"} drawn only by Safari; here ${miss.length>1?"they fall":"it falls"} back to another font.`:"";
+  $("vText").textContent=S.text; $("vText").style.fontFamily=`${css(tf)}, system-ui`;
+  $("vNum").textContent=(S.same?`${S.text} (tabular)`:S.num)+(nf.ok===false?" ✕":"");
+  if(tf.ok===false) $("vText").textContent+=" ✕"; $("vNum").style.fontFamily=`${css(nf)}, ui-monospace, monospace`;
+  $("slotText").classList.toggle("on",S.slot==="text"); $("slotNum").classList.toggle("on",S.slot==="num");
+  $("same").textContent=S.same?"own font":"= text";
+  document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.theme));
+  document.querySelectorAll("#zoomSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.zoom));
+  $("fs").value=S.fs; $("fsO").textContent=S.fs+"%"; $("wd").value=S.wd; $("wdO").textContent=(S.wd>0?"+":"")+S.wd;
+  $("shortLbl").textContent=`Shortlist · ${S.stars.length}`;
+  $("short").textContent=S.stars.length?S.stars.join(", "):"Star the ones you like (S) and copy the list.";
+  $("badge").textContent=`${String(tf.i+1).padStart(3,"0")} ${S.text}  ·  numbers: ${S.same?S.text:S.num}  ·  ${S.theme==="paper"?"Paper":"Studio"}  ·  H panel`;
+  chips(); list(); fit(); save();
+}
+
+function fit(){
+  const v=$("view"), h=$("holder");
+  if(S.zoom==="fit"){ v.classList.remove("actual");
+    const pad=28, s=Math.min((v.clientWidth-pad*2)/1440,(v.clientHeight-pad*2-24)/900);
+    h.style.transform=`scale(${s})`; h.style.left=`${(v.clientWidth-1440*s)/2}px`; h.style.top=`${Math.max(pad,(v.clientHeight-24-900*s)/2)}px`;
+  } else { v.classList.add("actual"); h.style.transform="none"; h.style.left="24px"; h.style.top="24px"; h.style.paddingRight="24px"; h.style.paddingBottom="60px"; }
+}
+new ResizeObserver(fit).observe($("view"));
+
+function choose(name){ if(S.slot==="num"){ S.num=name; S.same=false; } else S.text=name; render(); scrollToCur(); }
+function step(d){ const fs=visible(); if(!fs.length) return; let k=fs.findIndex(f=>f.name===cur()); k=k<0?0:(k+d+fs.length)%fs.length; choose(fs[k].name); }
+function scrollToCur(){ const r=$("list").querySelector(".f.cur"); if(r) r.scrollIntoView({block:"nearest"}); }
+function star(name){ S.stars=S.stars.includes(name)?S.stars.filter(n=>n!==name):[...S.stars,name]; render(); }
+let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),1600); }
+
+$("list").addEventListener("click",e=>{
+  const s=e.target.closest("[data-star]"); if(s){ e.stopPropagation(); star(s.dataset.star); return; }
+  const r=e.target.closest(".f"); if(r) choose(FONTS[+r.dataset.i].name);
+});
+$("chips").addEventListener("click",e=>{ const c=e.target.closest("[data-c]"); if(c){ S.cat=c.dataset.c; render(); } });
+$("themeSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.theme=b.dataset.v; render(); } };
+$("zoomSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.zoom=b.dataset.v; render(); } };
+$("slotText").onclick=()=>{ S.slot="text"; render(); scrollToCur(); };
+$("slotNum").onclick=e=>{ if(e.target.id==="same"){ S.same=!S.same; } S.slot="num"; render(); scrollToCur(); };
+$("fs").oninput=e=>{ S.fs=+e.target.value; render(); };
+$("wd").oninput=e=>{ S.wd=+e.target.value; render(); };
+$("q").oninput=e=>{ S.q=e.target.value; chips(); list(); save(); };
+$("copy").onclick=async()=>{ const txt=S.stars.join("\n")||"(empty)";
+  try{ await navigator.clipboard.writeText(txt); }catch{ const a=document.createElement("textarea"); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast(`Copied ${S.stars.length} fonts`); };
+$("clear").onclick=()=>{ S.stars=[]; render(); };
+document.addEventListener("keydown",e=>{
+  if(e.target===$("q")){ if(e.key==="Escape"||e.key==="Enter") $("q").blur(); return; }
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key;
+  if(k==="ArrowDown"||k==="ArrowRight"||k==="j"){ e.preventDefault(); step(1); }
+  else if(k==="ArrowUp"||k==="ArrowLeft"||k==="k"){ e.preventDefault(); step(-1); }
+  else if(k==="s"||k==="f"){ star(cur()); }
+  else if(k==="t"){ S.theme=S.theme==="paper"?"studio":"paper"; render(); }
+  else if(k==="n"){ S.slot=S.slot==="text"?"num":"text"; render(); scrollToCur(); }
+  else if(k==="r"){ Object.assign(S,{text:DEF.text,num:DEF.num,same:false,fs:100,wd:0}); render(); toast("Back to the app's fonts: Nunito + SF Mono"); }
+  else if(k==="/"){ e.preventDefault(); if(document.body.classList.contains("bare")){ document.body.classList.remove("bare"); fit(); } $("q").focus(); }
+  else if(k==="h"){ document.body.classList.toggle("bare"); fit(); }
+});
+$("q").value=S.q;
+render(); scrollToCur();
+</script>
+</body>
+</html>

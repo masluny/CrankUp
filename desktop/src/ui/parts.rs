@@ -219,7 +219,6 @@ pub fn arc(cx: f32, cy: f32, r: f32, from: f32, to: f32) -> Vec<[f32; 2]> {
 }
 
 /// A category's colour, held back so it marks rather than decorates.
-pub fn tint(hex: u32, p: &Pal) -> Color { crate::theme::rgb(hex).mix(p.panel, 0.18) }
 
 /// An effect's logo: its glyph in a fine line of its category's colour on a faintly tinted
 /// tile, or grey while the effect is bypassed.

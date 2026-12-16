@@ -11,10 +11,10 @@ use crate::theme::Pal;
 use crate::ui::parts::*;
 use crate::ui::{browser, icons, settings};
 
-pub fn build(s: &State, p: &Pal, layer: &mut Vec<El>) {
+pub fn build(s: &State, p: &Pal, grid_w: f32, layer: &mut Vec<El>) {
     let Some(sheet) = &s.sheet else { return };
     let (key, width, card) = match sheet {
-        Sheet::Browser => ("browser", 1040.0, browser::sheet(s, p)),
+        Sheet::Browser => ("browser", 1180.0, browser::sheet(s, p, grid_w)),
         Sheet::Settings(tab) => ("settings", 860.0, settings::sheet(s, p, *tab)),
         Sheet::Tuner => ("tuner", 560.0, tuner(s, p)),
         Sheet::Name { save_as_new } => ("name", 470.0, name_prompt(s, p, *save_as_new)),
@@ -27,6 +27,8 @@ pub fn build(s: &State, p: &Pal, layer: &mut Vec<El>) {
     };
     layer.push(el().key(format!("{key}-scrim")).absolute(0.0, 0.0).w_full().h_full().fill(Color::BLACK.alpha(if p.dark { 0.5 } else { 0.28 }))
         .transition(rune::Transition::opacity()).a11y_hidden());
+    // The browser takes the window's height, up to a point; the other sheets their content's.
+    let card = if key == "browser" { card.h_full().max_h(820.0) } else { card };
     let panel = card.key(format!("{key}-sheet")).role("dialog").w_full().max_w(width).shrink().min_h(0.0)
         .fill(p.panel).border(1.0, p.line).g2(12.0).shadow(8.0, 28.0, Color::BLACK.alpha(0.28))
         .modal(true, |s: &mut State| s.close_sheet())

@@ -41,7 +41,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let window_w = cx.layout_size("root").map_or(1360.0, |w| w[0]);
     let mut layer: Vec<El> = Vec::new();
     let body = if s.live { live::view(s, &p) } else { desk(s, &p, inset, stage, window_w) };
-    sheets::build(s, &p, &mut layer);
+    // The width the preset cards share: as laid out last frame, else as the window allows.
+    let grid_w = cx.layout_size("browser-grid").map_or((window_w - 56.0).min(1180.0) - 236.0 - 40.0, |g| g[0]);
+    sheets::build(s, &p, grid_w, &mut layer);
     let problem = if s.live { None } else { s.shown_problem() };
     // A missing device is news, drawn quietly; anything else is an error.
     let news = s.notice.is_none() && problem.is_some() && problem == s.audio.stand_in();

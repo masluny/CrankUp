@@ -186,6 +186,9 @@ const SCENES: &[(&str, fn(&mut State))] = &[
     ("graphic", |s| { demo(s, "Smile", &[(2, &[]), (20, &[4.0, 2.0, -1.0, -3.0, 0.0, 2.5, 4.0, 0.0])], 1); playing(s); }),
     ("cabinet", |s| { demo(s, "Cab", &[(18, &[]), (4, &[])], 1); playing(s); }),
     ("delay", |s| { demo(s, "Dotted", &[(2, &[]), (22, &[380.0, 5.0])], 1); playing(s); s.rig.tempo = 104.0; }),
+    ("tape", |s| { demo(s, "Slapback", &[(2, &[]), (8, &[340.0, 45.0, 30.0])], 1); playing(s); }),
+    ("pingpong", |s| { demo(s, "Wide Repeats", &[(2, &[]), (22, &[420.0, 0.0, 55.0, 35.0, 3.0])], 1); playing(s); }),
+    ("analog", |s| { demo(s, "Warm Repeats", &[(2, &[]), (22, &[300.0, 0.0, 70.0, 30.0, 1.0, 2400.0, 40.0])], 1); playing(s); }),
     ("empty", |s| { s.replace_all(Rig::new("Empty Chain", -6.0, Vec::new()), None); }),
     ("scenes", |s| { tone(s, "Twin Lead Thirds", 2); playing(s); s.rig.switch_scene(1); s.rig.copy_scene(2); s.set_separate_scenes(true); }),
     ("looper", |s| {
@@ -195,8 +198,15 @@ const SCENES: &[(&str, fn(&mut State))] = &[
     }),
     ("browser", |s| { main_scene(s); s.browser.source = Source::All; s.browser.pick = catalog().tone_named("Glass Chorus").map(Pick::Factory); s.sheet = Some(Sheet::Browser); }),
     ("browser-bank", |s| { main_scene(s); s.browser.source = Source::Bank("Thrash".into()); s.sheet = Some(Sheet::Browser); }),
-    ("browser-filter", |s| { main_scene(s); s.browser.kinds = vec![17]; s.sheet = Some(Sheet::Browser); }),
+    ("browser-filter", |s| { main_scene(s); s.browser.kinds = vec![17]; s.browser.filters_open = true; s.sheet = Some(Sheet::Browser); }),
     ("browser-mine", |s| { main_scene(s); my_presets(s); s.browser.source = Source::Mine; s.sheet = Some(Sheet::Browser); }),
+    ("browser-edit", |s| {
+        main_scene(s); my_presets(s);
+        s.settings.scenes_enabled = true; s.rig.separate = true;
+        s.browser.source = Source::Mine; s.browser.filters_open = true; s.browser.kinds = vec![5];
+        s.browser.pick = Some(Pick::User(s.library.items[0].path.clone()));
+        s.sheet = Some(Sheet::Browser);
+    }),
     ("browser-all", |s| { main_scene(s); my_presets(s); s.browser.source = Source::All; s.sheet = Some(Sheet::Browser); }),
     ("describe", |s| { main_scene(s); my_presets(s); let p = s.library.items[0].path.clone(); s.ask_description(&p); }),
     ("missing", |s| {
@@ -262,6 +272,9 @@ fn selftest() -> bool {
     ok
 }
 
+/// The interface's text face: Nunito, one variable file for every weight.
+const FONTS: &[&[u8]] = &[include_bytes!("../assets/fonts/Nunito.ttf")];
+
 fn main() {
     rune_mac::launch();
     if std::env::args().any(|a| a == "--selftest") { std::process::exit(if selftest() { 0 } else { 1 }); }
@@ -280,6 +293,10 @@ fn main() {
     }
     let spec = AppSpec::<State> {
         min_size: Some((1120.0, 740.0)),
+        // Text in Nunito (bundled, SIL Open Font License: assets/fonts/Nunito-OFL.txt); numbers
+        // stay in the system's monospaced font (SF Mono) through `Family::SystemMono`.
+        fonts: FONTS,
+        families: ("Nunito", "Menlo"),
         scenes: SCENES,
         setup: Some(setup),
         poll: Some(poll),

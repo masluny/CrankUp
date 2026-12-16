@@ -67,6 +67,8 @@ pub struct Browser {
     pub kinds: Vec<usize>,
     pub query: TextEdit,
     pub pick: Option<Pick>,
+    /// Whether the effect filters are spread out under the search field.
+    pub filters_open: bool,
 }
 
 pub struct State {
@@ -186,7 +188,7 @@ impl State {
             taps: Vec::new(),
             sheet: None,
             live: false,
-            browser: Browser { source: Source::All, kinds: Vec::new(), query: TextEdit::new(""), pick: None },
+            browser: Browser { source: Source::All, kinds: Vec::new(), query: TextEdit::new(""), pick: None, filters_open: false },
             name_edit: TextEdit::new(""),
             desc_edit: TextEdit::new(""),
             picker_query: TextEdit::new(""),
