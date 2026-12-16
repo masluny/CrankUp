@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- CrankUp catalogue shared by the Windows and macOS apps.
-     Effect order is the engine kind (0..17) and must never change: presets store it.
+     Effect order is the engine kind (0..32) and must never change: presets store it. An effect has up to eight dials.
      A dial with labels is a stepped choice: its values are 0, 1, 2 ... and show as the labels, separated by |. -->
 <catalog version="1">
  <effects>
@@ -29,10 +29,12 @@
    <dial name="Master" unit="dB" min="-36" max="0" default="-12" step="0.5"/>
   </effect>
   <effect kind="4" name="Cabinet" group="Cabinet / IR" color="#CDAE8E" icon="M3,4 L21,4 21,19 3,19 Z M7,15 Q12,5 17,15">
-   <about>Convolution with a speaker cabinet impulse response. Use the built-in 4×12 or load your own WAV impulse.</about>
+   <about>Convolution with a speaker cabinet impulse response. Choose one of five built-in speakers and three microphones, or load your own WAV impulse; Speaker and Mic apply to the built-in cabinets.</about>
    <dial name="Low Cut" unit="Hz" min="20" max="350" default="65" step="1" log="true"/>
    <dial name="High Cut" unit="Hz" min="1200" max="18000" default="9800" step="10" log="true"/>
    <dial name="Level" unit="dB" min="-24" max="12" default="0" step="0.5"/>
+   <dial name="Speaker" unit="" min="0" max="4" default="0" step="1" labels="4×12 Classic|4×12 Modern|2×12 Open|1×12 Combo|4×10 Vintage"/>
+   <dial name="Mic" unit="" min="0" max="2" default="0" step="1" labels="Dynamic|Condenser|Ribbon"/>
   </effect>
   <effect kind="5" name="Three Band EQ" group="EQ" color="#DCCF8C" icon="M2,15 L7,15 10,6 14,17 18,10 22,10">
    <about>Three bands for lows, mids and highs, split at 220 Hz and 2.2 kHz.</about>
@@ -118,8 +120,128 @@
    <dial name="Voice" unit="" min="0" max="10" default="5" step="1" labels="−Oct|−6th|−5th|−4th|−3rd|+3rd|+4th|+5th|+6th|+Oct|+3rd +5th"/>
    <dial name="Mix" unit="%" min="0" max="100" default="60" step="1"/>
   </effect>
+  <effect kind="18" name="Tube Amp" group="Amp" color="#E89B5C" icon="M2,6 L22,6 22,18 2,18 Z M2,13 L22,13 M6,9 L6,10 M10,9 L10,10 M14,9 L14,10 M18,9 L18,10">
+   <about>A full tube amplifier with seven voicings, from sparkling clean to tight metal: bright cap, two or three oversampled triode stages, a bass, middle and treble stack, and a power stage that sags and compresses when you dig in. Loudness stays steady across the Gain range, so Gain shapes the character and Master sets the volume. Follow it with a Cabinet.</about>
+   <dial name="Model" unit="" min="0" max="6" default="2" step="1" labels="Clean|Chime|Crunch|Drive|Lead|Modern|Metal"/>
+   <dial name="Gain" unit="" min="0" max="10" default="5" step="0.1"/>
+   <dial name="Bass" unit="" min="0" max="10" default="5" step="0.1"/>
+   <dial name="Middle" unit="" min="0" max="10" default="5" step="0.1"/>
+   <dial name="Treble" unit="" min="0" max="10" default="5" step="0.1"/>
+   <dial name="Presence" unit="" min="0" max="10" default="5" step="0.1"/>
+   <dial name="Master" unit="dB" min="-24" max="12" default="0" step="0.5"/>
+  </effect>
+  <effect kind="19" name="Parametric EQ" group="EQ" color="#D9D27E" icon="M1,16 L5,16 C8,16 9,6 12,6 C15,6 16,16 19,16 L23,16">
+   <about>Studio equaliser: a low cut, a low shelf, two sweepable bells for the low and high mids, a high shelf and a high cut. The curve above the knobs shows the response over the live spectrum of your guitar.</about>
+   <dial name="Low Cut" unit="Hz" min="20" max="400" default="20" step="1" log="true"/>
+   <dial name="Low" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="Lo-Mid Freq" unit="Hz" min="100" max="1500" default="400" step="1" log="true"/>
+   <dial name="Lo-Mid" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="Hi-Mid Freq" unit="Hz" min="800" max="8000" default="2500" step="10" log="true"/>
+   <dial name="Hi-Mid" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="High" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="High Cut" unit="Hz" min="2000" max="20000" default="20000" step="10" log="true"/>
+  </effect>
+  <effect kind="20" name="Graphic EQ" group="EQ" color="#C9D98A" icon="M4,4 L4,20 M9,4 L9,20 M14,4 L14,20 M19,4 L19,20 M2,14 L6,14 M7,8 L11,8 M12,16 L16,16 M17,10 L21,10">
+   <about>Seven octave-wide bands from 100 Hz to 6.4 kHz and a level control, laid out as sliders. Cut 400 Hz for a scooped rhythm, lift 800 Hz and 1.6 kHz to make a solo cut through.</about>
+   <dial name="100" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="200" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="400" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="800" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="1.6k" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="3.2k" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="6.4k" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+   <dial name="Level" unit="dB" min="-15" max="15" default="0" step="0.5"/>
+  </effect>
+  <effect kind="21" name="Studio Compressor" group="Dynamics" color="#86C7C0" icon="M2,20 L10,12 Q12,10 15,9.5 L22,8.5 M2,5 L22,5">
+   <about>A studio compressor with a soft knee, separate attack and release and a Mix control for parallel compression: keep some of the uncompressed attack while the compressed signal adds sustain. Slow attack lets the pick through, fast attack flattens it.</about>
+   <dial name="Threshold" unit="dB" min="-50" max="0" default="-24" step="0.5"/>
+   <dial name="Ratio" unit=":1" min="1" max="20" default="4" step="0.1" log="true"/>
+   <dial name="Attack" unit="ms" min="0.1" max="100" default="10" step="0.1" log="true"/>
+   <dial name="Release" unit="ms" min="10" max="2000" default="150" step="1" log="true"/>
+   <dial name="Knee" unit="dB" min="0" max="18" default="6" step="0.5"/>
+   <dial name="Makeup" unit="dB" min="-12" max="24" default="4" step="0.5"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="100" step="1"/>
+  </effect>
+  <effect kind="22" name="Digital Delay" group="Echo" color="#A9B4EA" icon="M2,6 L2,18 M7,8 L7,16 M12,10 L12,14 M17,11 L17,13 M21,11.5 L21,12.5">
+   <about>Stereo delay with five modes: clean Digital repeats, dark and gritty Analog, Tape with wow and flutter, Ping-Pong across the sides and Reverse. Sync locks the time to the tempo as a note value; tap the tempo in the top bar. Switched off, the repeats ring out.</about>
+   <dial name="Time" unit="ms" min="10" max="2000" default="380" step="1" log="true"/>
+   <dial name="Sync" unit="" min="0" max="8" default="0" step="1" labels="Off|1/2|1/4.|1/4|1/4T|1/8.|1/8|1/8T|1/16"/>
+   <dial name="Feedback" unit="%" min="0" max="95" default="35" step="1"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="25" step="1"/>
+   <dial name="Mode" unit="" min="0" max="4" default="0" step="1" labels="Digital|Analog|Tape|Ping-Pong|Reverse"/>
+   <dial name="Tone" unit="Hz" min="800" max="18000" default="6000" step="10" log="true"/>
+   <dial name="Mod" unit="%" min="0" max="100" default="15" step="1"/>
+   <dial name="Spread" unit="%" min="0" max="100" default="30" step="1"/>
+  </effect>
+  <effect kind="23" name="Hall Reverb" group="Reverb" color="#E3A7D4" icon="M2,20 L2,10 Q12,0 22,10 L22,20 M6,20 L6,12 M10,20 L10,10 M14,20 L14,10 M18,20 L18,12">
+   <about>A large, smooth hall from an eight-line feedback network with modulated delays. Size sets the room, Low Cut keeps chords clear, and Shimmer feeds the tail an octave up back into the hall for rising, organ-like pads. Switched off, the tail rings out.</about>
+   <dial name="Decay" unit="s" min="0.3" max="20" default="3.2" step="0.1" log="true"/>
+   <dial name="Size" unit="%" min="0" max="100" default="70" step="1"/>
+   <dial name="Pre-delay" unit="ms" min="0" max="250" default="25" step="1"/>
+   <dial name="Damping" unit="%" min="0" max="100" default="40" step="1"/>
+   <dial name="Low Cut" unit="Hz" min="20" max="600" default="120" step="1" log="true"/>
+   <dial name="Mod" unit="%" min="0" max="100" default="30" step="1"/>
+   <dial name="Shimmer" unit="%" min="0" max="100" default="0" step="1"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="25" step="1"/>
+  </effect>
+  <effect kind="24" name="Spring Reverb" group="Reverb" color="#E8B0C0" icon="M2,12 C4,4 6,4 6,12 C6,20 8,20 9,12 C10,4 12,4 12,12 C12,20 14,20 15,12 C16,4 18,4 18,12 C18,20 20,20 22,12">
+   <about>The spring tank of a vintage combo: two springs whose dispersion gives the bouncy, dripping sound of surf and rockabilly. Dwell drives the tank harder for more splash.</about>
+   <dial name="Dwell" unit="%" min="0" max="100" default="45" step="1"/>
+   <dial name="Decay" unit="s" min="0.5" max="5" default="2" step="0.1" log="true"/>
+   <dial name="Tone" unit="%" min="0" max="100" default="55" step="1"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="30" step="1"/>
+  </effect>
+  <effect kind="25" name="Rotary Speaker" group="Modulation" color="#8FB7E8" icon="M12,4 C17,4 20,8 20,12 C20,16 17,20 12,20 C7,20 4,16 4,12 C4,8 7,4 12,4 Z M7,12 L17,12 M12,7 L12,17">
+   <about>A rotating horn and drum. Switch Speed between Slow and Fast and hear the rotors speed up and slow down at their own pace: the light horn quickly, the heavy drum over seconds. Drive adds the grit of the amplifier inside the cabinet.</about>
+   <dial name="Speed" unit="" min="0" max="1" default="0" step="1" labels="Slow|Fast"/>
+   <dial name="Drive" unit="%" min="0" max="100" default="20" step="1"/>
+   <dial name="Balance" unit="%" min="0" max="100" default="55" step="1"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="100" step="1"/>
+  </effect>
+  <effect kind="26" name="Pitch Shifter" group="Pitch" color="#F2C29B" icon="M2,18 L8,18 L8,12 L14,12 L14,6 L22,6">
+   <about>Shifts the guitar by up to two octaves. Detune moves the left side up and the right side down by a few cents: at a small shift and 50% mix it is a wide doubled guitar. Works on chords as well as single notes.</about>
+   <dial name="Shift" unit="st" min="-24" max="24" default="12" step="1"/>
+   <dial name="Detune" unit="ct" min="-50" max="50" default="0" step="1"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="50" step="1"/>
+  </effect>
+  <effect kind="27" name="Octaver" group="Pitch" color="#E7AE8C" icon="M2,8 Q7,2 12,8 T22,8 M2,18 L7,18 7,14 12,14 12,18 17,18 17,14 22,14">
+   <about>An analog-style octave divider: one and two octaves below, plus a rectified octave above. Play single notes, ideally on the neck pickup. Before a fuzz the upper octave turns into a ringing, synth-like lead.</about>
+   <dial name="Sub" unit="%" min="0" max="100" default="70" step="1"/>
+   <dial name="Sub 2" unit="%" min="0" max="100" default="0" step="1"/>
+   <dial name="Up" unit="%" min="0" max="100" default="0" step="1"/>
+   <dial name="Dry" unit="%" min="0" max="100" default="80" step="1"/>
+   <dial name="Tone" unit="Hz" min="150" max="2000" default="600" step="1" log="true"/>
+  </effect>
+  <effect kind="28" name="Bit Crusher" group="Lo-Fi" color="#B8C4A0" icon="M2,18 L2,14 6,14 6,10 10,10 10,6 14,6 14,10 18,10 18,14 22,14 22,18">
+   <about>Lowers the word length and the sample rate, for anything from a gritty sampler to broken video-game sounds. Tone smooths the steps.</about>
+   <dial name="Bits" unit="" min="1" max="16" default="8" step="0.1"/>
+   <dial name="Rate" unit="Hz" min="500" max="48000" default="12000" step="10" log="true"/>
+   <dial name="Tone" unit="Hz" min="1000" max="20000" default="9000" step="10" log="true"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="100" step="1"/>
+  </effect>
+  <effect kind="29" name="Clean Boost" group="Drive" color="#B5D67F" icon="M12,20 L12,4 M6,10 L12,4 18,10">
+   <about>A transparent boost with gentle bass and treble shelves. Put it before an amp to push it into more drive, or at the end of the chain to lift a solo.</about>
+   <dial name="Boost" unit="dB" min="0" max="24" default="6" step="0.5"/>
+   <dial name="Bass" unit="dB" min="-12" max="12" default="0" step="0.5"/>
+   <dial name="Treble" unit="dB" min="-12" max="12" default="0" step="0.5"/>
+  </effect>
+  <effect kind="30" name="Wah Pedal" group="Filter" color="#F0D06A" icon="M5,20 L19,20 L17,6 Q12,3 7,6 Z M9,15 L15,15">
+   <about>A classic wah swept from 350 Hz to 2.2 kHz. Rock it with an expression pedal: right-click Position and choose MIDI Learn. Parked half-way it is the cocked-wah honk.</about>
+   <dial name="Position" unit="%" min="0" max="100" default="50" step="1"/>
+   <dial name="Resonance" unit="%" min="0" max="100" default="60" step="1"/>
+   <dial name="Mix" unit="%" min="0" max="100" default="100" step="1"/>
+  </effect>
+  <effect kind="31" name="Volume Pedal" group="Volume" color="#C1C6CF" icon="M3,9 L7,9 12,4 12,20 7,15 3,15 Z M16,8 Q19,12 16,16 M19,5 Q24,12 19,19">
+   <about>An audio-taper volume control for swells. Map it to an expression pedal with MIDI Learn.</about>
+   <dial name="Volume" unit="%" min="0" max="100" default="100" step="1"/>
+  </effect>
+  <effect kind="32" name="Auto Swell" group="Dynamics" color="#B9C9DE" icon="M2,19 C10,19 12,5 22,5">
+   <about>Fades every new note in, like a violin bow. Pick firmly and let the note grow; Attack sets how long it takes. Lovely before a delay and a big reverb.</about>
+   <dial name="Attack" unit="ms" min="20" max="3000" default="400" step="1" log="true"/>
+   <dial name="Threshold" unit="dB" min="-70" max="-10" default="-45" step="0.5"/>
+  </effect>
  </effects>
- <menu order="0 1 11 2 16 10 3 4 5 17 6 12 13 14 7 8 9 15"/>
+ <menu order="0 1 21 32 11 30 27 26 17 29 2 16 10 3 18 4 5 19 20 6 12 13 14 25 7 28 31 8 22 9 15 23 24"/>
  <banks>
   <bank name="Vocal Melodies"/>
   <bank name="Space &amp; Ambient"/>
@@ -131,6 +253,7 @@
   <bank name="Fuzz &amp; Psychedelia"/>
   <bank name="Funk &amp; Filters"/>
   <bank name="Classic Tones"/>
+  <bank name="Studio &amp; Stage"/>
   <bank name="Empty Chain"/>
  </banks>
  <tones>
@@ -560,6 +683,83 @@
    <pedal kind="4" values="60 12000 0"/>
    <pedal kind="17" values="9 1 9 42"/>
    <pedal kind="15" values="5.5 35 30 38"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Surf Spring" master="-1">
+   <hint>Fast single-note picking on the bridge pickup. The spring tank sits in front of a clean amp, as in a surf rig, so every hard attack splashes and drips.</hint>
+   <pedal kind="24" values="65 2.8 55 35"/>
+   <pedal kind="18" values="0 4.5 4.5 4.5 5.5 4.5 0.5"/>
+   <pedal kind="4" values="70 7500 0 2 0"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Twelve-String Jangle" master="-1">
+   <hint>Open chords and ringing arpeggios. The pitch shifter adds a quieter octave above every string, as on a twelve-string, and the compressor keeps the chime even.</hint>
+   <pedal kind="21" values="-28 4 12 180 6 6 100"/>
+   <pedal kind="26" values="12 8 30"/>
+   <pedal kind="18" values="1 3 4 5 5 4.5 1.5"/>
+   <pedal kind="4" values="80 9000 0 2 0"/>
+   <pedal kind="9" values="1.2 50 12"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Steel Swells" master="-1">
+   <hint>Country fills and pedal-steel swells. Map the Volume Pedal to an expression pedal (right-click Volume, MIDI Learn), pick with it closed and roll it up; the compressor and the slapback carry the note.</hint>
+   <pedal kind="21" values="-28 4 3 250 6 6 100"/>
+   <pedal kind="18" values="0 4 4 5 5 4 2.5"/>
+   <pedal kind="4" values="70 9000 0 2 0"/>
+   <pedal kind="31" values="100"/>
+   <pedal kind="22" values="120 0 10 20 2 5000 10 20"/>
+   <pedal kind="23" values="2.6 60 20 50 150 30 0 14"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Rotary Chords" master="-1">
+   <hint>Chords and double stops through a rotating speaker. Switch Speed to Fast for a build and back to Slow; the horn and the drum take a moment to follow, like the real cabinet.</hint>
+   <pedal kind="18" values="1 4.5 5 5 5 4.5 2"/>
+   <pedal kind="4" values="75 8000 0 2 0"/>
+   <pedal kind="25" values="0 30 55 100"/>
+   <pedal kind="9" values="1.4 50 14"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Lo-Fi Sampler" master="-1">
+   <hint>Clean chords with the grit of an old sampler. The bit crusher is mixed under the guitar, so the attack stays clear and the gritty layer sits behind it, widened by a slow chorus.</hint>
+   <pedal kind="18" values="0 4.5 5 5 5 5 5.5"/>
+   <pedal kind="4" values="90 9000 0 3 2"/>
+   <pedal kind="28" values="9 13000 3500 45"/>
+   <pedal kind="6" values="0.5 2.5 25"/>
+   <pedal kind="9" values="0.9 60 12"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Hot-Rodded Crunch" master="-1">
+   <hint>Rock rhythm and riffs. A clean boost pushes the amp into a harder crunch and the parametric EQ trims the boom and lifts the bite. Roll the guitar volume back to clean it up.</hint>
+   <pedal kind="29" values="3 -3 0"/>
+   <pedal kind="18" values="2 3.5 5 6 4 4 2.5"/>
+   <pedal kind="4" values="75 7000 0 0 0"/>
+   <pedal kind="19" values="80 0 350 -2 1800 1.5 -3 7500"/>
+   <pedal kind="9" values="1 60 10"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Modern Chug" master="-1">
+   <hint>Palm-muted riffs on the low strings. The boost cuts the lows going into the amp so they stay tight, the gate closes between hits and the graphic EQ keeps the fizz down.</hint>
+   <pedal kind="0" values="-50 60 -70"/>
+   <pedal kind="29" values="5 -8 0"/>
+   <pedal kind="18" values="5 2.5 5.5 5.5 5 4 3.5"/>
+   <pedal kind="4" values="85 7500 0 1 2"/>
+   <pedal kind="20" values="1.5 0 -1 0 0.5 -2.5 -2 0"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Parked Wah Lead" master="-1">
+   <hint>A nasal, vocal lead with the wah parked just below half-way. Map Position to an expression pedal to rock it. The dotted-eighth echo follows the tempo.</hint>
+   <pedal kind="0" values="-56 100 -60"/>
+   <pedal kind="30" values="40 55 100"/>
+   <pedal kind="18" values="3 4 5.5 6 4.5 4 1"/>
+   <pedal kind="4" values="80 7000 0 0 0"/>
+   <pedal kind="22" values="375 5 25 18 1 3800 15 30"/>
+   <pedal kind="23" values="2.2 60 30 55 200 25 0 14"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Upper Octave Fuzz" master="-0.5">
+   <hint>Single notes above the 12th fret on the neck pickup. The octaver adds an octave up that the fuzz turns into a ringing, synth-like lead. Chords smear into noise, so play lines.</hint>
+   <pedal kind="27" values="0 0 75 70 600"/>
+   <pedal kind="10" values="70 40 2 -3"/>
+   <pedal kind="4" values="80 7000 0 0 2"/>
+   <pedal kind="9" values="1.2 55 12"/>
+  </tone>
+  <tone bank="Studio &amp; Stage" name="Bowed Horizon" master="-2">
+   <hint>Pick firmly and let each note grow in like a violin bow. Ping-pong echoes and a shimmering hall turn slow notes into a pad; leave space between them.</hint>
+   <pedal kind="21" values="-30 4 10 200 6 10 100"/>
+   <pedal kind="32" values="700 -45"/>
+   <pedal kind="22" values="750 2 40 30 3 4500 30 80"/>
+   <pedal kind="23" values="7 90 40 45 180 45 30 38"/>
   </tone>
  </tones>
 </catalog>

@@ -31,10 +31,18 @@ try {
         if ($LASTEXITCODE) { throw 'Audio test build failed.' }
         & .\AudioTests.exe
         if ($LASTEXITCODE) { throw 'Audio tests failed.' }
+        & cl @argsCPP '..\tests\rune_host_tests.cpp' ole32.lib user32.lib advapi32.lib /Fe:RuneHostTests.exe
+        if ($LASTEXITCODE) { throw 'Rune host test build failed.' }
+        & .\RuneHostTests.exe
+        if ($LASTEXITCODE) { throw 'Rune host tests failed.' }
         & cl @argsCPP '..\..\engine\tests\effect_tests.cpp' /Fe:EffectTests.exe
         if ($LASTEXITCODE) { throw 'Effect test build failed.' }
         & .\EffectTests.exe
         if ($LASTEXITCODE) { throw 'Effect quality tests failed.' }
+        & cl @argsCPP '..\..\engine\tests\pro_tests.cpp' /Fe:ProTests.exe
+        if ($LASTEXITCODE) { throw '3.0 effect test build failed.' }
+        & .\ProTests.exe
+        if ($LASTEXITCODE) { throw '3.0 effect and tool tests failed.' }
         & $csc /nologo /noconfig /nostdlib+ /optimize+ /platform:x64 /target:exe /codepage:65001 /out:ModelTests.exe $catalog @refs @modelSources '..\tests\ModelTests.cs'
         if ($LASTEXITCODE) { throw 'Model test build failed.' }
         & .\ModelTests.exe

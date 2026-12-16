@@ -31,9 +31,13 @@ struct EffectType {
 }
 
 struct FactoryTone {
+    struct Scene { let index: Int, name: String, master: Double, pedals: [(kind: Int, values: [Double])] }
     let bank: String, name: String, hint: String
     let master: Double
     let pedals: [(kind: Int, values: [Double])]
+    /// A song rig: scenes with presets of their own (scene A is `pedals`, named `sceneName`).
+    var sceneName: String? = nil
+    var scenes: [Scene] = []
 }
 
 /// Effects and factory tones from shared/catalog.xml, the file the Windows app embeds too.
@@ -79,7 +83,12 @@ final class Catalog {
         tones = (root.elements(forName: "tones").first?.elements(forName: "tone") ?? []).map { t in
             FactoryTone(bank: attr(t, "bank"), name: attr(t, "name"), hint: t.elements(forName: "hint").first?.stringValue ?? "",
                         master: num(t, "master"),
-                        pedals: t.elements(forName: "pedal").map { (Int(attr($0, "kind")) ?? 0, numbers(attr($0, "values"))) })
+                        pedals: t.elements(forName: "pedal").map { (Int(attr($0, "kind")) ?? 0, numbers(attr($0, "values"))) },
+                        sceneName: attr(t, "sceneName").isEmpty ? nil : attr(t, "sceneName"),
+                        scenes: t.elements(forName: "scene").map { s in
+                            FactoryTone.Scene(index: Int(attr(s, "index")) ?? 1, name: attr(s, "name"), master: num(s, "master"),
+                                              pedals: s.elements(forName: "pedal").map { (Int(attr($0, "kind")) ?? 0, numbers(attr($0, "values"))) })
+                        })
         }
     }
 

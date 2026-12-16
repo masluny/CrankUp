@@ -1,6 +1,8 @@
 #pragma once
 #include "convolution.hpp"
 #include "effects.hpp"
+#include "pro_effects.hpp"
+#include "tools.hpp"
 #include <atomic>
 #include <cstdint>
 #include <memory>
@@ -12,22 +14,37 @@
 
 namespace crankup {
 constexpr int maxPedals = 24, chunk = 32;
+// Kinds are stored in presets: never reorder, only append.
 enum Kind { Gate, Compressor, Drive, Amp, Cab, Equalizer, Chorus, Tremolo, Delay, Room,
-            Fuzz, AutoWah, Phaser, Flanger, Vibe, Plate, Distortion, Harmony, KindCount };
-struct Spec { int id, kind, enabled; float a,b,c,d; };
-// Accepted ranges per kind for the four parameters (UI limits; anything else is rejected).
+            Fuzz, AutoWah, Phaser, Flanger, Vibe, Plate, Distortion, Harmony,
+            TubeAmp, Parametric, Graphic, StudioComp, DigitalDelay, Hall, Spring, Rotary,
+            PitchShift, Octaver, Crusher, Boost, WahPedal, Volume, Swell, KindCount };
+constexpr int maxParams = 8;
+// Up to eight parameters per effect. Effects with fewer leave the rest at zero.
+struct Spec { int id, kind, enabled; float a,b,c,d,e,f,g,h; };
+// Accepted ranges per kind for the eight parameters (UI limits; anything else is rejected).
 // 0 valid, 1 unknown effect, 2 parameter out of range.
+// Rows: Gate, Compressor, Overdrive, Amp, Cabinet (low cut, high cut, level, speaker, mic), EQ, Chorus, Tremolo, Echo, Room,
+// Fuzz, Auto-Wah, Phaser, Flanger, Lamp Vibe, Plate, Distortion, Harmonizer (key, scale, voice, mix),
+// Tube Amp (model, gain, bass, middle, treble, presence, master), Parametric EQ, Graphic EQ,
+// Studio Compressor, Digital Delay (time, sync, feedback, mix, mode, tone, mod, spread), Hall Reverb,
+// Spring Reverb, Rotary Speaker (speed, drive, balance, mix), Pitch Shifter, Octaver, Bit Crusher,
+// Clean Boost, Wah Pedal, Volume Pedal, Auto Swell.
+inline constexpr float rangeLo[][maxParams]={{-85,10,-80,0},{-48,1,-12,0},{0,350,-30,0},{0,500,-36,0},{20,1200,-24,0,0},{-18,-18,-18,0},{.05f,.2f,0,0},{.1f,0,0,0},{10,0,0,0},{.2f,0,0,0},
+        {0,0,-12,-30},{0,100,0,0},{.05f,0,0,0},{.02f,0,-95,0},{.3f,0,0,0},{.4f,0,0,0},{0,40,1000,-30},{0,0,0,0},
+        {0,0,0,0,0,0,-24,0},{20,-15,100,-15,800,-15,-15,2000},{-15,-15,-15,-15,-15,-15,-15,-15},{-50,1,.1f,10,0,-12,0,0},
+        {10,0,0,0,0,800,0,0},{.3f,0,0,0,20,0,0,0},{0,.5f,0,0},{0,0,0,0},
+        {-24,-50,0,0},{0,0,0,0,150},{1,500,1000,0},{0,-12,-12,0},{0,0,0,0},{0,0,0,0},{20,-70,0,0}};
+inline constexpr float rangeHi[][maxParams]={{-15,1000,-12,0},{0,16,18,0},{40,10000,6,0},{48,12000,0,0},{350,18000,12,4,2},{18,18,18,0},{6,10,100,0},{16,100,0,0},{1200,92,100,0},{9,100,100,0},
+        {100,100,12,6},{40,1500,100,100},{8,100,85,100},{5,100,95,100},{12,100,100,0},{12,100,200,100},{100,400,12000,6},{11,5,10,100},
+        {6,10,10,10,10,10,12,0},{400,15,1500,15,8000,15,15,20000},{15,15,15,15,15,15,15,15},{0,20,100,2000,18,24,100,0},
+        {2000,8,95,100,4,18000,100,100},{20,100,250,100,600,100,100,100},{100,5,100,100},{1,100,100,100},
+        {24,50,100,0},{100,100,100,100,2000},{16,48000,20000,100},{24,12,12,0},{100,100,100,0},{100,0,0,0},{3000,-10,0,0}};
+static_assert(sizeof(rangeLo)/sizeof(rangeLo[0])==KindCount && sizeof(rangeHi)/sizeof(rangeHi[0])==KindCount,"one range row per effect");
 inline int validate(const Spec& s) noexcept {
-    // Gate, Compressor, Overdrive, Amp, Cabinet, EQ, Chorus, Tremolo, Echo, Room,
-    // Fuzz, Auto-Wah, Phaser, Flanger, Lamp Vibe, Plate, Distortion, Harmonizer (key, scale, voice, mix).
-    static constexpr float lo[][4]={{-85,10,-80,0},{-48,1,-12,0},{0,350,-30,0},{0,500,-36,0},{20,1200,-24,0},{-18,-18,-18,0},{.05f,.2f,0,0},{.1f,0,0,0},{10,0,0,0},{.2f,0,0,0},
-        {0,0,-12,-30},{0,100,0,0},{.05f,0,0,0},{.02f,0,-95,0},{.3f,0,0,0},{.4f,0,0,0},{0,40,1000,-30},{0,0,0,0}};
-    static constexpr float hi[][4]={{-15,1000,-12,0},{0,16,18,0},{40,10000,6,0},{48,12000,0,0},{350,18000,12,0},{18,18,18,0},{6,10,100,0},{16,100,0,0},{1200,92,100,0},{9,100,100,0},
-        {100,100,12,6},{40,1500,100,100},{8,100,85,100},{5,100,95,100},{12,100,100,0},{12,100,200,100},{100,400,12000,6},{11,5,10,100}};
-    static_assert(sizeof(lo)/sizeof(lo[0])==KindCount && sizeof(hi)/sizeof(hi[0])==KindCount,"one range row per effect");
     if(s.kind<0 || s.kind>=KindCount) return 1;
-    const float v[]={s.a,s.b,s.c,s.d};
-    for(int j=0;j<4;++j) if(!std::isfinite(v[j]) || v[j]<lo[s.kind][j] || v[j]>hi[s.kind][j]) return 2;
+    const float v[]={s.a,s.b,s.c,s.d,s.e,s.f,s.g,s.h};
+    for(int j=0;j<maxParams;++j) if(!std::isfinite(v[j]) || v[j]<rangeLo[s.kind][j] || v[j]>rangeHi[s.kind][j]) return 2;
     return 0;
 }
 struct Source { std::vector<float> ir; int rate, version; };
@@ -74,7 +91,8 @@ struct Ring {
         put(x+.55f*y); return y;
     }
 };
-using Params = std::array<float,12>;
+// p[0..7] glide smoothly between blocks; p[8..15] hold stepped choices and switch at once.
+using Params = std::array<float,16>;
 inline Params prepare(const Spec& s,float sr) {
     Params p{};
     switch(s.kind) {
@@ -122,8 +140,25 @@ inline Params prepare(const Spec& s,float sr) {
         p[0]=std::min(.985f,std::pow(10.f,-.544f/s.a)); p[1]=pole(15500.f*std::pow(1100.f/15500.f,s.b*.01f),sr);
         p[2]=s.c*.001f*sr; p[3]=s.d*.01f; break;
     }
-    // Stepped choices go in p[8..11], which the pedal does not smooth.
+    // Stepped choices go in p[8..15], which the pedal does not smooth.
     case Harmony: p[0]=s.d*.01f; p[8]=std::round(s.a); p[9]=std::round(s.b); p[10]=std::round(s.c); break;
+    case TubeAmp: p[8]=std::round(s.a); p[0]=s.b; p[1]=s.c; p[2]=s.d; p[3]=s.e; p[4]=s.f; p[5]=gain(s.g); break;
+    case Parametric: { const float v[]={s.a,s.b,s.c,s.d,s.e,s.f,s.g,s.h}; std::copy(v,v+8,p.begin()); break; }
+    case Graphic: { const float v[]={s.a,s.b,s.c,s.d,s.e,s.f,s.g,s.h}; std::copy(v,v+8,p.begin()); break; }
+    case StudioComp: p[0]=s.a; p[1]=s.b; p[2]=1-std::exp(-1/(s.c*.001f*sr)); p[3]=1-std::exp(-1/(s.d*.001f*sr));
+        p[4]=s.e; p[5]=s.f; p[6]=s.g*.01f; break;
+    // Sync (s.b) is resolved by the app, which sends the synced time in s.a.
+    case DigitalDelay: p[0]=s.a*.001f*sr; p[1]=s.c*.01f; p[2]=s.d*.01f; p[8]=std::round(s.e); p[3]=s.f; p[4]=s.g*.01f; p[5]=s.h*.01f; break;
+    case Hall: p[0]=s.a; p[1]=s.b*.01f; p[2]=s.c*.001f*sr; p[3]=s.d*.01f; p[4]=s.e; p[5]=s.f*.01f; p[6]=s.g*.01f; p[7]=s.h*.01f; break;
+    case Spring: p[0]=s.a*.01f; p[1]=s.b; p[2]=s.c*.01f; p[3]=s.d*.01f; break;
+    case Rotary: p[8]=std::round(s.a); p[0]=s.b*.01f; p[1]=s.c*.01f; p[2]=s.d*.01f; break;
+    case PitchShift: p[0]=s.a; p[1]=s.b; p[2]=s.c*.01f; break;
+    case Octaver: p[0]=s.a*.01f; p[1]=s.b*.01f; p[2]=s.c*.01f; p[3]=s.d*.01f; p[4]=s.e; break;
+    case Crusher: p[0]=s.a; p[1]=s.b; p[2]=s.c; p[3]=s.d*.01f; break;
+    case Boost: p[0]=gain(s.a); p[1]=s.b; p[2]=s.c; break;
+    case WahPedal: p[0]=s.a*.01f; p[1]=s.b*.01f; p[2]=s.c*.01f; break;
+    case Volume: { float t=s.a*.01f; p[0]=t*t*(.25f+.75f*t); break; }    // audio taper
+    case Swell: p[0]=s.a*.001f*sr; p[1]=gain(s.b); break;
     }
     return p;
 }
@@ -137,6 +172,21 @@ inline std::unique_ptr<fx::Unit> makeUnit(int kind,float sr) {
     case Plate: return std::make_unique<fx::PlateUnit>(sr);
     case Distortion: return std::make_unique<fx::DistortionUnit>(sr);
     case Harmony: return std::make_unique<fx::HarmonyUnit>(sr);
+    case TubeAmp: return std::make_unique<fx::TubeAmpUnit>(sr);
+    case Parametric: return std::make_unique<fx::ParametricUnit>(sr);
+    case Graphic: return std::make_unique<fx::GraphicUnit>(sr);
+    case StudioComp: return std::make_unique<fx::StudioCompUnit>(sr);
+    case DigitalDelay: return std::make_unique<fx::DelayUnit>(sr);
+    case Hall: return std::make_unique<fx::HallUnit>(sr);
+    case Spring: return std::make_unique<fx::SpringUnit>(sr);
+    case Rotary: return std::make_unique<fx::RotaryUnit>(sr);
+    case PitchShift: return std::make_unique<fx::PitchUnit>(sr);
+    case Octaver: return std::make_unique<fx::OctaverUnit>(sr);
+    case Crusher: return std::make_unique<fx::CrusherUnit>(sr);
+    case Boost: return std::make_unique<fx::BoostUnit>(sr);
+    case WahPedal: return std::make_unique<fx::WahPedalUnit>(sr);
+    case Volume: return std::make_unique<fx::VolumeUnit>(sr);
+    case Swell: return std::make_unique<fx::SwellUnit>(sr);
     default: return nullptr;
     }
 }
@@ -187,7 +237,8 @@ class Pedal {
         }
     }
 public:
-    Pedal(int kind,float sampleRate,const Source* source) : type(kind),sr(sampleRate) {
+    // variant: the built-in cabinet's speaker * 8 + microphone; ignored by other effects.
+    Pedal(int kind,float sampleRate,const Source* source,int variant=0) : type(kind),sr(sampleRate) {
         smooth=1-std::exp(-1/(.007f*sr)); fade=1-std::exp(-1/(.0035f*sr)); attack=1-std::exp(-1/(.004f*sr));
         release=1-std::exp(-1/(.090f*sr)); gateAttack=1-std::exp(-1/(.0012f*sr));
         dcPole=pole(18,sr); loBand=pole(220,sr); hiBand=pole(2200,sr);
@@ -201,7 +252,7 @@ public:
         }
         unit=makeUnit(kind,sr);
         if(type==Cab) {
-            auto ir=source ? resampleIR(source->ir,source->rate,sr) : resampleIR(stockCabinet(),48000,sr);
+            auto ir=source ? resampleIR(source->ir,source->rate,sr) : resampleIR(cabinetModel(variant/8,variant%8),48000,sr);
             kernel=std::make_unique<Kernel>(ir);
             for(auto& c:conv) c=Convolver(kernel->tail.size());
         }
@@ -284,7 +335,7 @@ struct Engine {
     void reset(float hz) {
         rate=hz; previous.clear(); for(auto& g:graphs) g=Graph{};
         front=0;back=2;middle.store(1); generation=heard=0;
-        outLevel=0;inLevel=blend=transition=1;lastL=lastR=0;
+        outLevel=0;inLevel=blend=transition=muteGain=1;lastL=lastR=0;metronome.reset(hz);
         levelStep=1-std::exp(-1/(.005f*hz));transitionStep=1/(.003f*hz);
     }
     void setImpulse(int id,std::vector<float> ir,int hz) {
@@ -297,10 +348,14 @@ struct Engine {
         for(int i=0;i<count;++i) {
             auto s=specs[i];auto it=impulses.find(s.id);
             const Source* source=(it==impulses.end()?nullptr:&it->second);
-            int rev=source?source->version:0;
+            // A built-in cabinet with another speaker or microphone needs a new kernel, and another amp
+            // model other filters and stages, so each counts as a new pedal: the engine's short
+            // transition then glides from the old sound to the new one without a click.
+            int variant=s.kind==Cab ? int(std::lround(s.d))*8+int(std::lround(s.e)) : s.kind==TubeAmp ? int(std::lround(s.a)) : 0;
+            int rev=source?source->version:-1-variant;
             auto old=std::find_if(previous.begin(),previous.end(),[&](const Stage& x){
                 return x.id==s.id && x.type==s.kind && x.revision==rev;});
-            auto instance=old==previous.end()?std::make_shared<Pedal>(s.kind,rate,source):old->pedal;
+            auto instance=old==previous.end()?std::make_shared<Pedal>(s.kind,rate,source,variant):old->pedal;
             g.chain.push_back({s.id,s.kind,rev,s.enabled!=0,prepare(s,rate),std::move(instance)});
             if(!changed && previous[i].pedal!=g.chain.back().pedal) changed=true;
         }
@@ -312,28 +367,42 @@ struct Engine {
         previous=g.chain;graphs[back]=std::move(g);
         back=middle.exchange(back|4,std::memory_order_acq_rel)&3;
     }
+    // Player tools around the chain. The looper records the processed guitar
+    // before the master volume, the click joins after it, the scope and the
+    // recorder see the final output and the dry input.
+    Looper looper; Metronome metronome; Scope scope; Capture capture;
+    std::atomic<bool> mute{false}; float muteGain=1;
     void process(const float* input,float* l,float* r,int frames) noexcept {
         if(middle.load(std::memory_order_acquire)&4) front=middle.exchange(front,std::memory_order_acq_rel)&3;
         auto& g=graphs[front];
         if(heard!=g.topology) {heard=g.topology;originL=lastL;originR=lastR;transition=0;}
+        const float silent=mute.load(std::memory_order_relaxed)?0.f:1.f;
         for(int offset=0;offset<frames; offset+=chunk) {
             int n=std::min(chunk,frames-offset);float clean[chunk];
+            float* L=l+offset; float* R=r+offset;
             for(int i=0;i<n;++i) {float v=input[offset+i]*slew(g.input,inLevel,levelStep);
-                clean[i]=l[offset+i]=r[offset+i]=v;}
-            for(auto& s:g.chain) s.pedal->process(l+offset,r+offset,n,s.params,s.enabled);
+                clean[i]=L[i]=R[i]=v;}
+            for(auto& s:g.chain) s.pedal->process(L,R,n,s.params,s.enabled);
             for(int i=0;i<n;++i) {
                 float mix=slew(g.bypass?0.f:1.f,blend,levelStep);
-                float volume=slew(g.output,outLevel,levelStep);
-                auto finish=[&](float x,float origin) {
-                    float y=(clean[i]+mix*(x-clean[i]))*volume;
+                L[i]=clean[i]+mix*(L[i]-clean[i]); R[i]=clean[i]+mix*(R[i]-clean[i]);
+            }
+            looper.process(L,R,n);
+            for(int i=0;i<n;++i) {float volume=slew(g.output,outLevel,levelStep); L[i]*=volume; R[i]*=volume;}
+            metronome.process(L,R,n);
+            for(int i=0;i<n;++i) {
+                float quiet=slew(silent,muteGain,levelStep);
+                auto finish=[&](float y,float origin) {
                     float a=std::abs(y);
                     if(a>.9f) y=std::copysign(.9f+.099f*(1-1/(1+10*(a-.9f))),y);
-                    return origin+(y-origin)*transition;
+                    return origin+(y*quiet-origin)*transition;
                 };
                 transition=std::min(1.f,transition+transitionStep);
-                lastL=l[offset+i]=finish(l[offset+i],originL);
-                lastR=r[offset+i]=finish(r[offset+i],originR);
+                lastL=L[i]=finish(L[i],originL);
+                lastR=R[i]=finish(R[i],originR);
             }
+            scope.write(clean,L,R,n);
+            capture.push(clean,L,R,n);
         }
     }
 };

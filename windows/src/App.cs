@@ -23,7 +23,7 @@ using Path=System.IO.Path;
 [assembly: AssemblyTitle("CrankUp")]
 [assembly: AssemblyDescription("Guitar effects processor for Windows x64 (ASIO)")]
 [assembly: AssemblyProduct("CrankUp Guitar Effects")]
-[assembly: AssemblyVersion("2.8.2.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
 [assembly: AssemblyFileVersion("2.8.2.0")]
 
 namespace CrankUp {
@@ -215,6 +215,17 @@ class App {
         var item=library.At(linked);
         Get<Button>("Save").ToolTip=item!=null?"Save the changes to “"+item.Name+"” in My Presets (Ctrl+S)":"Save to My Presets (Ctrl+S)";
     }
+    // The Digital Delay's Sync choice (a note value) sets its time from the tempo; Windows has no tempo
+    // control yet, so it uses 120 BPM, the macOS default.
+    static double[] Effective(Pedal p){
+        var v=(double[])p.Values.Clone();
+        if(p.Kind==22&&v.Length>1){
+            double[] beats={0,2,1.5,1,2.0/3,.75,.5,1.0/3,.25};
+            int sync=(int)Math.Round(v[1]);
+            if(sync>0&&sync<beats.Length)v[0]=Math.Max(10,Math.Min(2000,beats[sync]*500));
+        }
+        return v;
+    }
     void Publish(){
         var active=new HashSet<int>();var specs=new Native.Spec[rig.Pedals.Count];
         for(int i=0;i<specs.Length;i++){
@@ -224,8 +235,7 @@ class App {
                 Native.Check(Native.fxIR(p.Id,p.IR==null?null:p.IR.Data,p.IR==null?0:p.IR.Data.Length,p.IR==null?0:p.IR.Rate));
                 uploaded[p.Id]=p.IR;
             }
-            specs[i]=new Native.Spec{Id=p.Id,Kind=p.Kind,On=p.Enabled?1:0,A=(float)p.Values[0],B=(float)p.Values[1],
-                C=p.Values.Length>2?(float)p.Values[2]:0,D=p.Values.Length>3?(float)p.Values[3]:0};
+            specs[i]=Native.Make(p.Id,p.Kind,p.Enabled,Effective(p));
         }
         Native.Check(Native.fxGraph(specs,specs.Length,0,(float)rig.Master,bypass?1:0));
         foreach(int id in uploaded.Keys.Where(k=>!active.Contains(k)).ToArray())uploaded.Remove(id);
@@ -281,7 +291,8 @@ class App {
         toggle.SetResourceReference(Control.BackgroundProperty,p.Enabled?"Accent":"Well");toggle.SetResourceReference(Control.BorderBrushProperty,p.Enabled?"Accent":"Line");
         toggle.SetResourceReference(Control.ForegroundProperty,p.Enabled?"Ink":"Ink2");
         toggle.HorizontalContentAlignment=p.Enabled?HorizontalAlignment.Right:HorizontalAlignment.Left;
-        knobs.Columns=def.Dials.Length;
+        // Six to eight controls (3.0 effects) take two rows of four.
+        knobs.Rows=def.Dials.Length>5?2:1;knobs.Columns=def.Dials.Length>5?4:def.Dials.Length;
         var fine=new StackPanel();
         for(int j=0;j<def.Dials.Length;j++)AddParameter(p,j,knobs,fine);
         var details=new Expander{Header="FINE CONTROL",Content=fine,Style=(Style)win.FindResource("FineControls")};
@@ -369,8 +380,8 @@ class App {
     static string[] Browsable(){return FactoryPresets.Banks.Where(b=>FactoryPresets.All.Any(t=>t.Bank==b&&t.Kinds().Length>0)).ToArray();}
     ToggleButton Chip(string title,string count,bool on){
         var content=new StackPanel{Orientation=Orientation.Horizontal};
-        content.Children.Add(new TextBlock{Text=title,FontSize=13,TextTrimming=TextTrimming.CharacterEllipsis});
-        var number=new TextBlock{Text=count,FontFamily=Mono,FontSize=11,FontWeight=FontWeights.SemiBold,Margin=new Thickness(7,1,0,0)};
+        content.Children.Add(new TextBlock{Text=title,FontSize=12.5,TextTrimming=TextTrimming.CharacterEllipsis});
+        var number=new TextBlock{Text=count,FontFamily=Mono,FontSize=11,FontWeight=FontWeights.SemiBold,Margin=new Thickness(5,1,0,0)};
         if(on)number.Opacity=.7;else number.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
         content.Children.Add(number);
         var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("BoardCell")};
@@ -444,10 +455,11 @@ class App {
                 int kind=k;bool on=kinds.Contains(kind);string name=EffectType.All[kind].Name;
                 bool possible=on||Matching(here,new HashSet<int>(kinds){kind}).Count>0;
                 var content=new StackPanel{Orientation=Orientation.Horizontal};
-                var swatch=Swatch(EffectType.All[kind],16);swatch.ToolTip=null;swatch.Margin=new Thickness(0,0,6,0);content.Children.Add(swatch);
-                content.Children.Add(new TextBlock{Text=name,FontSize=12,FontWeight=FontWeights.Medium});
+                // 33 effects since 3.0: nine narrow columns, names trimmed if they must be.
+                var swatch=Swatch(EffectType.All[kind],14);swatch.ToolTip=null;swatch.Margin=new Thickness(0,0,5,0);content.Children.Add(swatch);
+                content.Children.Add(new TextBlock{Text=name,FontSize=11,FontWeight=FontWeights.Medium,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=68});
                 content.HorizontalAlignment=HorizontalAlignment.Center;
-                var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(3),Padding=new Thickness(8,0,8,0),HorizontalAlignment=HorizontalAlignment.Stretch};
+                var chip=new ToggleButton{Content=content,IsChecked=on,Style=(Style)win.FindResource("Chip"),Opacity=possible?1:.4,Margin=new Thickness(2),Padding=new Thickness(5,0,5,0),HorizontalAlignment=HorizontalAlignment.Stretch};
                 chip.ToolTip=on?"Show presets with or without "+name:"Show only presets that use "+name;
                 System.Windows.Automation.AutomationProperties.SetName(chip,name);
                 chip.Click+=delegate{if(on)kinds.Remove(kind);else kinds.Add(kind);refresh();};

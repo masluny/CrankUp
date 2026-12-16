@@ -2,6 +2,8 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <sstream>
+#include <string>
 
 using namespace crankup;
 constexpr int sampleRate=48000;
@@ -83,11 +85,24 @@ int main(int argc,char** argv){
     auto source=performance();int index,count,total=0;float master;
     out<<"index,normal_peak,hot_peak,normal_rms,attack_rms,muted_rms,lead_rms,tail_rms,late_rms,soft_rms\n";
     out<<std::fixed<<std::setprecision(2);
-    while(config>>index>>master>>count){
+    // Each rig: "index master count", then one line per pedal: kind and four to eight values.
+    std::string line;
+    while(std::getline(config,line)){
+        if(line.find_first_not_of(" \r\t")==std::string::npos)continue;
+        std::istringstream head(line);
+        if(!(head>>index>>master>>count))return 2;
         if(count<0||count>maxPedals)return 2;
         std::vector<Spec> chain(count);
-        for(int j=0;j<count;j++){chain[j].id=j+1;chain[j].enabled=1;
-            if(!(config>>chain[j].kind>>chain[j].a>>chain[j].b>>chain[j].c>>chain[j].d))return 2;}
+        for(int j=0;j<count;j++){
+            if(!std::getline(config,line))return 2;
+            std::istringstream row(line);float v[maxParams]={};int k=0;
+            if(!(row>>chain[j].kind))return 2;
+            while(k<maxParams&&row>>v[k])++k;
+            if(k<4)return 2;
+            chain[j].id=j+1;chain[j].enabled=1;
+            chain[j].a=v[0];chain[j].b=v[1];chain[j].c=v[2];chain[j].d=v[3];chain[j].e=v[4];chain[j].f=v[5];chain[j].g=v[6];chain[j].h=v[7];
+            if(validate(chain[j]))return 2;
+        }
         if(count==0)continue;
         auto soft=render(chain,master,source,.09f),normal=render(chain,master,source,.32f),hot=render(chain,master,source,.85f);
         if(normal.peak<.001||normal.peak>=1||hot.peak>=1)return 3;
@@ -100,7 +115,7 @@ int main(int argc,char** argv){
             <<normal.palm.rms()<<','<<normal.lead.rms()<<','<<normal.tail.rms()<<','<<normal.late.rms()<<','<<soft.active.rms()<<'\n';
         ++total;
     }
-    if(!config.eof()||!total)return 2;
+    if(!total)return 2;
     std::cout<<total<<" factory rigs rendered at three DI levels, no invalid samples, measurements in "<<argv[2]<<"\n";
     return 0;
 }

@@ -302,6 +302,9 @@ int crank_start(unsigned inputDevice, int inputChannel, unsigned outputDevice, i
     try {
         host.dsp.reset(float(host.rate));
         host.dsp.publish(host.graph.data(), int(host.graph.size()), host.inputDb, host.outputDb, host.bypass);
+        // One minute of stereo loop at 48 kHz (the same memory at higher rates) and twenty seconds of recording queue.
+        host.dsp.looper.allocate(std::min(60.f, 2880000.f / float(host.rate)), float(host.rate));
+        host.dsp.capture.allocate(20, float(host.rate));
     } catch (...) { teardown(); return host.fail("Not enough memory for the effect chain."); }
     for (auto selector : watched) { auto a = address(selector); AudioObjectAddPropertyListener(host.device, &a, changed, nullptr); }
     if (AudioOutputUnitStart(host.unit) != noErr) { teardown(); return host.fail("Could not start the audio stream."); }
@@ -313,7 +316,8 @@ int crank_graph(const CrankSpec* specs, int count, float inputDb, float outputDb
     if (count < 0 || count > crankup::maxPedals || (count && !specs) || !std::isfinite(inputDb) || !std::isfinite(outputDb)) return host.fail("Invalid effect chain.");
     std::vector<Spec> chain(static_cast<size_t>(count));
     for (int i = 0; i < count; ++i) {
-        chain[size_t(i)] = Spec{specs[i].id, specs[i].kind, specs[i].enabled, specs[i].a, specs[i].b, specs[i].c, specs[i].d};
+        const CrankSpec& x = specs[i];
+        chain[size_t(i)] = Spec{x.id, x.kind, x.enabled, x.a, x.b, x.c, x.d, x.e, x.f, x.g, x.h};
         int verdict = crankup::validate(chain[size_t(i)]);
         if (verdict) return host.fail(verdict == 1 ? "Unknown effect." : "Effect parameter out of range.");
     }
@@ -344,4 +348,43 @@ void crank_metrics(CrankMetrics* out) {
     out->rate = host.rate; out->frames = host.frames; out->latencyMs = host.latencyMs;
 }
 const char* crank_error(void) { return host.error.c_str(); }
+
+void crank_looper(int command) {
+    static const int map[] = {crankup::Looper::None, crankup::Looper::Record, crankup::Looper::PlayStop, crankup::Looper::Undo,
+                              crankup::Looper::Redo, crankup::Looper::Clear, crankup::Looper::ToggleReverse, crankup::Looper::ToggleHalf};
+    if (command > 0 && command < 8) host.dsp.looper.send(map[command]);
+}
+void crank_looper_level(float db) { host.dsp.looper.setLevel(std::isfinite(db) ? std::pow(10.f, std::clamp(db, -60.f, 6.f) / 20) : 1.f); }
+void crank_looper_status(CrankLooper* out) {
+    if (!out) return;
+    auto& l = host.dsp.looper;
+    out->state = l.state.load(); out->length = l.length.load(); out->position = l.position.load(); out->layers = l.layers.load();
+    out->reverse = l.reverse.load(); out->half = l.half.load(); out->canUndo = l.canUndo.load(); out->canRedo = l.canRedo.load();
+    out->rate = host.rate;
+}
+void crank_metronome(int on, float bpm, int beats, float volumeDb) {
+    auto& m = host.dsp.metronome;
+    m.bpm.store(std::isfinite(bpm) ? std::clamp(bpm, 20.f, 320.f) : 120.f);
+    m.beats.store(std::clamp(beats, 1, 16));
+    m.volume.store(std::isfinite(volumeDb) ? std::pow(10.f, std::clamp(volumeDb, -60.f, 0.f) / 20) : .5f);
+    m.on.store(on != 0);
+}
+int crank_metronome_beat(void) { return host.dsp.metronome.beat.load(); }
+void crank_mute(int on) { host.dsp.mute.store(on != 0); }
+int crank_scope(float* input, float* output, int count) { return count > 0 ? host.dsp.scope.read(input, output, count) : 0; }
+float crank_tuner(float* clarity) {
+    float window[4096], c = 0;
+    int n = host.dsp.scope.read(window, nullptr, 4096);
+    float hz = host.running ? crankup::detectPitch(window, n, float(host.rate), c) : 0;
+    if (clarity) *clarity = c;
+    return hz;
+}
+void crank_capture(int on) {
+    if (on) host.dsp.capture.clear();
+    host.dsp.capture.on.store(on != 0);
+}
+int crank_capture_read(float* dest, int maxFrames, int* dropped) {
+    if (dropped) *dropped = host.dsp.capture.dropped.load();
+    return dest && maxFrames > 0 ? host.dsp.capture.pop(dest, maxFrames) : 0;
+}
 }

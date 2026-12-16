@@ -5,14 +5,14 @@
  <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <TextBlock Text="Presets" FontSize="26" FontWeight="SemiBold" Margin="27,22,28,16"/>
   <Border Grid.Row="1" Margin="28,0,28,0" Padding="3" CornerRadius="12" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
-   <UniformGrid Name="Sources" Columns="6" AutomationProperties.Name="Preset categories"/>
+   <UniformGrid Name="Sources" Columns="7" AutomationProperties.Name="Preset categories"/>
   </Border>
   <StackPanel Grid.Row="2" Margin="25,14,25,0">
    <Grid Margin="3,0,3,6" Height="24">
     <TextBlock Text="FILTER BY EFFECT" Style="{StaticResource Caption}" FontSize="11"/>
     <Button Name="ClearFilter" Content="Clear" Style="{StaticResource Tool}" HorizontalAlignment="Right" Visibility="Hidden"/>
    </Grid>
-   <UniformGrid Name="Effects" Columns="6" AutomationProperties.Name="Filter by effect"/>
+   <UniformGrid Name="Effects" Columns="9" AutomationProperties.Name="Filter by effect"/>
   </StackPanel>
   <!-- The divider and the cards line up with the grids above; the list reaches 12 px past the edge for the cards' own gap. -->
   <Border Grid.Row="3" Margin="28,8,28,0" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">

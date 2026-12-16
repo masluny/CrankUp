@@ -131,7 +131,9 @@ struct AudioRoute: Equatable {
         guard ok == 1 else { problem = String(cString: crank_error()); return false }
         running = true
         problem = input == nil ? "No input: choose a device with a guitar input." : standIn
-        let t = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in self?.tick() }
+        syncMetronome(); crank_looper_level(Float(looperLevel))
+        if tunerActive { crank_mute(tunerMute ? 1 : 0) }
+        let t = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(t, forMode: .common)
         timer = t
         tick()
@@ -140,6 +142,7 @@ struct AudioRoute: Equatable {
 
     func stop() {
         timer?.invalidate(); timer = nil
+        if recorder.active { recorder.stop() }
         crank_stop()
         running = false
         inputDb = -60; outputDb = -60; load = 0
@@ -156,11 +159,96 @@ struct AudioRoute: Equatable {
                 else { _ = crank_impulse(p.id, nil, 0, 0) }
                 uploaded[p.id] = p.ir?.token
             }
-            let v = p.values + [0, 0, 0, 0]
-            specs.append(CrankSpec(id: p.id, kind: Int32(p.kind), enabled: p.enabled ? 1 : 0, a: Float(v[0]), b: Float(v[1]), c: Float(v[2]), d: Float(v[3])))
+            let v = Audio.effective(p, tempo: rig.tempo).map(Float.init) + Array(repeating: Float(0), count: 8)
+            var spec = CrankSpec()
+            spec.id = p.id; spec.kind = Int32(p.kind); spec.enabled = p.enabled ? 1 : 0
+            spec.a = v[0]; spec.b = v[1]; spec.c = v[2]; spec.d = v[3]; spec.e = v[4]; spec.f = v[5]; spec.g = v[6]; spec.h = v[7]
+            specs.append(spec)
         }
         uploaded = uploaded.filter { active.contains($0.key) }
-        if crank_graph(specs, Int32(specs.count), 0, Float(rig.master), bypass ? 1 : 0) != 1 { problem = String(cString: crank_error()) }
+        if crank_graph(specs, Int32(specs.count), Float(inputTrim), Float(rig.master), bypass ? 1 : 0) != 1 { problem = String(cString: crank_error()) }
+    }
+
+    /// Note values of the Digital Delay's Sync choices, in beats: off, 1/2, dotted 1/4, 1/4, 1/4 triplet, dotted 1/8, 1/8, 1/8 triplet, 1/16.
+    static let syncBeats: [Double] = [0, 2, 1.5, 1, 2.0 / 3, 0.75, 0.5, 1.0 / 3, 0.25]
+    static let digitalDelay = 22
+    /// The values the engine gets: a synced delay takes its time from the tempo.
+    static func effective(_ p: Pedal, tempo: Double) -> [Double] {
+        var v = p.values
+        if p.kind == digitalDelay, v.count > 1, let ms = syncedTime(sync: v[1], tempo: tempo) { v[0] = ms }
+        return v
+    }
+    static func syncedTime(sync: Double, tempo: Double) -> Double? {
+        let i = Int(sync.rounded())
+        guard i > 0, syncBeats.indices.contains(i) else { return nil }
+        return min(2000, max(10, syncBeats[i] * 60000 / max(20, tempo)))
+    }
+
+    // MARK: Player tools
+
+    /// Input trim before the chain, in dB. Kept between launches; not part of a preset.
+    var inputTrim: Double = UserDefaults.standard.object(forKey: "inputTrim") as? Double ?? 0 {
+        didSet { UserDefaults.standard.set(inputTrim, forKey: "inputTrim") }
+    }
+    struct LooperStatus: Equatable {
+        enum State: Int { case empty, recording, playing, overdubbing, stopped }
+        var state = State.empty
+        var length = 0.0, position = 0.0     // seconds
+        var layers = 0
+        var reverse = false, half = false, canUndo = false, canRedo = false
+    }
+    private(set) var looper = LooperStatus()
+    var looperLevel: Double = 0 { didSet { crank_looper_level(Float(looperLevel)) } }
+    enum LooperCommand: Int32 { case record = 1, playStop, undo, redo, clear, reverse, half }
+    func loop(_ command: LooperCommand) { crank_looper(command.rawValue); refreshTools() }
+
+    var metronomeOn = false { didSet { syncMetronome() } }
+    var metronomeVolume: Double = UserDefaults.standard.object(forKey: "metronomeVolume") as? Double ?? -12 {
+        didSet { UserDefaults.standard.set(metronomeVolume, forKey: "metronomeVolume"); syncMetronome() }
+    }
+    var beatsPerBar: Int = UserDefaults.standard.object(forKey: "beatsPerBar") as? Int ?? 4 {
+        didSet { UserDefaults.standard.set(beatsPerBar, forKey: "beatsPerBar"); syncMetronome() }
+    }
+    var tempo: Double = 120 { didSet { if tempo != oldValue { syncMetronome() } } }
+    private(set) var beat = 0
+    func syncMetronome() { crank_metronome(metronomeOn ? 1 : 0, Float(tempo), Int32(beatsPerBar), Float(metronomeVolume)) }
+
+    /// The tuner reads the input while it is shown. `muted` silences the output while tuning.
+    var tunerActive = false { didSet { if !tunerActive { pitch = 0; crank_mute(0) } else { crank_mute(tunerMute ? 1 : 0) } } }
+    var tunerMute = UserDefaults.standard.object(forKey: "tunerMute") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(tunerMute, forKey: "tunerMute"); if tunerActive { crank_mute(tunerMute ? 1 : 0) } }
+    }
+    var reference: Double = UserDefaults.standard.object(forKey: "tunerReference") as? Double ?? 440 {
+        didSet { UserDefaults.standard.set(reference, forKey: "tunerReference") }
+    }
+    private(set) var pitch = 0.0
+    private(set) var clarity = 0.0
+
+    /// The newest output for the spectrum analyser (mono, `analyserSize` samples), refreshed while shown.
+    static let analyserSize = 4096
+    var analyserActive = false
+    private(set) var spectrum: [Float] = []
+
+    let recorder = Recorder()
+
+    /// Fills the tool readouts with example values for documentation renders.
+    func simulate(pitch: Double = 0, looper: LooperStatus? = nil, input: Double = -60, output: Double = -60, beat: Int = 0, load: Double = 0) {
+        self.pitch = pitch; clarity = pitch > 0 ? 1 : 0
+        if let looper { self.looper = looper }
+        inputDb = input; outputDb = output; self.beat = beat; self.load = load
+        if load > 0 { rate = 48000; frames = 32; latencyMs = 4.9 }
+    }
+
+    private func refreshTools() {
+        var l = CrankLooper()
+        crank_looper_status(&l)
+        let rate = l.rate > 0 ? l.rate : 48000
+        let next = LooperStatus(state: LooperStatus.State(rawValue: Int(l.state)) ?? .empty, length: Double(l.length) / rate,
+                                position: Double(l.position) / rate, layers: Int(l.layers), reverse: l.reverse != 0, half: l.half != 0,
+                                canUndo: l.canUndo != 0, canRedo: l.canRedo != 0)
+        if next != looper { looper = next }
+        let b = Int(crank_metronome_beat())
+        if b != beat { beat = b }
     }
 
     private func tick() {
@@ -171,10 +259,27 @@ struct AudioRoute: Equatable {
             problem = "The audio device changed its settings or was disconnected. Start monitoring again."
             return
         }
-        // Peak hold falling 4 dB per tick, like the Windows meters.
+        // Peak hold falling about 40 dB per second.
         func db(_ v: Float) -> Double { 20 * log10(max(0.001, Double(v))) }
-        inputDb = max(inputDb - 4, db(m.inputPeak)); outputDb = max(outputDb - 4, db(m.outputPeak))
-        rate = m.rate; frames = Int(m.frames); latencyMs = m.latencyMs; load = Double(m.load)
+        inputDb = max(inputDb - 1.6, db(m.inputPeak)); outputDb = max(outputDb - 1.6, db(m.outputPeak))
+        rate = m.rate; frames = Int(m.frames); latencyMs = m.latencyMs
+        load = max(Double(m.load), load * 0.92)
         overruns = Int(m.overruns); overloads = Int(m.overloads)
+        refreshTools()
+        if tunerActive {
+            var c: Float = 0
+            let hz = Double(crank_tuner(&c))
+            if hz > 0 && c > 0.7 {
+                // A new note jumps; the same note glides, so the needle settles without jitter.
+                pitch = pitch > 0 && abs(1200 * log2(hz / pitch)) < 40 ? pitch + 0.35 * (hz - pitch) : hz
+                clarity = Double(c)
+            } else { clarity *= 0.85; if clarity < 0.2 { pitch = 0 } }
+        }
+        if analyserActive {
+            var out = [Float](repeating: 0, count: Audio.analyserSize)
+            _ = crank_scope(nil, &out, Int32(Audio.analyserSize))
+            spectrum = Analyser.bands(out, rate: rate > 0 ? rate : 48000, previous: spectrum)
+        }
+        recorder.drain()
     }
 }

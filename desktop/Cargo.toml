@@ -1,0 +1,51 @@
+[package]
+name = "crankup"
+version = "3.0.0"
+edition = "2024"
+license = "MIT"
+description = "CrankUp drawn with Rune: the same engine, host and presets as the macOS app, a new interface"
+publish = false
+
+[[bin]]
+name = "CrankUp"
+path = "src/main.rs"
+
+[dependencies]
+# Rune (github.com/anomalyco/rune), cloned next to this repository: ../../rune is ~/dev/rune
+# when this repository is ~/dev/Copperline. The rev the app is built against is in RUNE_REV.
+rune = { path = "../../rune/crates/rune", features = ["tooling", "native-file-dialog"] }
+rune-kit = { path = "../../rune/crates/rune-kit" }
+rune-mac = { path = "../../rune/crates/rune-mac" }
+roxmltree = "0.20"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+midir = "0.10"
+trash = "5"
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.5.2"
+block2 = "0.5"
+
+[build-dependencies]
+cc = "1"
+
+# Cargo doesn't inherit a dependency's patches; Rune asks apps to repeat them.
+[patch.crates-io]
+wgpu-hal = { path = "../../rune/vendor/wgpu-hal" }
+winit = { path = "../../rune/vendor/winit" }
+parley_engine = { path = "../../rune/vendor/parley_engine" }
+accesskit_windows = { path = "../../rune/vendor/accesskit_windows" }
+accesskit_macos = { path = "../../rune/vendor/accesskit_macos" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+codegen-units = 16
+incremental = true

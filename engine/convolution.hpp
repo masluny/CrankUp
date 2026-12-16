@@ -124,6 +124,59 @@ inline std::vector<float> stockCabinet() {
     }
     return ir;
 }
+// 3.0: five built-in speakers and three microphones. Speaker 0 with the dynamic
+// microphone is exactly the 2.x cabinet above; every other pair is level matched
+// to it, so switching changes the colour, not the loudness.
+struct CabFilter { double hz, q, db; int type; };
+inline std::vector<float> cabinetModel(int speaker, int mic) {
+    if (speaker <= 0 && mic <= 0) return stockCabinet();
+    constexpr double r = 48000;
+    static const std::vector<CabFilter> speakers[5] = {
+        // 4x12 Classic (the stock voicing)
+        {{78,.76,0,1},{120,1.3,3,2},{385,1.2,-3.8,2},{1550,.85,2.7,2},{2780,2.2,3.2,2},{3900,2.5,-4,2},{4700,.65,0,0}},
+        // 4x12 Modern: tight low end, scooped low mids, more bite
+        {{88,.8,0,1},{100,1.6,4,2},{480,1.1,-5,2},{1900,1,2,2},{3300,2,4.2,2},{4600,2.4,-3,2},{5600,.7,0,0}},
+        // 2x12 Open Back: lighter low end, chiming upper mids, more air
+        {{95,.7,0,1},{125,1.4,1.5,2},{600,1,-2,2},{2400,1.4,3.5,2},{4200,2,-2.5,2},{6800,.7,0,0}},
+        // 1x12 Combo: boxy middle and a softer top
+        {{105,.75,0,1},{130,1.5,2,2},{850,1.1,2.5,2},{2200,1.6,2,2},{3600,2.2,-4,2},{4600,.7,0,0}},
+        // 4x10 Vintage: a warm hump around 1 kHz and an early roll-off
+        {{90,.75,0,1},{150,1.3,2.5,2},{1050,.9,3,2},{2600,1.8,1.5,2},{3400,2,-5,2},{5000,.65,0,0}},
+    };
+    static const std::vector<CabFilter> mics[3] = {
+        {},                                                                 // dynamic, close to the cone
+        {{6500,.7,3.5,3},{11000,.7,0,0}},                                   // condenser: more air, wider top
+        {{160,.7,2,4},{4200,.7,-5,3},{5200,.7,0,0}},                        // ribbon: darker, rounder low end
+    };
+    std::vector<Biquad> filters;
+    auto add = [&](const CabFilter& f) {
+        if (f.type <= 2) filters.push_back(speakerFilter(r, f.hz, f.q, f.db, f.type));
+        else {
+            // Shelves: 3 high, 4 low (RBJ, slope 1).
+            double w = 2*pi*f.hz/r, c = std::cos(w), s = std::sin(w), A = std::pow(10., f.db/40), alpha = s/2*std::sqrt(2.), k = 2*std::sqrt(A)*alpha;
+            double b0,b1,b2,a0,a1,a2;
+            if (f.type == 3) { b0=A*((A+1)+(A-1)*c+k); b1=-2*A*((A-1)+(A+1)*c); b2=A*((A+1)+(A-1)*c-k); a0=(A+1)-(A-1)*c+k; a1=2*((A-1)-(A+1)*c); a2=(A+1)-(A-1)*c-k; }
+            else { b0=A*((A+1)-(A-1)*c+k); b1=2*A*((A-1)-(A+1)*c); b2=A*((A+1)-(A-1)*c-k); a0=(A+1)+(A-1)*c+k; a1=-2*((A-1)+(A+1)*c); a2=(A+1)+(A-1)*c-k; }
+            filters.push_back({b0/a0,b1/a0,b2/a0,a1/a0,a2/a0});
+        }
+    };
+    for (auto& f : speakers[std::clamp(speaker, 0, 4)]) add(f);
+    for (auto& f : mics[std::clamp(mic, 0, 2)]) add(f);
+    // Early reflections differ a little per speaker: a bigger box reflects later.
+    const int late = 19 + 3 * std::clamp(speaker, 0, 4);
+    std::vector<float> ir(640);
+    for (int i = 0; i < int(ir.size()); ++i) {
+        double x = i==0 ? .95 : i==late ? .13 : i==late+12 ? -.10 : i==late+40 ? .055 : 0.;
+        for (auto& f : filters) x = f.tick(x);
+        ir[i] = float(x * std::min(1., (ir.size()-i)/64.));
+    }
+    auto energy = [](const std::vector<float>& v) { double e = 0; for (float x : v) e += double(x) * x; return e; };
+    // Energy match, then a trim measured on a guitar DI (engine/tests/pro_tests.cpp, cabinets()).
+    static const double trim[5][3] = {{0, .2, -1.6}, {1.7, 2, -.6}, {1, 1.5, -1.6}, {-2, -1.8, -3.4}, {-2.4, -2.1, -3.8}};
+    double scale = std::sqrt(energy(stockCabinet()) / std::max(1e-12, energy(ir))) * std::pow(10., trim[std::clamp(speaker, 0, 4)][std::clamp(mic, 0, 2)] / 20);
+    for (float& x : ir) x = float(x * scale);
+    return ir;
+}
 inline std::vector<float> resampleIR(const std::vector<float>& input, double from, double to) {
     double ratio = from/to;
     int required = std::max(1, int(std::ceil(input.size()/ratio)));

@@ -248,7 +248,12 @@ public class Rig {
 }
 public static class Native {
     const string Lib="CrankUpDSP.dll";
-    [StructLayout(LayoutKind.Sequential)]public struct Spec{public int Id,Kind,On;public float A,B,C,D;}
+    [StructLayout(LayoutKind.Sequential)]public struct Spec{public int Id,Kind,On;public float A,B,C,D,E,F,G,H;}
+    // Up to eight parameters per effect, as engine/dsp.hpp Spec; missing ones are zero.
+    public static Spec Make(int id,int kind,bool on,double[] v){
+        return new Spec{Id=id,Kind=kind,On=on?1:0,A=At(v,0),B=At(v,1),C=At(v,2),D=At(v,3),E=At(v,4),F=At(v,5),G=At(v,6),H=At(v,7)};
+    }
+    static float At(double[] v,int i){return i<v.Length?(float)v[i]:0f;}
     [StructLayout(LayoutKind.Sequential)]public struct Info{public int Frames,Inputs,Outputs,InputLatency,OutputLatency;public double Rate;}
     [StructLayout(LayoutKind.Sequential)]public struct Metrics{public float Input,Output,Load;public int Overruns,Resyncs,Reset,OutputDrops;}
     [DllImport(Lib)]public static extern void fxClose();
