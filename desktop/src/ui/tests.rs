@@ -311,3 +311,50 @@ fn an_audio_problem_closes_and_a_missing_device_note_closes_itself() {
     settle(&mut rt);
     assert!(rt.find("notice").is_none(), "gone after ten");
 }
+
+#[test]
+fn the_tuner_reads_against_a_tuning_and_a_picked_string() {
+    use crate::audio::{TUNINGS, follow, reading, tuning_index};
+    let drop_d = &TUNINGS[tuning_index("dropD")];
+    assert_eq!(drop_d.name, "Drop D");
+    // A low string a little flat reads as the low D, under it.
+    let r = reading(72.6, 440.0, drop_d, None);
+    assert_eq!((r.name, r.octave, r.string), ("D", 2, Some(0)));
+    assert!((r.cents + 19.4).abs() < 0.5, "{}", r.cents);
+    // A picked string is measured whatever sounds.
+    let r = reading(72.6, 440.0, drop_d, Some(5));
+    assert_eq!((r.name, r.octave, r.string), ("E", 4, Some(5)));
+    assert!((r.cents + 2620.0).abs() < 5.0, "{}", r.cents);
+    // A note halfway between two strings stays on the one heard last; a clearly nearer one wins.
+    let standard = &TUNINGS[tuning_index("standard")];
+    assert_eq!(follow(220.0, 440.0, standard, Some(4)), Some(4));
+    assert_eq!(follow(220.0, 440.0, standard, Some(3)), Some(3));
+    assert_eq!(follow(82.4, 440.0, standard, Some(4)), Some(0));
+    assert_eq!(follow(220.0, 440.0, &TUNINGS[0], Some(3)), None, "chromatic has no strings");
+    // Flats where a tuning is written with them.
+    let r = reading(233.1, 440.0, &TUNINGS[tuning_index("halfDown")], None);
+    assert_eq!((r.name, r.octave, r.string), ("B♭", 3, Some(4)));
+    // Settings from before tunings start on Standard, as does an id this version doesn't know.
+    let old: crate::settings::Settings = serde_json::from_str("{}").unwrap();
+    assert_eq!(tuning_index(&old.tuner_tuning), 1);
+    assert_eq!(tuning_index("nonsense"), 1);
+
+    // In the sheet: the menu changes the tuning, a string locks, and picking it again follows again.
+    let mut rt = window(|s| { s.sheet = Some(Sheet::Tuner); s.audio.pitch = 72.6; });
+    assert!(rt.find("string-0").is_some(), "Standard shows its strings");
+    tap(&mut rt, "tuner-tuning");
+    rt.resolve_popup(Some("dropD")).unwrap();
+    settle(&mut rt);
+    assert_eq!(rt.state.audio.tuning, tuning_index("dropD"));
+    tap(&mut rt, "string-5");
+    assert_eq!(rt.state.audio.string, Some(5));
+    tap(&mut rt, "string-5");
+    assert_eq!(rt.state.audio.string, None);
+    tap(&mut rt, "string-2");
+    tap(&mut rt, "string-auto");
+    assert_eq!(rt.state.audio.string, None);
+    tap(&mut rt, "tuner-tuning");
+    rt.resolve_popup(Some("chromatic")).unwrap();
+    settle(&mut rt);
+    assert!(rt.find("string-0").is_none(), "chromatic shows no strings");
+}

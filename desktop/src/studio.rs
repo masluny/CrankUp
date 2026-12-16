@@ -161,6 +161,7 @@ impl State {
         audio.beats_per_bar = settings.beats_per_bar;
         audio.tuner_mute = settings.tuner_mute;
         audio.reference = settings.tuner_reference;
+        audio.tuning = crate::audio::tuning_index(&settings.tuner_tuning);
         audio.recorder.include_dry = settings.record_dry;
         if let Some(f) = &settings.record_folder { audio.recorder.folder = PathBuf::from(f); }
         audio.tempo = rig.tempo;
@@ -269,6 +270,7 @@ impl State {
         s.beats_per_bar = self.audio.beats_per_bar;
         s.tuner_mute = self.audio.tuner_mute;
         s.tuner_reference = self.audio.reference;
+        s.tuner_tuning = crate::audio::TUNINGS[self.audio.tuning].id.to_string();
         s.record_dry = self.audio.recorder.include_dry;
         s.record_folder = Some(self.audio.recorder.folder.to_string_lossy().into_owned());
         s.midi_bindings = self.midi.bindings.clone();

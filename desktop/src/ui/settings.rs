@@ -22,7 +22,7 @@ pub fn sheet(s: &State, p: &Pal, tab: SettingsTab) -> El {
         SettingsTab::Tools => tools(s, p),
     };
     col().key("settings").w_full().h(680.0).padding(26.0).gap(16.0)
-        .child(title_bar("", "Settings", p))
+        .child(title_bar("Settings", p))
         .child(row().w(420.0).child(tabs.w_full()))
         .child(col().key(format!("settings-{tab:?}")).w_full().grow(1.0).min_h(0.0).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(16.0)
             .child(body.w_full().pb(8.0)))
@@ -37,7 +37,8 @@ fn line(title: &str, about: &str, control: El, p: &Pal) -> El {
         .child(control)
 }
 
-fn section(title: &str, p: &Pal) -> El { row().w_full().pt(18.0).pb(2.0).child(caps(title, p.accent)) }
+/// A group's heading: plain text in the ink, a step above the lines under it.
+fn section(title: &str, p: &Pal) -> El { row().w_full().pt(22.0).pb(4.0).child(text(title.to_string()).font(TextStyle::new(15.0, 700.0).tracking(-0.1)).color(p.ink)) }
 
 /// A button that opens a native menu of choices.
 fn picker_button(key: &str, label: String, p: &Pal, f: impl Fn(&mut State, &mut Tx) + 'static) -> El {
@@ -239,6 +240,8 @@ fn tools(s: &State, p: &Pal) -> El {
         .child(line("Reference pitch A4", "", stepper("reference", format!("{:.0} Hz", a.reference), p,
             |s: &mut State| { s.audio.reference = (s.audio.reference - 1.0).max(415.0); s.save_settings() },
             |s: &mut State| { s.audio.reference = (s.audio.reference + 1.0).min(466.0); s.save_settings() }), p))
+        .child(line("Tuning", "The strings the tuner reads against. Chromatic shows the nearest note.",
+            picker_button("tuning", crate::audio::TUNINGS[a.tuning].name.to_string(), p, |s: &mut State, tx: &mut Tx| crate::ui::sheets::tuning_menu(s, "tuning", tx)), p))
         .child(line("Mute while tuning", "Silences the output while the tuner is open.",
             switch("mute", a.tuner_mute, "Mute while tuning", p, |s: &mut State| { let m = !s.audio.tuner_mute; s.audio.set_tuner_mute(m); s.save_settings() }), p))
         .child(section("Recording", p))

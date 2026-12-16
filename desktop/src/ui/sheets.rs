@@ -1,9 +1,9 @@
 //! Sheets over the window: each a card on a dimmed backdrop that Escape or a click outside closes.
 
-use rune::{Color, Cursor, El, LineCap, Shape, TextEdit, TextStyle, Tx, col, el, icon, row, text};
+use rune::{Color, Cursor, El, LineCap, PopupItem, PopupMenu, Shape, TextEdit, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::{TextArea, TextInput};
 
-use crate::audio::note;
+use crate::audio::{TUNINGS, note_name, octave, tuning_index, tuning_notes};
 use crate::catalog::{catalog, minus};
 use crate::model::LIMIT;
 use crate::studio::{Sheet, State};
@@ -37,12 +37,13 @@ pub fn build(s: &State, p: &Pal, grid_w: f32, layer: &mut Vec<El>) {
 }
 
 /// A sheet's title row with a close button.
-/// `over`, when not empty, is a small line in the accent above the title.
-pub fn title_bar(over: &str, title: &str, p: &Pal) -> El {
-    let mut titles = col().grow(1.0).gap(2.0);
-    if !over.is_empty() { titles = titles.child(caps(over, p.accent)); }
+pub fn title_bar(title: &str, p: &Pal) -> El { title_bar_with(title, el(), p) }
+
+/// [`title_bar`] with `extra` (a picker, say) before the close button.
+pub fn title_bar_with(title: &str, extra: El, p: &Pal) -> El {
     row().key("sheet-title").w_full().items_center().gap(12.0)
-        .child(titles.child(text(title.to_string()).font(TITLE).color(p.ink)))
+        .child(text(title.to_string()).font(TITLE).color(p.ink).grow(1.0))
+        .child(extra)
         .child(icon_button("sheet-close", &icons::CLOSE, "Close (Esc)", p, |s: &mut State, _| s.close_sheet()))
 }
 
@@ -50,10 +51,41 @@ fn footer(p: &Pal) -> El { row().key("sheet-footer").w_full().items_center().gap
 
 // MARK: Tuner
 
+/// The menu of tunings, in groups, the current one checked. `anchor` is the key it opens from.
+pub fn tuning_menu(s: &State, anchor: &str, tx: &mut Tx) {
+    let mut menu = PopupMenu::new();
+    for (i, t) in TUNINGS.iter().enumerate() {
+        if i > 0 && t.group != TUNINGS[i - 1].group { menu = menu.separator(); }
+        let title = if t.strings.is_empty() { "Chromatic (any note)".to_string() } else { format!("{}  ·  {}", t.name, tuning_notes(t)) };
+        menu = menu.item(PopupItem::new(t.id, title).checked(i == s.audio.tuning));
+    }
+    let menu = menu.selected(TUNINGS[s.audio.tuning].id);
+    tx.popup_menu(menu, anchor, |s: &mut State, picked, _| {
+        if let Some(id) = picked.as_deref() {
+            s.audio.set_tuning(tuning_index(id));
+            s.save_settings();
+        }
+    });
+}
+
+/// The button that shows the tuning and opens [`tuning_menu`].
+fn tuning_button(s: &State, p: &Pal) -> El {
+    let t = &TUNINGS[s.audio.tuning];
+    let mut b = row().key("tuner-tuning").h(32.0).pl(12.0).pr(10.0).gap(10.0).items_center().g2(6.0).cursor(Cursor::Pointer)
+        .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
+        .role("combobox").label(format!("Tuning: {}", t.name)).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
+        .help("Tuning".to_string())
+        .child(text(t.name.to_string()).font(LABEL).color(p.ink));
+    if !t.strings.is_empty() { b = b.child(text(tuning_notes(t)).font(TextStyle::new(12.5, 600.0).tracking(0.5)).color(p.ink3)); }
+    b.child(icon(&icons::CHEVRON_DOWN, 12.0).color(p.ink3))
+        .on_press_tx(|s: &mut State, tx: &mut Tx| tuning_menu(s, "tuner-tuning", tx))
+}
+
 fn tuner(s: &State, p: &Pal) -> El {
     let a = &s.audio;
-    let reading = (a.pitch > 0.0).then(|| note(a.pitch, a.reference));
-    let cents = reading.map_or(0.0, |r| r.2);
+    let tuning = &TUNINGS[a.tuning];
+    let reading = a.tuner_reading();
+    let cents = reading.map_or(0.0, |r| r.cents);
     let in_tune = reading.is_some() && cents.abs() < 2.0;
     let colour = if reading.is_none() { p.ink3 } else if in_tune { p.on_fill() } else if cents.abs() < 12.0 { p.accent } else { p.clip };
     // A half-circle scale from −50 to +50 cents with a needle.
@@ -75,21 +107,33 @@ fn tuner(s: &State, p: &Pal) -> El {
         shape = shape.line([cx, cy], [cx + (r - 26.0) * a.cos(), cy + (r - 26.0) * a.sin()], 3.5, LineCap::Round, colour);
     }
     shape = shape.fill(rounded(cx - 7.0, cy - 7.0, 14.0, 14.0, 7.0), p.ink);
-    let (name, octave) = reading.map_or(("—".to_string(), String::new()), |r| (r.0.to_string(), r.1.to_string()));
+    // The note heard; in a tuning, while nothing sounds, the string to tune, dimmed.
+    let aim = a.tuner_string().and_then(|i| tuning.strings.get(i).copied());
+    let (name, oct) = match (reading, aim) {
+        (Some(r), _) => (r.name.to_string(), r.octave.to_string()),
+        (None, Some(m)) => (note_name(m, tuning.flats).to_string(), octave(m).to_string()),
+        _ => ("—".to_string(), String::new()),
+    };
+    let number = |i: usize| tuning.strings.len() - i;
     let detail = match reading {
-        Some((_, _, c, target)) => minus(format!("{:+.0} cents · {:.1} Hz → {:.1} Hz", c, a.pitch, target)),
-        None if a.running => "Play a single string".into(),
-        None => "Start monitoring to tune".into(),
+        Some(r) if r.cents.abs() < 2.0 => format!("In tune · {:.1} Hz", r.target),
+        Some(r) => minus(format!("{:+.0} cents · tune {} · {:.1} → {:.1} Hz", r.cents, if r.cents < 0.0 { "up" } else { "down" }, a.pitch, r.target)),
+        None if !a.running => "Start monitoring to tune".into(),
+        None => match a.string {
+            Some(i) => format!("Play string {}", number(i)),
+            None => "Play a single string".into(),
+        },
     };
     let reference = a.reference;
-    col().key("tuner").w_full().padding(26.0).gap(14.0).items_center()
-        .child(title_bar("Tuner", "Chromatic tuner", p))
+    let mut body = col().key("tuner").w_full().padding(26.0).gap(14.0).items_center()
+        .child(title_bar_with("Tuner", tuning_button(s, p), p))
         .child(row().items_end().gap(4.0).pt(6.0)
             .child(text(name).font(TextStyle::new(96.0, 700.0).tracking(-3.0)).color(colour))
-            .child(text(octave).font(TextStyle::new(30.0, 600.0)).color(p.ink3).pb(16.0)))
+            .child(text(oct).font(TextStyle::new(30.0, 600.0)).color(p.ink3).pb(16.0)))
         .child(el().key("tuner-scale").size(w, h).shape(shape).a11y_hidden())
-        .child(text(detail).font(mono(13.0, 600.0)).color(p.ink2))
-        .child(footer(p)
+        .child(text(detail).font(mono(13.0, 600.0)).color(p.ink2));
+    if !tuning.strings.is_empty() { body = body.child(strings(s, p, reading.and_then(|r| r.string), colour)); }
+    body.child(footer(p).mt(4.0)
             .child(caps("A4", p.ink3))
             .child(icon_button("ref-down", &icons::CHEVRON_LEFT, "Lower the reference", p, |s: &mut State, _| { s.audio.reference = (s.audio.reference - 1.0).max(415.0); s.save_settings() }))
             .child(text(format!("{reference:.0} Hz")).font(mono(13.0, 650.0)).color(p.accent))
@@ -98,6 +142,43 @@ fn tuner(s: &State, p: &Pal) -> El {
             .child(text("Mute while tuning").font(BODY).color(p.ink2))
             .child(switch("tuner-mute", a.tuner_mute, "Mute while tuning", p, |s: &mut State| { let m = !s.audio.tuner_mute; s.audio.set_tuner_mute(m); s.save_settings() }))
             .child(button("tuner-done", "Done", Kind::Ink, p, |s: &mut State, _| s.close_sheet())))
+}
+
+/// The strings of the tuning, lowest first, numbered as guitarists do (1 is the highest), after
+/// Auto, which follows the string being played. Picking a string tunes to it whatever sounds.
+fn strings(s: &State, p: &Pal, live: Option<usize>, colour: Color) -> El {
+    let a = &s.audio;
+    let t = &TUNINGS[a.tuning];
+    let cell = |key: String, label: String, picked: bool, now: bool| {
+        let c = row().key(key).size(56.0, 52.0).center().g2(8.0).cursor(Cursor::Pointer)
+            .role("radio").checked(picked).label(label).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6));
+        if picked { c.fill(p.raised).border(1.5, p.on_fill()) }
+        else if now { c.fill(p.well).border(1.5, colour.alpha(0.7)) }
+        else { c.fill(p.well).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1)) }
+    };
+    let auto = a.string.is_none();
+    let mut bar = row().key("tuner-strings").gap(6.0).items_center().role("radiogroup").label("String").focus_group()
+        .child(cell("string-auto".into(), "Follow the string you play".into(), auto, false)
+            .help("Follow the string you play".to_string())
+            .child(text("Auto").font(LABEL).color(if auto { p.ink } else { p.ink2 }))
+            .on_press(|s: &mut State| s.audio.pick_string(None)));
+    bar = bar.child(el().size(1.0, 28.0).fill(p.line).mx(4.0));
+    let n = t.strings.len();
+    for (i, &m) in t.strings.iter().enumerate() {
+        let picked = a.string == Some(i);
+        // The string measured now: its note takes the needle's colour.
+        let now = live == Some(i);
+        let ink = if now { colour } else if picked { p.ink } else { p.ink2 };
+        let name = note_name(m, t.flats);
+        bar = bar.child(cell(format!("string-{i}"), format!("String {}, {name}{}", n - i, octave(m)), picked, now)
+            .child(col().items_center().gap(1.0)
+                .child(text((n - i).to_string()).font(mono(10.0, 650.0)).color(p.ink3))
+                .child(row().items_end().gap(1.0)
+                    .child(text(name.to_string()).font(TextStyle::new(17.0, 700.0)).color(ink))
+                    .child(text(octave(m).to_string()).font(TextStyle::new(10.5, 600.0)).color(p.ink3).pb(2.0))))
+            .on_press(move |s: &mut State| s.audio.pick_string(Some(i))));
+    }
+    bar
 }
 
 // MARK: Names
@@ -126,7 +207,7 @@ fn name_prompt(s: &State, p: &Pal, save_as_new: bool) -> El {
     let taken = s.library.named(&name).is_some();
     let note = if name.is_empty() { "Give the preset a name.".to_string() } else if taken { format!("“{name}” is in My Presets already; saving replaces it.") } else { "It goes into My Presets, on this Mac.".to_string() };
     col().key("name").w_full().padding(26.0).gap(16.0)
-        .child(title_bar("My Presets", if save_as_new { "Save as New Preset" } else { "Save to My Presets" }, p))
+        .child(title_bar(if save_as_new { "Save as New Preset" } else { "Save to My Presets" }, p))
         .child(name_field(&s.name_edit, p, |s: &mut State, _| { let n = s.name_edit.text.clone(); if !n.trim().is_empty() { s.store(&n) } }))
         .child(text(note).font(SMALL).color(if taken { p.accent } else { p.ink3 }))
         .child(description_field(&s.desc_edit, p, false))
@@ -143,7 +224,7 @@ fn rename_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
     let old = s.library.item(Some(&path)).map(|i| i.name.clone()).unwrap_or_default();
     let path2 = path.clone();
     col().key("rename").w_full().padding(26.0).gap(16.0)
-        .child(title_bar("My Presets", &format!("Rename “{old}”"), p))
+        .child(title_bar(&format!("Rename “{old}”"), p))
         .child(name_field(&s.name_edit, p, move |s: &mut State, _| { let n = s.name_edit.text.clone(); s.rename(&path, &n) }))
         .child(footer(p)
             .child(el().grow(1.0))
@@ -154,7 +235,7 @@ fn rename_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
 fn describe_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
     let name = s.library.item(Some(&path)).map(|i| i.name.clone()).unwrap_or_default();
     col().key("describe").w_full().padding(26.0).gap(16.0)
-        .child(title_bar("My Presets", &format!("Describe “{name}”"), p))
+        .child(title_bar(&format!("Describe “{name}”"), p))
         .child(description_field(&s.desc_edit, p, true))
         .child(footer(p)
             .child(el().grow(1.0))
@@ -165,7 +246,7 @@ fn describe_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
 fn delete_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
     let name = s.library.item(Some(&path)).map(|i| i.name.clone()).unwrap_or_default();
     col().key("delete").w_full().padding(26.0).gap(16.0)
-        .child(title_bar("My Presets", &format!("Move “{name}” to the Trash?"), p))
+        .child(title_bar(&format!("Move “{name}” to the Trash?"), p))
         .child(text("You can put it back from the Trash in Finder.").font(BODY).color(p.ink2))
         .child(footer(p)
             .child(el().grow(1.0))
@@ -213,7 +294,7 @@ fn picker(s: &State, p: &Pal) -> El {
         list = list.child(text(format!("No effect matches “{}”.", s.picker_query.text.trim())).font(BODY).color(p.ink2).py(30.0).self_center());
     }
     col().key("picker").w_full().h(640.0).padding(26.0).gap(16.0)
-        .child(title_bar(if full { "The chain is full" } else { "Add effect" }, &format!("{} effects", kinds.len()), p))
+        .child(title_bar(if full { "The chain is full" } else { "Add effect" }, p))
         .child(search)
         .child(col().w_full().grow(1.0).min_h(0.0).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(16.0).child(list))
 }
@@ -255,7 +336,7 @@ fn shortcuts(p: &Pal) -> El {
         list = list.child(line);
     }
     col().key("shortcuts").w_full().h(640.0).padding(26.0).gap(16.0)
-        .child(title_bar("Help", "Keyboard shortcuts", p))
+        .child(title_bar("Keyboard shortcuts", p))
         .child(col().w_full().grow(1.0).min_h(0.0).scroll(rune::ScrollSpec { stick_bottom: false }).child(list))
 }
 
@@ -264,7 +345,7 @@ fn whats_new(p: &Pal) -> El {
         (&icons::SLIDERS, "A new face", "The chain is a cable from your input to your output, the selected effect fills the stage, and scenes, tempo and tools wait in the rail."),
         (&icons::PRESETS, "Thirty-three effects", "Tube Amp with seven voicings, parametric and graphic EQ, studio compressor, digital delay, hall, spring, rotary, pitch, octaver, crusher, boost, wah, volume and auto swell."),
         (&icons::STAGE, "Scenes and Live mode", "Four scenes per preset, or a preset of its own in each scene. Live mode shows them big for the stage."),
-        (&icons::LOOP, "Player tools", "Looper with overdub, undo, reverse and half speed; metronome and tap tempo; chromatic tuner; recording to WAV with the dry guitar."),
+        (&icons::LOOP, "Player tools", "Looper with overdub, undo, reverse and half speed; metronome and tap tempo; a tuner with twenty tunings and a string picker; recording to WAV with the dry guitar."),
         (&icons::MIDI, "MIDI", "Learn any dial or action from a foot controller; program changes pick your favourites."),
         (&icons::PALETTE, "Forty-seven themes", "Paper, the numbered dark, light and vivid themes, and six of this version's own. Settings → Look."),
     ];
@@ -277,7 +358,7 @@ fn whats_new(p: &Pal) -> El {
                 .child(text(body.to_string()).font(BODY).color(p.ink2).wrap().w_full())));
     }
     col().key("whatsnew").w_full().padding(28.0).gap(20.0)
-        .child(title_bar("What's new", "CrankUp 3.0, redrawn", p))
+        .child(title_bar("What's new in CrankUp 3.0", p))
         .child(list)
         .child(footer(p)
             .child(button("wn-keys", "Keyboard Shortcuts", Kind::Quiet, p, |s: &mut State, _| s.sheet = Some(Sheet::Shortcuts)))

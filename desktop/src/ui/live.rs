@@ -4,7 +4,7 @@
 
 use rune::{Cursor, El, TextStyle, col, el, icon, row, text};
 
-use crate::audio::{LoopCommand, LoopState, note};
+use crate::audio::{LoopCommand, LoopState};
 use crate::catalog::minus;
 use crate::model::SCENES;
 use crate::studio::State;
@@ -15,9 +15,9 @@ use crate::ui::parts::*;
 use crate::ui::stage::trim_float;
 
 pub fn view(s: &State, p: &Pal) -> El {
-    let tuner = if s.audio.pitch > 0.0 {
-        let (n, o, c, _) = note(s.audio.pitch, s.audio.reference);
-        text(minus(format!("{n}{o} {c:+.0}¢"))).font(mono(17.0, 700.0)).color(if c.abs() < 2.0 { p.on_fill() } else { p.ink2 })
+    // The tuner's reading in the chosen tuning: the string's note and how far from it.
+    let tuner = if let Some(r) = s.audio.tuner_reading() {
+        text(minus(format!("{}{} {:+.0}¢", r.name, r.octave, r.cents))).font(mono(17.0, 700.0)).color(if r.cents.abs() < 2.0 { p.on_fill() } else { p.ink2 })
     } else {
         el()
     };

@@ -16,7 +16,7 @@ take the installer GitHub Actions builds on every push to it (below). Text is se
 ## The window
 
 - **Header:** the tuner, looper, recorder and Live mode on the left. In the middle, the
-  preset as one wide field (where it comes from over its name) that opens the browser, and
+  preset as one wide field (its name alone) that opens the browser, and
   the favourite star; ⌘← and ⌘→ step through presets. On the right: undo and redo, Save
   with its menu (save as new, export, open, import), settings, and the Monitor button with
   the latency while it plays.
@@ -37,7 +37,7 @@ take the installer GitHub Actions builds on every push to it (below). Text is se
 - **Footswitch deck** under the panel, as on a floor unit: scenes A–D as pads, the tempo
   with tap and the metronome, and the engine's load and latency with the bypass.
 - **Sheets:** the preset browser, the settings (audio, look with 47 themes: the Swift app's 41
-  and six of this version's own, chosen in the design lab; MIDI, tools), the tuner, the effect picker, keyboard shortcuts and what's new. **Live mode**
+  and six of this version's own, chosen in the design lab; MIDI, tools), the tuner, the effect picker, keyboard shortcuts and what's new. Sheets have a plain title, with no label over it. The **tuner** reads against a tuning (Standard, Drop D, half and whole step down, Drop C♯, Drop C, C and B standard, Drop B and Drop A, DADGAD, open D, E, G, A and C, seven-string, bass, or chromatic) chosen from the menu by its title; it follows the string you play, or tunes the string you pick until you pick Auto. **Live mode**
   turns the window into a stage view.
 
 ### Dials

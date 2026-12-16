@@ -36,7 +36,7 @@
   - **Parametric** and **Graphic EQ** drawn over a live spectrum, and a **Studio Compressor** with parallel mix;
   - a **Digital Delay** with Digital, Analog, Tape, Ping-Pong and Reverse modes that locks to the tempo;
   - **Hall Reverb** with shimmer, **Spring Reverb**, **Rotary Speaker**, **Pitch Shifter**, **Octaver**, **Bit Crusher**, **Wah** and **Volume** pedals and **Auto Swell**.
-- **Player tools (macOS).** A chromatic tuner, a one-minute looper with overdub, undo, redo, reverse and half speed, a metronome with tap tempo, WAV recording with a dry DI track for re-amping, and a Live mode for the stage.
+- **Player tools (macOS).** A tuner with twenty tunings (Standard, Drop D, half and whole step down, Drop C, DADGAD, open tunings, seven-string and bass) or chromatic, which follows the string you play or tunes the one you pick; a one-minute looper with overdub, undo, redo, reverse and half speed, a metronome with tap tempo, WAV recording with a dry DI track for re-amping, and a Live mode for the stage.
 - **Scenes and MIDI (macOS).** Four scenes per preset: versions of one preset that switch without a gap, or a preset of its own in each scene for a whole song on four switches; or turn scenes off. MIDI Learn maps any knob to an expression pedal and footswitches to scenes, presets, the looper and tap tempo; program changes load your favourites.
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
@@ -109,7 +109,7 @@ Every screenshot here is CrankUp Rune, the interface on this branch.
 
 | Tuner | Add an effect | Settings: themes |
 | :---: | :---: | :---: |
-| <img src="docs/rune/readme/tuner.png" alt="Chromatic tuner with a cents scale"> | <img src="docs/rune/readme/add-effect.png" alt="Effect picker: 33 effects by category, with search"> | <img src="docs/rune/readme/settings-themes.png" alt="Settings: the 41 numbered themes"> |
+| <img src="docs/rune/readme/tuner.png" alt="Tuner in Drop D: the low D a little flat, its strings below the cents scale"> | <img src="docs/rune/readme/add-effect.png" alt="Effect picker: 33 effects by category, with search"> | <img src="docs/rune/readme/settings-themes.png" alt="Settings: the 41 numbered themes"> |
 
 | Presets | My Presets | Settings: MIDI |
 | :---: | :---: | :---: |

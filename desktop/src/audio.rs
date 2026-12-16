@@ -113,6 +113,12 @@ pub struct Audio {
     pub tuner_active: bool,
     pub tuner_mute: bool,
     pub reference: f64,
+    /// The tuning the tuner reads against, an index in [`TUNINGS`]; 0 is chromatic.
+    pub tuning: usize,
+    /// The string picked to tune, or `None` to follow the string being played.
+    pub string: Option<usize>,
+    /// The string last heard while following, held through silence.
+    pub heard: Option<usize>,
     pub pitch: f64,
     pub clarity: f64,
     pub analyser_active: bool,
@@ -150,6 +156,9 @@ impl Audio {
             tuner_active: false,
             tuner_mute: true,
             reference: 440.0,
+            tuning: 1,
+            string: None,
+            heard: None,
             pitch: 0.0,
             clarity: 0.0,
             analyser_active: false,
@@ -306,12 +315,28 @@ impl Audio {
     }
     pub fn set_tuner(&mut self, on: bool) {
         self.tuner_active = on;
-        if on { host::mute(self.tuner_mute) } else { self.pitch = 0.0; host::mute(false) }
+        if on { host::mute(self.tuner_mute) } else { self.pitch = 0.0; self.heard = None; host::mute(false) }
     }
     pub fn set_tuner_mute(&mut self, on: bool) {
         self.tuner_mute = on;
         if self.tuner_active { host::mute(on) }
     }
+    /// Tunes against `TUNINGS[i]`, following the strings again.
+    pub fn set_tuning(&mut self, i: usize) {
+        self.tuning = i.min(TUNINGS.len() - 1);
+        self.string = None;
+        self.heard = None;
+    }
+    /// Picks string `i` to tune, or follows the played string again when it is picked already.
+    pub fn pick_string(&mut self, i: Option<usize>) {
+        self.string = if i == self.string { None } else { i };
+    }
+    /// What the tuner shows: the note heard, measured against the string to tune.
+    pub fn tuner_reading(&self) -> Option<Reading> {
+        (self.pitch > 0.0).then(|| reading(self.pitch, self.reference, &TUNINGS[self.tuning], self.string.or(self.heard)))
+    }
+    /// The string the tuner points at: the one picked, else the one last heard.
+    pub fn tuner_string(&self) -> Option<usize> { self.string.or(self.heard) }
 
     fn refresh_tools(&mut self) {
         if self.simulated { return; }
@@ -363,6 +388,7 @@ impl Audio {
                 // A new note jumps; the same note glides, so the needle settles without jitter.
                 self.pitch = if self.pitch > 0.0 && (1200.0 * (hz / self.pitch).log2()).abs() < 40.0 { self.pitch + 0.35 * (hz - self.pitch) } else { hz };
                 self.clarity = c;
+                self.heard = follow(self.pitch, self.reference, &TUNINGS[self.tuning], self.heard);
             } else {
                 self.clarity *= 0.85;
                 if self.clarity < 0.2 { self.pitch = 0.0; }
@@ -481,6 +507,104 @@ pub fn note(hz: f64, reference: f64) -> (&'static str, i64, f64, f64) {
     let n = midi.round() as i64;
     let target = reference * 2f64.powf((n - 69) as f64 / 12.0);
     (NOTE_NAMES[n.rem_euclid(12) as usize], n.div_euclid(12) - 1, (midi - n as f64) * 100.0, target)
+}
+
+// MARK: Tunings
+
+/// A tuning: its strings from the lowest, as MIDI notes, and whether its notes are named as flats.
+pub struct Tuning {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub strings: &'static [i32],
+    pub flats: bool,
+    /// Tunings of one group sit together in the menu, between separators.
+    pub group: u8,
+}
+
+const fn t(id: &'static str, name: &'static str, strings: &'static [i32], flats: bool, group: u8) -> Tuning {
+    Tuning { id, name, strings, flats, group }
+}
+
+pub const TUNINGS: &[Tuning] = &[
+    t("chromatic", "Chromatic", &[], false, 0),
+    t("standard", "Standard", &[40, 45, 50, 55, 59, 64], false, 1),
+    t("dropD", "Drop D", &[38, 45, 50, 55, 59, 64], false, 1),
+    t("halfDown", "Half step down", &[39, 44, 49, 54, 58, 63], true, 1),
+    t("dropCSharp", "Drop C♯", &[37, 44, 49, 54, 58, 63], false, 1),
+    t("wholeDown", "Whole step down", &[38, 43, 48, 53, 57, 62], false, 1),
+    t("dropC", "Drop C", &[36, 43, 48, 53, 57, 62], false, 1),
+    t("cStandard", "C standard", &[36, 41, 46, 51, 55, 60], true, 1),
+    t("dropB", "Drop B", &[35, 42, 47, 52, 56, 61], false, 1),
+    t("bStandard", "B standard", &[35, 40, 45, 50, 54, 59], false, 1),
+    t("dropA", "Drop A", &[33, 40, 45, 50, 54, 59], false, 1),
+    t("dadgad", "DADGAD", &[38, 45, 50, 55, 57, 62], false, 2),
+    t("openD", "Open D", &[38, 45, 50, 54, 57, 62], false, 2),
+    t("openE", "Open E", &[40, 47, 52, 56, 59, 64], false, 2),
+    t("openG", "Open G", &[38, 43, 50, 55, 59, 62], false, 2),
+    t("openA", "Open A", &[40, 45, 52, 57, 61, 64], false, 2),
+    t("openC", "Open C", &[36, 43, 48, 55, 60, 64], false, 2),
+    t("sevenString", "7-string standard", &[35, 40, 45, 50, 55, 59, 64], false, 3),
+    t("dropA7", "7-string drop A", &[33, 40, 45, 50, 55, 59, 64], false, 3),
+    t("bass", "Bass standard", &[28, 33, 38, 43], false, 4),
+    t("bassDropD", "Bass drop D", &[26, 33, 38, 43], false, 4),
+];
+
+/// The tuning saved as `id`, or Standard.
+pub fn tuning_index(id: &str) -> usize { TUNINGS.iter().position(|t| t.id == id).unwrap_or(1) }
+
+const SHARPS: [&str; 12] = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const FLATS: [&str; 12] = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+
+/// The name of MIDI note `m` without its octave, as sharps or flats.
+pub fn note_name(m: i32, flats: bool) -> &'static str { (if flats { FLATS } else { SHARPS })[m.rem_euclid(12) as usize] }
+
+/// The octave of MIDI note `m`, where middle C is C4.
+pub fn octave(m: i32) -> i64 { (m.div_euclid(12) - 1) as i64 }
+
+fn frequency(m: i32, reference: f64) -> f64 { reference * 2f64.powf((m - 69) as f64 / 12.0) }
+
+/// The notes of a tuning from the lowest string, as "D A D G B E".
+pub fn tuning_notes(t: &Tuning) -> String { t.strings.iter().map(|&m| note_name(m, t.flats)).collect::<Vec<_>>().join(" ") }
+
+/// What the tuner shows: the note to tune to, its octave, how far the sound is from it in cents,
+/// its frequency, and in a tuning the string it belongs to.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reading {
+    pub name: &'static str,
+    pub octave: i64,
+    pub cents: f64,
+    pub target: f64,
+    pub string: Option<usize>,
+}
+
+/// Reads `hz` against string `string` of `tuning`, or the nearest string when none is given;
+/// against the nearest note in the chromatic tuning.
+pub fn reading(hz: f64, reference: f64, tuning: &Tuning, string: Option<usize>) -> Reading {
+    if tuning.strings.is_empty() {
+        let (name, octave, cents, target) = note(hz, reference);
+        return Reading { name, octave, cents, target, string: None };
+    }
+    let i = string.filter(|&i| i < tuning.strings.len()).unwrap_or_else(|| nearest(hz, reference, tuning));
+    let m = tuning.strings[i];
+    let target = frequency(m, reference);
+    Reading { name: note_name(m, tuning.flats), octave: octave(m), cents: 1200.0 * (hz / target).log2(), target, string: Some(i) }
+}
+
+fn nearest(hz: f64, reference: f64, tuning: &Tuning) -> usize {
+    let away = |m: i32| (1200.0 * (hz / frequency(m, reference)).log2()).abs();
+    (0..tuning.strings.len()).min_by(|&a, &b| away(tuning.strings[a]).total_cmp(&away(tuning.strings[b]))).unwrap_or(0)
+}
+
+/// The string being played: the nearest one, but the last one heard stays until another is
+/// clearly nearer (by half a semitone), so a note between two strings doesn't flicker.
+pub fn follow(hz: f64, reference: f64, tuning: &Tuning, last: Option<usize>) -> Option<usize> {
+    if tuning.strings.is_empty() || hz <= 0.0 { return None; }
+    let away = |i: usize| (1200.0 * (hz / frequency(tuning.strings[i], reference)).log2()).abs();
+    let best = nearest(hz, reference, tuning);
+    match last.filter(|&l| l < tuning.strings.len()) {
+        Some(l) if away(l) < away(best) + 50.0 => Some(l),
+        _ => Some(best),
+    }
 }
 
 // MARK: Recorder

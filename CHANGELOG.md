@@ -9,7 +9,7 @@ Versions up to 2.2.0 were released as Copperline.
 - The selected effect is a **device panel**: its logo and name, a graph of what it does drawn from its settings (transfer curve for gates, compressors and drives, response for EQs and filters, echoes, reverb decay, LFO, scale and voices for pitch effects), and its plug-in style dials at one size, with no description text.
 - Effect logos are line glyphs in their category's colour with nothing behind them, grey while bypassed.
 - A **footswitch deck** under the stage holds scenes A–D as pads, tempo with tap and click, the engine readout and bypass; the tuner, looper, recorder and Live mode are in the header.
-- The preset sits in the middle of the header as one wide field that opens the browser: the library icon, where the preset comes from over its name, and Browse with a chevron. Step through presets with ⌘← and ⌘→.
+- The preset sits in the middle of the header as one wide field that opens the browser: the library icon, the preset's name alone, and Browse with a chevron. Step through presets with ⌘← and ⌘→.
 - The header, the chain and the footswitch deck have larger buttons, type and pads (38-point buttons, a larger Monitor); the effect panel gives up the room.
 - **Type a value into any dial:** click its value, or start typing on a focused dial, and press Return: 15, 15%, +3, -6 dB, 2k, 1.5 s, 4:1, or a choice's name (Crunch, F#). Escape leaves the value as it was; text that is not a value is marked in red.
 - A studio tool's look: neutral surfaces and hairlines, colour only for values, state and fine category marks, numbers in tabular mono, plug-in style dials, and every rounded corner on the continuous (G2) curve.
@@ -20,6 +20,8 @@ Versions up to 2.2.0 were released as Copperline.
 - The **delay graphs** (Tape Echo, Digital Delay) draw the echoes as a recording would: the note, then each repeat a burst that rings and fades with the feedback, a dotted line through their peaks, darker and smeared on Tape and Analog, left above and right below for Ping-Pong, swelling in for Reverse.
 - No tags or numbers in the chain or over the effect panel: each effect is its logo, its name and its lamp.
 - Every notice at the bottom of the window has a close button. The note that a saved audio device is not plugged in is drawn as news rather than an error and closes itself after ten seconds; Settings › Audio still says so.
+- The **tuner** has tunings: Standard, Drop D, half step and whole step down, Drop C♯, Drop C, C standard, Drop B, B standard, Drop A, DADGAD, open D, E, G, A and C, seven-string standard and drop A, bass standard and drop D, or chromatic as before. The strings show under the scale, numbered as on a guitar: Auto follows the string you play (and stays on it between two strings until another is clearly nearer), or pick one to tune it whatever sounds. The tuning is kept between launches and can also be chosen in Settings › Tools.
+- Sheets have a plain title, with no coloured label over it, and the settings' groups are headed in plain text.
 - `--selftest`, headless scenes of every screen, and interface tests that press and drag on the real view.
 
 ## 3.0.0

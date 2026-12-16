@@ -163,16 +163,12 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
 }
 
 /// The preset in the middle of the header, drawn as a field that opens the library: the
-/// library's icon, where the preset comes from over its name, and a chevron that says it opens.
+/// library's icon, the preset's name and a chevron that says it opens.
 fn preset_picker(s: &State, p: &Pal, compact: bool, width: f32) -> El {
     let name = s.sound_name();
-    let dirty = s.dirty;
     let tile = row().size(32.0, 32.0).center().g2(7.0).fill(p.well).border(1.0, p.line)
         .child(icon(&icons::PRESETS, 16.0).color(p.ink2));
-    let titles = col().grow(1.0).min_w(0.0).gap(2.0)
-        .child(row().gap(6.0).items_center()
-            .child(caps(&s.origin(), p.ink3).truncate())
-            .child(if dirty { el().size(6.0, 6.0).radius(3.0).fill(p.accent).help("Unsaved changes") } else { el().size(0.0, 6.0) }))
+    let titles = row().grow(1.0).min_w(0.0).items_center()
         .child(text(name.clone()).font(rune::TextStyle::new(16.0, 600.0).tracking(-0.15)).color(p.ink).truncate());
     // Narrow windows keep the chevron and drop the word.
     let mut opens = row().h(30.0).pl(12.0).gap(6.0).items_center().border_sides([0.0, 0.0, 0.0, 1.0], p.line);
