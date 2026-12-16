@@ -78,26 +78,26 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Effects
 
-| Effect | What it does |
-| --- | --- |
-| <img src="docs/effects/noise-gate.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Noise&nbsp;Gate** | Silences hiss and hum between phrases |
-| <img src="docs/effects/compressor.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Compressor** | Evens out picking dynamics with stereo-linked detection |
-| <img src="docs/effects/auto-wah.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Auto-Wah** | Resonant filter driven by your picking, from envelope filter to nasal wah |
-| <img src="docs/effects/overdrive.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Overdrive** | Asymmetric drive, or a boost in front of the amp |
-| <img src="docs/effects/distortion.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Distortion** | Op-amp gain stage into silicon diodes. **Tight** cuts the lows before the gain for articulate palm mutes |
-| <img src="docs/effects/fuzz.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Fuzz** | Two cascaded diode stages with the classic scooped tone stack and a mid control |
-| <img src="docs/effects/amp-head.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Amp&nbsp;Head** | Two-stage amplifier with gain and tone controls |
-| <img src="docs/effects/cabinet.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Cabinet** | Built-in 4×12, or your own WAV impulse through zero-latency partitioned convolution |
-| <img src="docs/effects/three-band-eq.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
-| <img src="docs/effects/harmonizer.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
-| <img src="docs/effects/stereo-chorus.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Stereo&nbsp;Chorus** | Two modulated delays with a phase offset between channels |
-| <img src="docs/effects/phaser.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
-| <img src="docs/effects/flanger.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
-| <img src="docs/effects/lamp-vibe.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Lamp&nbsp;Vibe** | Photocell phase stages driven by a modelled light bulb: chorus at half mix, vibrato at full |
-| <img src="docs/effects/tremolo.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Tremolo** | Smooth volume modulation |
-| <img src="docs/effects/tape-echo.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Tape&nbsp;Echo** | Echo whose repeats grow darker |
-| <img src="docs/effects/room-reverb.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Room&nbsp;Reverb** | Stereo room reverb |
-| <img src="docs/effects/plate-reverb.svg" width="44" align="absmiddle">&nbsp;&nbsp;**Plate&nbsp;Reverb** | Dense modulated plate with pre-delay and a low cut. The tail rings out when you switch it off |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Effect | What it does |
+| :---: | --- | --- |
+| <img src="docs/effects/noise-gate.svg" width="44"> | **Noise&nbsp;Gate** | Silences hiss and hum between phrases |
+| <img src="docs/effects/compressor.svg" width="44"> | **Compressor** | Evens out picking dynamics with stereo-linked detection |
+| <img src="docs/effects/auto-wah.svg" width="44"> | **Auto-Wah** | Resonant filter driven by your picking, from envelope filter to nasal wah |
+| <img src="docs/effects/overdrive.svg" width="44"> | **Overdrive** | Asymmetric drive, or a boost in front of the amp |
+| <img src="docs/effects/distortion.svg" width="44"> | **Distortion** | Op-amp gain stage into silicon diodes. **Tight** cuts the lows before the gain for articulate palm mutes |
+| <img src="docs/effects/fuzz.svg" width="44"> | **Fuzz** | Two cascaded diode stages with the classic scooped tone stack and a mid control |
+| <img src="docs/effects/amp-head.svg" width="44"> | **Amp&nbsp;Head** | Two-stage amplifier with gain and tone controls |
+| <img src="docs/effects/cabinet.svg" width="44"> | **Cabinet** | Built-in 4×12, or your own WAV impulse through zero-latency partitioned convolution |
+| <img src="docs/effects/three-band-eq.svg" width="44"> | **Three&nbsp;Band&nbsp;EQ** | Bass, middle and treble |
+| <img src="docs/effects/harmonizer.svg" width="44"> | **Harmonizer** | A harmony voice in your key and scale: thirds and sixths turn major or minor as the scale needs, plus fourths, fifths, octaves and a third-and-fifth triad |
+| <img src="docs/effects/stereo-chorus.svg" width="44"> | **Stereo&nbsp;Chorus** | Two modulated delays with a phase offset between channels |
+| <img src="docs/effects/phaser.svg" width="44"> | **Phaser** | Four allpass stages with zero-delay feedback that keeps resonance out of the bass |
+| <img src="docs/effects/flanger.svg" width="44"> | **Flanger** | Hermite-interpolated comb with positive or negative feedback at constant loudness |
+| <img src="docs/effects/lamp-vibe.svg" width="44"> | **Lamp&nbsp;Vibe** | Photocell phase stages driven by a modelled light bulb: chorus at half mix, vibrato at full |
+| <img src="docs/effects/tremolo.svg" width="44"> | **Tremolo** | Smooth volume modulation |
+| <img src="docs/effects/tape-echo.svg" width="44"> | **Tape&nbsp;Echo** | Echo whose repeats grow darker |
+| <img src="docs/effects/room-reverb.svg" width="44"> | **Room&nbsp;Reverb** | Stereo room reverb |
+| <img src="docs/effects/plate-reverb.svg" width="44"> | **Plate&nbsp;Reverb** | Dense modulated plate with pre-delay and a low cut. The tail rings out when you switch it off |
 
 ## Under the hood
 
