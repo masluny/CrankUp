@@ -138,8 +138,9 @@ README's screenshots (`docs/rune/readme`) were made that way. The screenshots
 above are the `main`, `browser-filter` and `graph-hall` scenes.
 
 `mockups/` holds two design pages, opened in a browser: `font-lab.html`, the main screen in
-Paper and Studio with a hundred typefaces and five effect-logo styles to try (one at a time, or
-four side by side), and `effect-logos.html`, the effect logos in
+Paper, Studio and 60 new dark, medium and light themes (each alone, or all of them at once),
+with a hundred typefaces and five effect-logo styles to try (one at a time, or four side by
+side), and `effect-logos.html`, the effect logos in
 twelve styles.
 
 ## Layout of the code

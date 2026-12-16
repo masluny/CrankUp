@@ -7,18 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* ---------- Theme tokens (desktop/src/theme_table.rs: paper, studio) ---------- */
-[data-theme=paper]{
+/* ---------- Theme tokens: Paper until the script applies the chosen theme on <body> ---------- */
+body{
   --bg:#ECE8E0;--panel:#F8F6F1;--raised:#FFFFFF;--well:#E4DFD5;--line:#D6D0C4;
   --ink:#1C1B19;--ink2:#5F5B53;--ink3:#9C968A;--accent:#0C7F79;--accent-soft:#D4ECE9;
-  --clip:#D3301F;--disc:#F8F6F1;--disc-edge:#CFC8BB;--knob:#FFFFFF;--meter:#1C1B19;
+  --clip:#D3301F;--disc:#F8F6F1;--disc-edge:#CFC8BB;--knob:#FFFFFF;--meter:#1C1B19;--on:#FFFFFF;
   --tile-a:16%;--tile-b:50%;--glyph-mix:45%;--edge-mix:35%;--desk:#D9D4CA;--shadow:0 30px 80px rgba(28,27,25,.18),0 2px 8px rgba(28,27,25,.08);
-}
-[data-theme=studio]{
-  --bg:#15171A;--panel:#1C1F23;--raised:#262A30;--well:#2A2E34;--line:#33383F;
-  --ink:#ECEEF1;--ink2:#A3A9B2;--ink3:#6C737D;--accent:#FF8A3D;--accent-soft:#3A2618;
-  --clip:#FF4D4D;--disc:#2B3037;--disc-edge:#454C55;--knob:#F3F4F6;--meter:#ECEEF1;
-  --tile-a:12%;--tile-b:32%;--glyph-mix:0%;--edge-mix:0%;--desk:#0B0C0E;--shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,6 +32,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #view{position:relative;overflow:hidden}
 #view.actual{overflow:auto}
 #holder{position:absolute;left:0;top:0;transform-origin:0 0}
+#holder.all{display:grid;grid-template-columns:repeat(4,1440px);gap:120px 80px}
+.tcell{cursor:pointer}
+.tcell .app{transition:box-shadow .15s}
+.tcell:hover .app{box-shadow:0 0 0 12px var(--accent)}
+.cap2{font:700 64px/1 -apple-system,system-ui,sans-serif;color:var(--page-ink);margin:0 0 28px 6px;display:flex;align-items:baseline;gap:24px}
+.cap2 small{font-weight:450;font-size:44px;color:var(--page-ink3)}
 #holder.four{display:grid;grid-template-columns:1440px 1440px;gap:40px 48px}
 .cap{display:flex;align-items:center;gap:12px;margin-bottom:14px;font:650 26px/1 -apple-system,system-ui,sans-serif;color:var(--ink)}
 .cap .key{font:700 20px ui-monospace,Menlo,monospace;color:var(--accent);border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);padding:2px 9px;border-radius:8px}
@@ -111,6 +111,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .kbd{font:11px ui-monospace,Menlo,monospace;color:var(--ink3);margin-top:8px}
 .btn{height:26px;padding:0 10px;font-size:12px;font-weight:600;background:var(--raised);border:1px solid var(--line);--r:6}
 .btn:hover{border-color:var(--ink3)}
+.tgrp{display:grid;grid-template-columns:52px 1fr;gap:6px 8px;align-items:start;margin-top:8px}
+.tgrp .lbl{padding-top:5px}
+.sw{display:flex;flex-wrap:wrap;gap:5px}
+.swb{width:26px;height:22px;--r:6;position:relative;overflow:hidden;border:1px solid rgba(127,127,127,.35);cursor:pointer}
+.swb i{position:absolute;left:0;right:0;bottom:0;height:6px}
+.swb b{position:absolute;left:4px;top:4px;width:9px;height:3px;border-radius:2px;opacity:.9}
+.swb.on{outline:2px solid var(--accent);outline-offset:2px}
+.swb.kept::after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#F5C542;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#tName{font-size:13.5px;font-weight:650}
+#tMode{font-size:11.5px;color:var(--ink3);margin-left:6px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:8px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
 #badge{position:absolute;left:16px;bottom:14px;font:12px/1.3 ui-monospace,Menlo,monospace;color:var(--ink2);background:color-mix(in srgb,var(--panel) 85%,transparent);
@@ -124,14 +134,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <aside id="lab">
   <div class="sec">
     <h1>Design lab</h1>
-    <div class="sub">CrankUp · main screen · 100 typefaces · effect logo styles</div>
+    <div class="sub">CrankUp · main screen · 62 themes · 100 typefaces · effect logo styles</div>
     <div class="sub" id="note" style="margin-top:4px;color:var(--clip)" hidden></div>
   </div>
   <div class="sec">
     <div class="row" style="gap:8px">
-      <div class="seg g2 grow" id="themeSeg"><button class="g2" data-v="paper">Paper</button><button class="g2" data-v="studio">Studio</button></div>
+      <div class="grow"><span id="tName"></span><span id="tMode"></span></div>
+      <button class="btn g2" id="keep" title="Keep this theme (K)">☆ Keep</button>
       <div class="seg g2" id="zoomSeg" style="width:110px"><button class="g2" data-v="fit">Fit</button><button class="g2" data-v="1">1:1</button></div>
     </div>
+  </div>
+  <div class="sec" style="padding-top:4px">
+    <div id="themes"></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><span class="sub" id="keptLbl"></span>
+      <div class="row" style="gap:6px"><button class="btn g2" id="allThemes" title="Every theme side by side (G)">All themes</button>
+      <button class="btn g2" id="copyThemes" title="Copy the kept themes' colours">Copy kept</button></div></div>
   </div>
   <div class="sec">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="lbl">Effect logos</span>
@@ -155,7 +172,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="row" style="justify-content:space-between"><span class="lbl" id="shortLbl">Shortlist</span>
       <div class="row" style="gap:6px"><button class="btn g2" id="copy">Copy</button><button class="btn g2" id="clear">Clear</button></div></div>
     <div id="short"></div>
-    <div class="kbd">↑ ↓ font · S shortlist · N text/numbers · T theme · L logos · C compare · H hide panel · R app fonts</div>
+    <div class="kbd">↑ ↓ font · S shortlist · N text/numbers · [ ] or T theme · ⇧K keep theme · G all themes · L logos · C compare · H hide panel · R app fonts</div>
   </div>
 </aside>
 <div id="toast"></div>
@@ -229,7 +246,7 @@ function load(f){
 const css = f => f.src==="Google" ? `"${f.name}"` : f.css;
 
 /* ======================= State ======================= */
-const DEF = {logo:"A",four:false,theme:"paper",zoom:"fit",slot:"text",text:"Nunito",num:"SF Mono",same:false,fs:100,wd:0,cat:"All",q:"",stars:[]};
+const DEF = {logo:"E",kept:[],all:false,four:false,theme:"paper",zoom:"fit",slot:"text",text:"Nunito",num:"SF Mono",same:false,fs:100,wd:0,cat:"All",q:"",stars:[]};
 const store = (()=>{ try{ const t="__t"; localStorage.setItem(t,t); localStorage.removeItem(t); return localStorage; }catch{ return null; } })();
 let S = Object.assign({}, DEF, JSON.parse(store?.getItem("crankup-font-lab")||"{}"));
 const save = () => store?.setItem("crankup-font-lab", JSON.stringify(S));
@@ -275,13 +292,96 @@ const DIALS = [
 const T = (s,size,w,col="ink",tr=0,extra="") => `<span class="t ${extra}" style="font-size:calc(${size}px*var(--fs));font-weight:calc(${w} + var(--wd));letter-spacing:${tr}px;color:var(--${col})">${s}</span>`;
 const M = (s,size,w,col="ink",tr=0,extra="") => `<span class="m ${extra}" style="font-size:calc(${size}px*var(--fs));font-weight:calc(${w} + var(--wd));letter-spacing:${tr}px;color:var(--${col})">${s}</span>`;
 const CAPS = (s,col="ink3",size=10,tr=.9) => T(s.toUpperCase(),size,600,col,tr);
+/* ======================= Themes =======================
+   Paper and Studio are the app's own (theme_table.rs). The other 60 are new: each is a neutral
+   tone (hue, chroma) and an accent (hue, chroma), turned into the app's colour roles on fixed
+   OKLCH lightness steps for its kind, so every theme keeps the same contrast. */
+const KINDS = {
+  dark:  {name:"Dark",   light:false, bg:.165, panel:.2,  raised:.245, well:.23, line:.285, ink:.94, ink2:.76, ink3:.56, disc:.265, edge:.37, knob:.95, acc:.75, soft:.28, desk:.11},
+  dim:   {name:"Medium", light:false, bg:.295, panel:.335,raised:.38,  well:.25, line:.265, ink:.95, ink2:.80, ink3:.63, disc:.36,  edge:.47, knob:.93, acc:.77, soft:.37, desk:.21},
+  grey:  {name:"Medium", light:true,  bg:.80,  panel:.855,raised:.915, well:.76, line:.715, ink:.2,  ink2:.38, ink3:.52, disc:.87,  edge:.69, knob:.97, acc:.47, soft:.83, desk:.70},
+  light: {name:"Light",  light:true,  bg:.935, panel:.97, raised:1,    well:.905,line:.865, ink:.21, ink2:.44, ink3:.63, disc:.97,  edge:.84, knob:1,   acc:.52, soft:.92, desk:.86},
+};
+// [name, kind, neutral hue, neutral chroma, accent hue, accent chroma]
+const NEW_THEMES = [
+  ["Midnight Amber","dark",260,.015,70,.15], ["Graphite Teal","dark",220,.006,185,.11], ["Basalt Lime","dark",140,.006,125,.17],
+  ["Ink Coral","dark",270,.02,30,.14], ["Charcoal Blue","dark",250,.004,255,.14], ["Slate Violet","dark",265,.022,295,.14],
+  ["Espresso Gold","dark",55,.018,85,.13], ["Pine Mint","dark",165,.02,160,.12], ["Navy Cyan","dark",240,.035,210,.12],
+  ["Obsidian Orange","dark",0,0,50,.17], ["Oxblood Rose","dark",20,.02,10,.13], ["Moss Amber","dark",120,.02,75,.14],
+  ["Iron Red","dark",250,.005,25,.19], ["Deep Sea Coral","dark",215,.03,35,.14], ["Plum Gold","dark",320,.025,85,.13],
+  ["Carbon Mint","dark",0,0,165,.13], ["Tobacco","dark",60,.016,75,.09], ["Steel Sky","dark",235,.012,235,.1],
+  ["Forest Lime","dark",150,.025,130,.16], ["Mono Night","dark",0,0,0,0], ["Aubergine Peach","dark",330,.03,45,.11],
+  ["Indigo Lime","dark",275,.035,125,.17], ["Bronze","dark",60,.012,65,.12], ["Teal Night","dark",200,.03,170,.11],
+  ["Dusk Slate","dim",250,.012,215,.11], ["Studio Grey","dim",0,0,60,.15], ["Smoke Teal","dim",200,.008,180,.1],
+  ["Mauve Dim","dim",320,.018,350,.12], ["Olive Dim","dim",110,.02,85,.13], ["Harbor","dim",230,.025,40,.13],
+  ["Cocoa","dim",50,.02,150,.1], ["Lilac Dim","dim",280,.025,290,.12],
+  ["Concrete","grey",0,0,250,.15], ["Fog Teal","grey",200,.01,190,.11], ["Stone Amber","grey",70,.012,60,.14],
+  ["Sage","grey",140,.02,150,.1], ["Pewter Red","grey",250,.006,25,.17], ["Clay","grey",45,.02,35,.14],
+  ["Haze Violet","grey",285,.015,290,.15], ["Ash Green","grey",0,0,145,.14],
+  ["Linen Teal","light",80,.012,190,.1], ["Snow Blue","light",250,.006,255,.16], ["Chalk Red","light",0,0,25,.18],
+  ["Cream Olive","light",95,.02,115,.11], ["Porcelain Indigo","light",270,.008,275,.17], ["Sand Coral","light",70,.022,30,.15],
+  ["Mint Paper","light",165,.015,165,.11], ["Rose Paper","light",10,.012,350,.15], ["Cloud Violet","light",285,.01,300,.15],
+  ["Bone Amber","light",85,.018,60,.14], ["Ice Cyan","light",220,.012,215,.12], ["Paper Green","light",100,.01,145,.13],
+  ["Oat Brown","light",70,.02,50,.09], ["Mono Day","light",0,0,0,0], ["Lavender","light",290,.02,280,.14],
+  ["Peach","light",50,.025,40,.16], ["Sky Orange","light",230,.015,55,.16], ["Birch Teal","light",90,.01,185,.1],
+  ["Pearl Magenta","light",330,.008,345,.17], ["Glacier Blue","light",230,.02,240,.13],
+];
+function lin(L,C,h){ const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180);
+  const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, q=(L-.0894841775*a-1.291485548*b)**3;
+  return [4.0767416621*l-3.3077115913*m+.2309699292*q, -1.2684380046*l+2.6097574011*m-.3413193965*q, -.0041960863*l-.7034186147*m+1.707614701*q]; }
+// An OKLCH colour as sRGB hex, its chroma reduced until it fits.
+function ok(L,C,h){ let c=C, v=lin(L,c,h); while(c>0 && v.some(x=>x<-1e-4||x>1+1e-4)){ c-=.004; v=lin(L,Math.max(c,0),h); }
+  const g=x=>{ x=Math.min(1,Math.max(0,x)); return x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055; };
+  return "#"+v.map(x=>Math.round(g(x)*255).toString(16).padStart(2,"0")).join("").toUpperCase(); }
+function tokens([name,kind,nh,nc,ah,ac]){
+  const k=KINDS[kind], N=(L,f=1)=>ok(L,nc*f,nh), mono=ac===0;
+  const accL = mono ? (k.light ? .3 : .9) : k.acc;
+  return {name, kind, light:k.light,
+    bg:N(k.bg), panel:N(k.panel), raised:N(k.raised,.8), well:N(k.well), line:N(k.line),
+    ink:N(k.ink,.5), ink2:N(k.ink2,.7), ink3:N(k.ink3,.8),
+    accent:ok(accL,ac,ah), "accent-soft": mono ? N(k.soft) : ok(k.soft,.045,ah),
+    clip: k.light ? ok(.55,.2,27) : ok(.67,.19,27),
+    disc:N(k.disc), "disc-edge":N(k.edge), knob:N(k.knob,.3), meter:N(k.ink,.5),
+    on: accL>.6 ? N(.17) : "#FFFFFF", desk:N(k.desk)};
+}
+const THEMES = [
+  {name:"Paper", kind:"light", light:true, own:true, bg:"#ECE8E0",panel:"#F8F6F1",raised:"#FFFFFF",well:"#E4DFD5",line:"#D6D0C4",ink:"#1C1B19",ink2:"#5F5B53",ink3:"#9C968A",
+   accent:"#0C7F79","accent-soft":"#D4ECE9",clip:"#D3301F",disc:"#F8F6F1","disc-edge":"#CFC8BB",knob:"#FFFFFF",meter:"#1C1B19",on:"#FFFFFF",desk:"#D9D4CA"},
+  {name:"Studio", kind:"dark", light:false, own:true, bg:"#15171A",panel:"#1C1F23",raised:"#262A30",well:"#2A2E34",line:"#33383F",ink:"#ECEEF1",ink2:"#A3A9B2",ink3:"#6C737D",
+   accent:"#FF8A3D","accent-soft":"#3A2618",clip:"#FF4D4D",disc:"#2B3037","disc-edge":"#454C55",knob:"#F3F4F6",meter:"#ECEEF1",on:"#1A1006",desk:"#0B0C0E"},
+  ...NEW_THEMES.map(tokens),
+].map(t=>({...t, id:t.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}));
+const TH = Object.fromEntries(THEMES.map(t=>[t.id,t]));
+const ROLES = ["bg","panel","raised","well","line","ink","ink2","ink3","accent","accent-soft","clip","disc","disc-edge","knob","meter","on","desk"];
+function themeVars(t){
+  return ROLES.map(r=>`--${r}:${t[r]}`).join(";")+`;--tile-a:${t.light?"16%":"12%"};--tile-b:${t.light?"50%":"32%"};--glyph-mix:${t.light?"45%":"0%"};--edge-mix:${t.light?"35%":"0%"}`;
+}
+function applyTheme(t){
+  const st=document.body.style;
+  for(const r of ROLES) st.setProperty("--"+r, t[r]);
+  // The page's own text colours, which the overview's captions keep while each cell takes its theme.
+  st.setProperty("--page-ink", t.ink); st.setProperty("--page-ink3", t.ink3);
+  st.setProperty("--tile-a", t.light?"16%":"12%"); st.setProperty("--tile-b", t.light?"50%":"32%");
+  st.setProperty("--glyph-mix", t.light?"45%":"0%"); st.setProperty("--edge-mix", t.light?"35%":"0%");
+  st.setProperty("--shadow", t.light?"0 30px 80px rgba(28,27,25,.18),0 2px 8px rgba(28,27,25,.08)":"0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)");
+}
+const kindName = t => t.own ? (t.name==="Paper"?"the app's light":"the app's dark") : KINDS[t.kind].name.toLowerCase()+(t.kind==="dim"?" · dark":t.kind==="grey"?" · light":"");
+function themeGrid(){
+  const groups=[["App",THEMES.filter(t=>t.own)],["Dark",THEMES.filter(t=>!t.own&&t.kind==="dark")],
+    ["Medium",THEMES.filter(t=>!t.own&&(t.kind==="dim"||t.kind==="grey"))],["Light",THEMES.filter(t=>!t.own&&t.kind==="light")]];
+  $("themes").innerHTML=groups.map(([g,ts])=>`<div class="tgrp"><span class="lbl">${g} ${g==="App"?"":ts.length}</span><div class="sw">${ts.map(t=>
+    `<button class="swb g2 ${t.id===S.theme?"on":""} ${S.kept.includes(t.id)?"kept":""}" data-t="${t.id}" title="${t.name}" style="background:${t.panel}">
+      <b style="background:${t.ink}"></b><i style="background:${t.accent}"></i></button>`).join("")}</div></div>`).join("");
+}
+const stepTheme = d => { const i=THEMES.findIndex(t=>t.id===S.theme); S.theme=THEMES[(i+d+THEMES.length)%THEMES.length].id; render(); };
+
 /* Effect logo styles (effect-logos.html): A is what the app draws now. */
 const edge = a => `color-mix(in srgb, color-mix(in srgb, var(--c), var(--ink) var(--edge-mix)) ${a}%, transparent)`;
 const gl = (d,s,w=1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const lbox = (c,s,css,inner,over="") => `<div class="logo g2" style="--c:${c};--r:${Math.round(s*.24)};width:${s}px;height:${s}px;${css}">${inner}${over}</div>`;
 const LOGOS = {
-  A:{t:"Current", d:"tinted tile", f:(f,s)=>lbox(f.c,s,`background:color-mix(in srgb,var(--c) var(--tile-a),transparent);border:1px solid color-mix(in srgb,var(--c) var(--tile-b),transparent)`,gl(f.d,Math.round(s*.62)))},
-  E:{t:"Glyph only", d:"no frame", f:(f,s)=>lbox(f.c,s,``,gl(f.d,Math.round(s*.8),1.9))},
+  A:{t:"Tinted tile", d:"before glyphs", f:(f,s)=>lbox(f.c,s,`background:color-mix(in srgb,var(--c) var(--tile-a),transparent);border:1px solid color-mix(in srgb,var(--c) var(--tile-b),transparent)`,gl(f.d,Math.round(s*.62)))},
+  E:{t:"Glyph only", d:"the app now", f:(f,s)=>lbox(f.c,s,``,gl(f.d,Math.round(s*.8),1.9))},
   B:{t:"Outline", d:"coloured edge", f:(f,s)=>lbox(f.c,s,`border:1.5px solid ${edge(85)}`,gl(f.d,Math.round(s*.62)))},
   L:{t:"Bold outline", d:"heavier edge", f:(f,s)=>lbox(f.c,s,`border:2px solid ${edge(95)}`,gl(f.d,Math.round(s*.6),2.1))},
   J:{t:"Frame + dot", d:"grey frame, colour dot", f:(f,s)=>lbox(f.c,s,`border:1px solid var(--line);color:var(--ink2)`,gl(f.d,Math.round(s*.6)),
@@ -478,10 +578,16 @@ function chips(){
 }
 
 function render(){
-  document.body.dataset.theme=S.theme;
-  if(S.four){ app.className="four"; app.innerHTML=FOUR.map(k=>`<div><div class="cap"><span class="key">${k}</span>${LOGOS[k].t}<span class="d">${LOGOS[k].d}</span></div>${frame(k)}</div>`).join(""); }
+  if(!TH[S.theme]) S.theme="paper";
+  const th=TH[S.theme]; applyTheme(th); themeGrid();
+  $("allThemes").style.color=S.all?"var(--accent)":""; $("allThemes").style.borderColor=S.all?"var(--accent)":"";
+  $("tName").textContent=th.name; $("tMode").textContent=kindName(th);
+  $("keep").textContent=S.kept.includes(th.id)?"★ Kept":"☆ Keep"; $("keep").style.color=S.kept.includes(th.id)?"var(--accent)":"";
+  $("keptLbl").textContent=S.kept.length?`Kept: ${S.kept.map(id=>TH[id]?.name).join(", ")}`:"Keep the themes you like (K), then copy them.";
+  if(S.all){ app.className="all"; app.innerHTML=THEMES.map(t=>`<div class="tcell" data-t="${t.id}" style="${themeVars(t)}"><div class="cap2">${t.name}<small>${kindName(t)}</small>${S.kept.includes(t.id)?"<small>★</small>":""}</div>${frame(S.logo)}</div>`).join(""); }
+  else if(S.four){ app.className="four"; app.innerHTML=FOUR.map(k=>`<div><div class="cap"><span class="key">${k}</span>${LOGOS[k].t}<span class="d">${LOGOS[k].d}</span></div>${frame(k)}</div>`).join(""); }
   else { app.className=""; app.innerHTML=frame(S.logo); }
-  $("logoSeg").innerHTML=Object.keys(LOGOS).map(k=>`<button class="g2 ${!S.four&&S.logo===k?"on":""}" data-v="${k}" title="${LOGOS[k].t}">${k==="A"?"A · now":k}</button>`).join("");
+  $("logoSeg").innerHTML=Object.keys(LOGOS).map(k=>`<button class="g2 ${!S.four&&S.logo===k?"on":""}" data-v="${k}" title="${LOGOS[k].t}">${k==="E"?"E · now":k}</button>`).join("");
   $("four").style.borderColor=S.four?"var(--accent)":""; $("four").style.color=S.four?"var(--accent)":"";
   const tf=BY[S.text], nf=S.same?tf:BY[S.num];
   load(tf); load(nf);
@@ -497,17 +603,19 @@ function render(){
   if(tf.ok===false) $("vText").textContent+=" ✕"; $("vNum").style.fontFamily=`${css(nf)}, ui-monospace, monospace`;
   $("slotText").classList.toggle("on",S.slot==="text"); $("slotNum").classList.toggle("on",S.slot==="num");
   $("same").textContent=S.same?"own font":"= text";
-  document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.theme));
   document.querySelectorAll("#zoomSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.zoom));
   $("fs").value=S.fs; $("fsO").textContent=S.fs+"%"; $("wd").value=S.wd; $("wdO").textContent=(S.wd>0?"+":"")+S.wd;
   $("shortLbl").textContent=`Shortlist · ${S.stars.length}`;
   $("short").textContent=S.stars.length?S.stars.join(", "):"Star the ones you like (S) and copy the list.";
-  $("badge").textContent=`${String(tf.i+1).padStart(3,"0")} ${S.text}  ·  numbers: ${S.same?S.text:S.num}  ·  ${S.theme==="paper"?"Paper":"Studio"}  ·  logos ${S.four?"E B L J":S.logo}  ·  H panel`;
+  $("badge").textContent=`${String(tf.i+1).padStart(3,"0")} ${S.text}  ·  numbers: ${S.same?S.text:S.num}  ·  ${TH[S.theme].name}  ·  logos ${S.four?"E B L J":S.logo}  ·  H panel`;
   chips(); list(); fit(); save();
 }
 
 function fit(){
   const v=$("view"), h=$("holder");
+  h.style.zoom="";
+  if(S.all){ v.classList.add("actual"); h.style.transform="none"; h.style.left="24px"; h.style.top="24px";
+    h.style.zoom=((v.clientWidth-48)/(h.offsetWidth||5940)).toFixed(4); return; }
   if(S.zoom==="fit"){ v.classList.remove("actual");
     const W=h.offsetWidth||1440, H=h.offsetHeight||900, pad=28, s=Math.min((v.clientWidth-pad*2)/W,(v.clientHeight-pad*2-24)/H);
     h.style.transform=`scale(${s})`; h.style.left=`${(v.clientWidth-W*s)/2}px`; h.style.top=`${Math.max(pad,(v.clientHeight-24-H*s)/2)}px`;
@@ -526,7 +634,13 @@ $("list").addEventListener("click",e=>{
   const r=e.target.closest(".f"); if(r) choose(FONTS[+r.dataset.i].name);
 });
 $("chips").addEventListener("click",e=>{ const c=e.target.closest("[data-c]"); if(c){ S.cat=c.dataset.c; render(); } });
-$("themeSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.theme=b.dataset.v; render(); } };
+$("themes").onclick=e=>{ const b=e.target.closest("[data-t]"); if(b){ S.theme=b.dataset.t; render(); } };
+$("allThemes").onclick=()=>{ S.all=!S.all; render(); };
+$("holder").addEventListener("click",e=>{ const c=e.target.closest(".tcell"); if(c&&S.all){ S.theme=c.dataset.t; S.all=false; render(); } });
+$("keep").onclick=()=>{ S.kept=S.kept.includes(S.theme)?S.kept.filter(x=>x!==S.theme):[...S.kept,S.theme]; render(); };
+$("copyThemes").onclick=async()=>{ const txt=S.kept.map(id=>{ const t=TH[id]; return `${t.name} (${kindName(t)}): `+ROLES.map(r=>`${r} ${t[r]}`).join(", "); }).join("\n")||"(none kept)";
+  try{ await navigator.clipboard.writeText(txt); }catch{ const a=document.createElement("textarea"); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast(`Copied ${S.kept.length} themes`); };
 $("logoSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.logo=b.dataset.v; S.four=false; render(); } };
 $("four").onclick=()=>{ S.four=!S.four; render(); };
 $("zoomSeg").onclick=e=>{ const b=e.target.closest("button"); if(b){ S.zoom=b.dataset.v; render(); } };
@@ -546,7 +660,10 @@ document.addEventListener("keydown",e=>{
   if(k==="ArrowDown"||k==="ArrowRight"||k==="j"){ e.preventDefault(); step(1); }
   else if(k==="ArrowUp"||k==="ArrowLeft"||k==="k"){ e.preventDefault(); step(-1); }
   else if(k==="s"||k==="f"){ star(cur()); }
-  else if(k==="t"){ S.theme=S.theme==="paper"?"studio":"paper"; render(); }
+  else if(k==="t"||k==="]"){ stepTheme(1); }
+  else if(k==="["){ stepTheme(-1); }
+  else if(k==="g"){ S.all=!S.all; render(); }
+  else if(k==="K"||(k==="k"&&e.shiftKey)){ $("keep").click(); }
   else if(k==="n"){ S.slot=S.slot==="text"?"num":"text"; render(); scrollToCur(); }
   else if(k==="r"){ Object.assign(S,{text:DEF.text,num:DEF.num,same:false,fs:100,wd:0}); render(); toast("Back to the app's fonts: Nunito + SF Mono"); }
   else if(k==="/"){ e.preventDefault(); if(document.body.classList.contains("bare")){ document.body.classList.remove("bare"); fit(); } $("q").focus(); }
