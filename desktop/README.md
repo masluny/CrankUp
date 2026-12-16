@@ -36,8 +36,8 @@ take the installer GitHub Actions builds on every push to it (below). Text is se
   short window the graph gives way so the dials keep their size.
 - **Footswitch deck** under the panel, as on a floor unit: scenes A–D as pads, the tempo
   with tap and the metronome, and the engine's load and latency with the bypass.
-- **Sheets:** the preset browser, the settings (audio, look with the 41 numbered themes,
-  MIDI, tools), the tuner, the effect picker, keyboard shortcuts and what's new. **Live mode**
+- **Sheets:** the preset browser, the settings (audio, look with 47 themes: the Swift app's 41
+  and six of this version's own, chosen in the design lab; MIDI, tools), the tuner, the effect picker, keyboard shortcuts and what's new. **Live mode**
   turns the window into a stage view.
 
 ### Dials
@@ -133,7 +133,7 @@ target/debug/CrankUp --snap main.png --scene main --size 1360x860 --theme light
 ```
 
 Scenes use example devices and presets and never read or write your files. A render takes any
-of the 41 themes with `CRANKUP_SNAP_THEME`, e.g. `CRANKUP_SNAP_THEME=duoGoldRose`; the root
+of the 47 themes with `CRANKUP_SNAP_THEME`, e.g. `CRANKUP_SNAP_THEME=duoGoldRose`; the root
 README's screenshots (`docs/rune/readme`) were made that way. The screenshots
 above are the `main`, `browser-filter` and `graph-hall` scenes.
 

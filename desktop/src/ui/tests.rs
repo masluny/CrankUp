@@ -153,6 +153,26 @@ fn settings_change_the_theme() {
 }
 
 #[test]
+fn the_six_themes_of_our_own_are_listed_and_keep_their_second_colour_for_what_is_on() {
+    use crate::theme::{self, Appearance, Pal};
+    assert_eq!(theme::all().len(), 47);
+    for raw in ["slateTangerine", "carbonDuo", "graphiteLimeOrange", "twilightBrass", "inkLime", "slateHoney"] {
+        let t = theme::find(raw);
+        assert_eq!(t.raw, raw);
+        let p = Pal::new(t, Appearance::System, false);
+        assert!(p.dark && p.dual && p.on_fill() == p.accent2 && p.accent2 != p.accent, "{raw}");
+    }
+    // An earlier build's name still means the theme it meant then.
+    assert_eq!(theme::find("graphiteLime").raw, "duoLimeViolet");
+    let mut rt = window(|_| {});
+    tap(&mut rt, "settings");
+    tap(&mut rt, "settings-tabs-1");
+    assert!(rt.find("theme-slateHoney").is_some(), "Look lists them");
+    rt.update(|s, _| s.set_theme("slateHoney"));
+    assert_eq!(rt.state.theme.title, "Slate Honey");
+}
+
+#[test]
 fn live_mode_opens_from_the_rail_and_its_pads_switch_scenes() {
     let mut rt = window(|s| { s.replace_all(chain(&[2, 18]), None); });
     tap(&mut rt, "tool-live");

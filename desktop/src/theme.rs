@@ -1,8 +1,12 @@
 //! Colour themes: the 41 numbered themes of the Swift app (generated into theme_table.rs by
-//! macos/themes.py --rust), turned into the colours this interface draws with.
+//! macos/themes.py --rust) and six of CrankUp Rune's own (theme_extra.rs), turned into the
+//! colours this interface draws with.
+
+use std::sync::OnceLock;
 
 use rune::Color;
 
+use crate::theme_extra::EXTRA;
 use crate::theme_table::{OLDER, PAPER_DARK, THEMES};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -66,6 +70,7 @@ pub enum Scheme {
     Dark,
 }
 
+#[derive(Clone)]
 pub struct ThemeInfo {
     pub raw: &'static str,
     pub number: u32,
@@ -83,12 +88,16 @@ impl ThemeInfo {
     pub fn dual(&self) -> bool { self.style == Style::Dual }
 }
 
-pub fn all() -> &'static [ThemeInfo] { THEMES }
+/// Every theme that ships: the Swift app's, then this interface's own.
+pub fn all() -> &'static [ThemeInfo] {
+    static ALL: OnceLock<Vec<ThemeInfo>> = OnceLock::new();
+    ALL.get_or_init(|| THEMES.iter().chain(EXTRA).cloned().collect())
+}
 
 /// A saved theme name, including those of earlier builds, mapped to a theme that ships.
 pub fn find(raw: &str) -> &'static ThemeInfo {
     let raw = OLDER.iter().find(|(old, _)| *old == raw).map_or(raw, |(_, new)| *new);
-    THEMES.iter().find(|t| t.raw == raw).unwrap_or(&THEMES[0])
+    all().iter().find(|t| t.raw == raw).unwrap_or(&all()[0])
 }
 
 /// Light, dark, or whatever macOS uses (for Paper, the one theme that follows it).

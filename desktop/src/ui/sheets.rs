@@ -266,7 +266,7 @@ fn whats_new(p: &Pal) -> El {
         (&icons::STAGE, "Scenes and Live mode", "Four scenes per preset, or a preset of its own in each scene. Live mode shows them big for the stage."),
         (&icons::LOOP, "Player tools", "Looper with overdub, undo, reverse and half speed; metronome and tap tempo; chromatic tuner; recording to WAV with the dry guitar."),
         (&icons::MIDI, "MIDI", "Learn any dial or action from a foot controller; program changes pick your favourites."),
-        (&icons::PALETTE, "Forty-one themes", "Paper and the numbered dark, light and vivid themes. Settings → Look."),
+        (&icons::PALETTE, "Forty-seven themes", "Paper, the numbered dark, light and vivid themes, and six of this version's own. Settings → Look."),
     ];
     let mut list = col().w_full().gap(14.0);
     for (glyph, title, body) in items {

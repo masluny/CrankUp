@@ -15,6 +15,7 @@ mod model;
 mod settings;
 mod studio;
 mod theme;
+mod theme_extra;
 mod theme_table;
 mod ui;
 
@@ -32,7 +33,7 @@ fn setup(s: &mut State, waker: Waker) { s.waker = Some(waker); }
 
 fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     if s.remembers && !s.framed { s.framed = rune_mac::remember_frame("CrankUp"); }
-    // Headless renders for the README take any of the 41 themes: CRANKUP_SNAP_THEME=studio.
+    // Headless renders for the README take any of the 47 themes: CRANKUP_SNAP_THEME=studio.
     if headless() && let Ok(t) = std::env::var("CRANKUP_SNAP_THEME") && s.theme.raw != t {
         s.set_theme(&t);
         return true;
