@@ -7,7 +7,7 @@ Versions up to 2.2.0 were released as Copperline.
 3.0 with a completely new interface, drawn with Rune (Rust, GPU), in `desktop/`. Same engine, CoreAudio host, catalogue, presets and My Presets as the macOS app; every feature of 3.0 is there.
 - The **signal chain** is one line from the input jack through every effect to the output, as a signal-flow diagram, with the meters, trim and master at its ends; drag effects along it.
 - The selected effect is a **device panel**: its logo and name, a graph of what it does drawn from its settings (transfer curve for gates, compressors and drives, response for EQs and filters, echoes, reverb decay, LFO, scale and voices for pitch effects), and its plug-in style dials at one size, with no description text.
-- Effect logos are fine line glyphs in their category's colour on a faintly tinted tile, grey while bypassed.
+- Effect logos are line glyphs in their category's colour with nothing behind them, grey while bypassed.
 - A **footswitch deck** under the stage holds scenes A–D as pads, tempo with tap and click, the engine readout and bypass; the tuner, looper, recorder and Live mode are in the header.
 - The preset sits in the middle of the header as one wide field that opens the browser: the library icon, where the preset comes from over its name, and Browse with a chevron. Step through presets with ⌘← and ⌘→.
 - The header, the chain and the footswitch deck have larger buttons, type and pads (38-point buttons, a larger Monitor); the effect panel gives up the room.

@@ -218,21 +218,14 @@ pub fn arc(cx: f32, cy: f32, r: f32, from: f32, to: f32) -> Vec<[f32; 2]> {
     }).collect()
 }
 
-/// A category's colour, held back so it marks rather than decorates.
-
-/// An effect's logo: its glyph in a fine line of its category's colour on a faintly tinted
-/// tile, or grey while the effect is bypassed.
+/// An effect's logo: its glyph alone, with no tile behind it, in its category's colour (on light
+/// themes mixed towards the ink so it reads), or grey while the effect is bypassed. It takes a
+/// `size` square, the glyph most of it.
 pub fn logo_tile(kind: usize, size: f32, on: bool, p: &Pal) -> El {
     let c = crate::theme::rgb(crate::catalog::effect(kind).color);
-    let ink = if p.dark { c } else { c.mix(p.ink, 0.45) };
-    let tile = row().size(size, size).g2((size * 0.24).round()).center().a11y_hidden();
-    let glyph = crate::ui::icons::effect_icon(kind);
-    if on {
-        tile.fill(c.alpha(if p.dark { 0.12 } else { 0.16 })).border(1.0, c.alpha(if p.dark { 0.32 } else { 0.5 }))
-            .child(icon(glyph, size * 0.62).color(ink))
-    } else {
-        tile.fill(p.well).border(1.0, p.line).child(icon(glyph, size * 0.62).color(p.ink3))
-    }
+    let ink = if !on { p.ink3 } else if p.dark { c } else { c.mix(p.ink, 0.45) };
+    row().size(size, size).center().a11y_hidden()
+        .child(icon(crate::ui::icons::effect_icon(kind), (size * 0.8).round()).color(ink))
 }
 
 /// A dB value with a typographic minus.

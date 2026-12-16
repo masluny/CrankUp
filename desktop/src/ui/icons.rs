@@ -43,7 +43,7 @@ glyph!(PALETTE, r#"<path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.8-1 1.4-2-.5-1.3.3-2.5 
 glyph!(HALF, r#"<path d="M4 12h3l2-5 3 10 2-5h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>"#);
 glyph!(REVERSE, r#"<path d="M20 12H5M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"#);
 
-/// The glyph of effect `kind`, made once from the catalogue's 24 × 24 path in a fine line.
+/// The glyph of effect `kind`, made once from the catalogue's 24 × 24 path in a firm line.
 pub fn effect_icon(kind: usize) -> &'static Icon {
     static ICONS: OnceLock<Vec<&'static Icon>> = OnceLock::new();
     let icons = ICONS.get_or_init(|| {
@@ -52,7 +52,7 @@ pub fn effect_icon(kind: usize) -> &'static Icon {
             .iter()
             .map(|e| {
                 let body = format!(
-                    r#"<path d="{}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>"#,
+                    r#"<path d="{}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>"#,
                     e.icon
                 );
                 let icon: &'static Icon = Box::leak(Box::new(Icon { name: Box::leak(e.name.clone().into_boxed_str()), view: 24.0, body: Box::leak(body.into_boxed_str()) }));
