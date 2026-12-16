@@ -1,4 +1,4 @@
-//! Bridge to the CoreAudio host: devices, start and stop, publishing the chain, meters and the
+//! Bridge to the audio host: devices, start and stop, publishing the chain, meters and the
 //! player tools (looper, metronome, tuner, analyser, recorder). The same rules as Audio.swift.
 
 use std::collections::HashMap;
@@ -693,10 +693,7 @@ impl Recorder {
     }
 }
 
-pub fn default_record_folder() -> PathBuf {
-    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
-    home.join("Music").join("CrankUp Recordings")
-}
+pub fn default_record_folder() -> PathBuf { crate::studio::home().join("Music").join("CrankUp Recordings") }
 
 /// RIFF/WAVE with an IEEE float format chunk and a fact chunk; sizes are patched on stop.
 fn header(channels: u32, rate: f64, frames: usize) -> Vec<u8> {
@@ -740,6 +737,9 @@ fn finish_wav(mut f: File, channels: u32, frames: usize) {
 pub fn stamp() -> String {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as libc::time_t).unwrap_or(0);
     let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    #[cfg(windows)]
+    unsafe { libc::localtime_s(&mut tm, &now) };
+    #[cfg(not(windows))]
     unsafe { libc::localtime_r(&now, &mut tm) };
     format!("{:04}-{:02}-{:02} {:02}.{:02}.{:02}", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec)
 }

@@ -1,5 +1,6 @@
-// C interface between the CrankUp macOS app and its CoreAudio host.
-// All functions are called from the UI thread; audio runs on the CoreAudio I/O thread.
+// C interface between CrankUp and its audio host: CoreAudio on macOS (host.cpp, for the Swift and
+// Rune apps), ASIO on Windows (windows/src/rune_host.cpp, for the Rune app). All functions are
+// called from the UI thread; audio runs on the device's I/O thread.
 #pragma once
 #ifdef __cplusplus
 extern "C" {
@@ -58,6 +59,12 @@ float crank_tuner(float* clarity);
 // Recording: frames are queued as left, right, dry guitar. Returns frames copied; *dropped counts lost frames.
 void crank_capture(int on);
 int crank_capture_read(float* dest, int maxFrames, int* dropped);
+
+#ifdef _WIN32
+// Opens an ASIO driver's own control panel (buffer size, clock), from the Windows host. Returns 0
+// for a device that is not an ASIO driver.
+int crank_panel(unsigned device);
+#endif
 
 #ifdef __cplusplus
 }

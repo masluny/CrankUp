@@ -1,11 +1,16 @@
-; CrankUp installer for Windows 10/11 x64 (Inno Setup 6).
-; Built by GitHub Actions: ISCC /DAppVersion=3.0.0 windows\installer\crankup.iss
+; CrankUp installer for Windows 10/11 x64 (Inno Setup 6): CrankUp 3, drawn with Rune.
+; Built by GitHub Actions after `cargo build --release` in desktop/:
+;   ISCC /DAppVersion=3.0.0 windows\installer\crankup.iss
 #ifndef AppVersion
   #define AppVersion "3.0.0"
 #endif
+#ifndef Bin
+  #define Bin "..\..\desktop\target\release"
+#endif
 
 [Setup]
-; Same AppId as Copperline (the name until 2.2), so this setup replaces it in Apps.
+; The AppId of CrankUp 2.x and of Copperline (the name until 2.2), so this setup replaces either
+; in place and in Apps.
 AppId={{8C1E2B5A-6D3F-4B8E-9A71-3C0F5D2E4B19}
 AppName=CrankUp
 AppVersion={#AppVersion}
@@ -20,12 +25,11 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-; Windows 10 1903 and later ship .NET Framework 4.8.
 MinVersion=10.0.18362
 OutputDir=..\..\dist
 OutputBaseFilename=CrankUp-{#AppVersion}-Windows-Setup
 SetupIconFile=..\src\CrankUp.ico
-UninstallDisplayIcon={app}\CrankUp.exe
+UninstallDisplayIcon={app}\CrankUp.ico
 UninstallDisplayName=CrankUp
 WizardStyle=modern
 Compression=lzma2/max
@@ -41,13 +45,16 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\out\CrankUp.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\out\CrankUpDSP.dll"; DestDir: "{app}"; Flags: ignoreversion
+; One program: the interface, the engine and the ASIO host, with the C runtime linked in.
+Source: "{#Bin}\CrankUp.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\src\CrankUp.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\src\Preset.ico"; DestDir: "{app}"; Flags: ignoreversion
+; The Nunito typeface is built into the program; its licence goes with it.
+Source: "..\..\desktop\assets\fonts\Nunito-OFL.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\CrankUp"; Filename: "{app}\CrankUp.exe"
-Name: "{autodesktop}\CrankUp"; Filename: "{app}\CrankUp.exe"; Tasks: desktopicon
+Name: "{autoprograms}\CrankUp"; Filename: "{app}\CrankUp.exe"; IconFilename: "{app}\CrankUp.ico"
+Name: "{autodesktop}\CrankUp"; Filename: "{app}\CrankUp.exe"; IconFilename: "{app}\CrankUp.ico"; Tasks: desktopicon
 
 [Registry]
 ; Presets: .crankup files, and .copper files from Copperline, show the preset icon and open in CrankUp.
@@ -66,10 +73,13 @@ Filename: "{app}\CrankUp.exe"; Description: "{cm:LaunchProgram,CrankUp}"; Flags:
 ; Shortcuts from when the app was called Copperline.
 Type: files; Name: "{autoprograms}\Copperline.lnk"
 Type: files; Name: "{autodesktop}\Copperline.lnk"
+; The engine library of CrankUp 2.x: version 3 has the engine inside CrankUp.exe.
+Type: files; Name: "{app}\CrankUpDSP.dll"
 
 [Code]
 // Upgrading from Copperline: a folder named Copperline becomes CrankUp next to it, and the
-// old program files are removed once the new ones are in place. The app copies the settings.
+// old program files are removed once the new ones are in place. The app keeps the session and
+// My Presets in %LOCALAPPDATA%\CrankUp, where CrankUp 2.x left them.
 var
   LegacyDir: String;
 

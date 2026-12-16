@@ -13,8 +13,10 @@ permissions:
   contents: read
 
 jobs:
+  # The engine's and both Windows hosts' tests: the WPF app of 2.x and the Rune app's ASIO host
+  # (rune_host_tests.cpp, on a simulated driver). The WPF app is built but no longer released.
   windows:
-    name: Windows (ASIO, WPF)
+    name: Windows engine and hosts (ASIO)
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -22,71 +24,11 @@ jobs:
       - name: Build and test
         shell: pwsh
         run: .\windows\build.ps1 -Tests
-      - name: Installer
-        shell: pwsh
-        run: |
-          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '3.0.0' }
-          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
-          & $iscc /Q "/DAppVersion=$version" windows\installer\crankup.iss
-          if ($LASTEXITCODE) { throw 'Installer build failed.' }
-          Get-ChildItem dist
-      - name: Installer smoke test
-        shell: pwsh
-        run: |
-          $setup = (Get-ChildItem dist\*-Windows-Setup.exe | Select-Object -First 1).FullName
-          $dir = Join-Path $env:RUNNER_TEMP 'CrankUpInstall'
-          $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',"/DIR=$dir" -Wait -PassThru
-          if ($p.ExitCode) { throw "Setup exited with $($p.ExitCode)" }
-          foreach ($f in 'CrankUp.exe','CrankUpDSP.dll','Preset.ico','unins000.exe') { if (!(Test-Path (Join-Path $dir $f))) { throw "Installer did not place $f" } }
-          # Presets: .crankup and .copper open in CrankUp and show Preset.ico.
-          $classes = 'HKCU:\Software\Classes'
-          foreach ($ext in '.crankup','.copper') { if ((Get-Item "$classes\$ext").GetValue('') -ne 'CrankUp.Preset') { throw "$ext is not registered" } }
-          $open = (Get-Item "$classes\CrankUp.Preset\shell\open\command").GetValue('')
-          if ($open -ne "`"$dir\CrankUp.exe`" `"%1`"") { throw "Unexpected open command: $open" }
-          if ((Get-Item "$classes\CrankUp.Preset\DefaultIcon").GetValue('') -ne (Join-Path $dir 'Preset.ico')) { throw 'The preset icon is not registered.' }
-          $ui = Start-Process (Join-Path $dir 'CrankUp.exe') -ArgumentList "--ui-test $env:RUNNER_TEMP\installed.png" -Wait -PassThru
-          if ($ui.ExitCode) { Get-Content "$env:RUNNER_TEMP\installed.png.log"; throw 'The installed app failed its UI test.' }
-          Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait | Out-Null
-          for ($i = 0; $i -lt 30 -and (Test-Path (Join-Path $dir 'CrankUp.exe')); $i++) { Start-Sleep 1 }
-          if (Test-Path (Join-Path $dir 'CrankUp.exe')) { throw 'Uninstall left the program behind.' }
-          foreach ($key in 'CrankUp.Preset','.crankup','.copper') { if (Test-Path "$classes\$key") { throw "Uninstall left $key in the registry." } }
-          Write-Host 'Installer: silent install, preset file type, UI test of the installed app and uninstall passed.'
-      - name: Upgrade from Copperline 2.2.0
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # The app was called Copperline until 2.2. Install that release, then CrankUp over it.
-          gh release download v2.2.0 --repo $env:GITHUB_REPOSITORY --pattern '*-Windows-Setup.exe' --dir legacy
-          $silent = '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER'
-          $old = (Get-ChildItem legacy\*-Windows-Setup.exe | Select-Object -First 1).FullName
-          if ((Start-Process $old -ArgumentList $silent -Wait -PassThru).ExitCode) { throw 'Copperline 2.2.0 setup failed.' }
-          $programs = Join-Path $env:LOCALAPPDATA 'Programs'
-          $legacyDir = Join-Path $programs 'Copperline'
-          if (!(Test-Path (Join-Path $legacyDir 'Copperline.exe'))) { throw 'Copperline 2.2.0 is not where the upgrade expects it.' }
-          $setup = (Get-ChildItem dist\*-Windows-Setup.exe | Select-Object -First 1).FullName
-          if ((Start-Process $setup -ArgumentList $silent -Wait -PassThru).ExitCode) { throw 'CrankUp setup failed over Copperline.' }
-          $dir = Join-Path $programs 'CrankUp'
-          foreach ($f in 'CrankUp.exe','CrankUpDSP.dll','unins000.exe') { if (!(Test-Path (Join-Path $dir $f))) { throw "Upgrade did not place $f in $dir" } }
-          if (Test-Path $legacyDir) { Get-ChildItem $legacyDir; throw 'The Copperline folder was left behind.' }
-          $menu = [Environment]::GetFolderPath('Programs')
-          if (Test-Path (Join-Path $menu 'Copperline.lnk')) { throw 'The Copperline shortcut was left behind.' }
-          if (!(Test-Path (Join-Path $menu 'CrankUp.lnk'))) { throw 'The CrankUp shortcut is missing.' }
-          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{8C1E2B5A-6D3F-4B8E-9A71-3C0F5D2E4B19}_is1'
-          $name = (Get-ItemProperty $key).DisplayName
-          if ($name -ne 'CrankUp') { throw "Apps lists '$name' instead of CrankUp." }
-          Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait | Out-Null
-          for ($i = 0; $i -lt 30 -and (Test-Path (Join-Path $dir 'CrankUp.exe')); $i++) { Start-Sleep 1 }
-          if (Test-Path (Join-Path $dir 'CrankUp.exe')) { throw 'Uninstall left CrankUp behind.' }
-          if (Test-Path $key) { throw 'Uninstall left the Apps entry behind.' }
-          Write-Host 'Upgrade: Copperline 2.2.0 replaced by CrankUp, old folder and shortcut removed, entry renamed, clean uninstall.'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows
           path: |
-            dist/*.exe
             windows/out/*.png
             windows/out/*.log
             windows/out/*.csv
@@ -134,7 +76,7 @@ jobs:
           if-no-files-found: warn
 
   rune:
-    name: macOS (CrankUp Rune)
+    name: macOS (CrankUp)
     runs-on: macos-15
     timeout-minutes: 60
     env:
@@ -176,8 +118,8 @@ jobs:
           VERSION=3.0.0
           if [ "$GITHUB_REF_TYPE" = tag ]; then VERSION="${GITHUB_REF_NAME#v}"; fi
           UNIVERSAL=1 ./bundle.sh "$VERSION" "$GITHUB_RUN_NUMBER"
-          lipo -info "../dist/CrankUp Rune.app/Contents/MacOS/CrankUp" | grep -q 'x86_64 arm64\|arm64 x86_64'
-          "../dist/CrankUp Rune.app/Contents/MacOS/CrankUp" --selftest
+          lipo -info ../dist/CrankUp.app/Contents/MacOS/CrankUp | grep -q 'x86_64 arm64\|arm64 x86_64'
+          ../dist/CrankUp.app/Contents/MacOS/CrankUp --selftest
       - name: Screens
         continue-on-error: true
         working-directory: Copperline/desktop
@@ -191,14 +133,157 @@ jobs:
         with:
           name: macos-rune
           path: |
-            Copperline/dist/CrankUp-Rune-*.dmg
+            Copperline/dist/CrankUp-*-macOS.dmg
             Copperline/dist/rune-screens/*.png
           if-no-files-found: warn
 
+  rune-windows:
+    name: Windows (CrankUp)
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      # The app depends on Rune by path (../../rune from desktop/), so both sit side by side.
+      - uses: actions/checkout@v4
+        with:
+          path: Copperline
+      - name: Rune at the pinned revision
+        shell: bash
+        run: |
+          git clone --quiet --filter=blob:none https://github.com/anomalyco/rune.git rune
+          git -C rune checkout --quiet "$(tr -d '[:space:]' < Copperline/desktop/RUNE_REV)"
+          git -C rune log -1 --format='Rune %h, %cs'
+      - name: Rust toolchain
+        shell: bash
+        working-directory: Copperline/desktop
+        run: |
+          CHANNEL=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$CHANNEL" --profile minimal --component clippy,rustfmt \
+            --target x86_64-pc-windows-msvc,wasm32-unknown-unknown
+          rustc --version
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            Copperline/desktop/target
+          key: rune-${{ runner.os }}-${{ hashFiles('Copperline/desktop/Cargo.lock', 'Copperline/desktop/RUNE_REV', 'Copperline/desktop/rust-toolchain.toml') }}
+          restore-keys: rune-${{ runner.os }}-
+      - name: Tests
+        working-directory: Copperline/desktop
+        run: cargo test --locked
+      - name: Build
+        working-directory: Copperline/desktop
+        run: cargo build --release --locked
+      - name: Self-test
+        shell: pwsh
+        working-directory: Copperline/desktop
+        run: |
+          # A window program: its output reaches a redirected file.
+          $p = Start-Process target\release\CrankUp.exe -ArgumentList '--selftest' -Wait -PassThru -NoNewWindow -RedirectStandardOutput selftest.txt
+          Get-Content selftest.txt
+          if ($p.ExitCode) { throw 'The self-test failed.' }
+      - name: Screens
+        continue-on-error: true
+        shell: pwsh
+        working-directory: Copperline/desktop
+        run: |
+          New-Item -ItemType Directory -Force ..\dist\rune-screens | Out-Null
+          foreach ($scene in 'main','tuner-dropd','settings') {
+            Start-Process target\release\CrankUp.exe -ArgumentList "--snap ..\dist\rune-screens\windows-$scene.png --scene $scene --size 1360x860 --theme dark" -Wait -NoNewWindow
+          }
+          Get-ChildItem ..\dist\rune-screens
+      - name: Installer
+        shell: pwsh
+        working-directory: Copperline
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '3.0.0' }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Q "/DAppVersion=$version" windows\installer\crankup.iss
+          if ($LASTEXITCODE) { throw 'Installer build failed.' }
+          Get-ChildItem dist
+      - name: Installer smoke test
+        shell: pwsh
+        working-directory: Copperline
+        run: |
+          $setup = (Get-ChildItem dist\*-Windows-Setup.exe | Select-Object -First 1).FullName
+          $dir = Join-Path $env:RUNNER_TEMP 'CrankUpInstall'
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',"/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode) { throw "Setup exited with $($p.ExitCode)" }
+          foreach ($f in 'CrankUp.exe','CrankUp.ico','Preset.ico','Nunito-OFL.txt','unins000.exe') { if (!(Test-Path (Join-Path $dir $f))) { throw "Installer did not place $f" } }
+          # Presets: .crankup and .copper open in CrankUp and show Preset.ico.
+          $classes = 'HKCU:\Software\Classes'
+          foreach ($ext in '.crankup','.copper') { if ((Get-Item "$classes\$ext").GetValue('') -ne 'CrankUp.Preset') { throw "$ext is not registered" } }
+          $open = (Get-Item "$classes\CrankUp.Preset\shell\open\command").GetValue('')
+          if ($open -ne "`"$dir\CrankUp.exe`" `"%1`"") { throw "Unexpected open command: $open" }
+          if ((Get-Item "$classes\CrankUp.Preset\DefaultIcon").GetValue('') -ne (Join-Path $dir 'Preset.ico')) { throw 'The preset icon is not registered.' }
+          # The installed program runs on its own: no runtime to install, catalogue and presets intact.
+          $run = Start-Process (Join-Path $dir 'CrankUp.exe') -ArgumentList '--selftest' -Wait -PassThru -NoNewWindow -RedirectStandardOutput "$env:RUNNER_TEMP\installed.txt"
+          Get-Content "$env:RUNNER_TEMP\installed.txt"
+          if ($run.ExitCode) { throw 'The installed app failed its self-test.' }
+          Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait | Out-Null
+          for ($i = 0; $i -lt 30 -and (Test-Path (Join-Path $dir 'CrankUp.exe')); $i++) { Start-Sleep 1 }
+          if (Test-Path (Join-Path $dir 'CrankUp.exe')) { throw 'Uninstall left the program behind.' }
+          foreach ($key in 'CrankUp.Preset','.crankup','.copper') { if (Test-Path "$classes\$key") { throw "Uninstall left $key in the registry." } }
+          Write-Host 'Installer: silent install, preset file type, self-test of the installed app and uninstall passed.'
+      - name: Upgrades from CrankUp 2.8.2 and Copperline 2.2.0
+        shell: pwsh
+        working-directory: Copperline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $silent = '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER'
+          $setup = (Get-ChildItem dist\*-Windows-Setup.exe | Select-Object -First 1).FullName
+          $programs = Join-Path $env:LOCALAPPDATA 'Programs'
+          $dir = Join-Path $programs 'CrankUp'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{8C1E2B5A-6D3F-4B8E-9A71-3C0F5D2E4B19}_is1'
+          function Uninstall {
+            Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait | Out-Null
+            for ($i = 0; $i -lt 30 -and (Test-Path (Join-Path $dir 'CrankUp.exe')); $i++) { Start-Sleep 1 }
+            if (Test-Path (Join-Path $dir 'CrankUp.exe')) { throw 'Uninstall left CrankUp behind.' }
+            if (Test-Path $key) { throw 'Uninstall left the Apps entry behind.' }
+          }
+          # CrankUp 2.8.2 (the WPF app): 3.0 replaces it in place and drops its engine library.
+          gh release download v2.8.2 --repo $env:GITHUB_REPOSITORY --pattern '*-Windows-Setup.exe' --dir legacy28
+          $old = (Get-ChildItem legacy28\*-Windows-Setup.exe | Select-Object -First 1).FullName
+          if ((Start-Process $old -ArgumentList $silent -Wait -PassThru).ExitCode) { throw 'CrankUp 2.8.2 setup failed.' }
+          if (!(Test-Path (Join-Path $dir 'CrankUpDSP.dll'))) { throw 'CrankUp 2.8.2 is not where the upgrade expects it.' }
+          if ((Start-Process $setup -ArgumentList $silent -Wait -PassThru).ExitCode) { throw 'CrankUp 3 setup failed over 2.8.2.' }
+          if (!(Test-Path (Join-Path $dir 'CrankUp.exe'))) { throw 'The upgrade did not place CrankUp.exe.' }
+          if (Test-Path (Join-Path $dir 'CrankUpDSP.dll')) { throw 'The 2.x engine library was left behind.' }
+          if ((Get-ItemProperty $key).DisplayVersion -notlike '3.*') { throw 'Apps does not list version 3.' }
+          Uninstall
+          # Copperline 2.2.0 (the name until 2.2): its folder and shortcut make way for CrankUp.
+          gh release download v2.2.0 --repo $env:GITHUB_REPOSITORY --pattern '*-Windows-Setup.exe' --dir legacy22
+          $old = (Get-ChildItem legacy22\*-Windows-Setup.exe | Select-Object -First 1).FullName
+          if ((Start-Process $old -ArgumentList $silent -Wait -PassThru).ExitCode) { throw 'Copperline 2.2.0 setup failed.' }
+          $legacyDir = Join-Path $programs 'Copperline'
+          if (!(Test-Path (Join-Path $legacyDir 'Copperline.exe'))) { throw 'Copperline 2.2.0 is not where the upgrade expects it.' }
+          if ((Start-Process $setup -ArgumentList $silent -Wait -PassThru).ExitCode) { throw 'CrankUp setup failed over Copperline.' }
+          foreach ($f in 'CrankUp.exe','unins000.exe') { if (!(Test-Path (Join-Path $dir $f))) { throw "Upgrade did not place $f in $dir" } }
+          if (Test-Path $legacyDir) { Get-ChildItem $legacyDir; throw 'The Copperline folder was left behind.' }
+          $menu = [Environment]::GetFolderPath('Programs')
+          if (Test-Path (Join-Path $menu 'Copperline.lnk')) { throw 'The Copperline shortcut was left behind.' }
+          if (!(Test-Path (Join-Path $menu 'CrankUp.lnk'))) { throw 'The CrankUp shortcut is missing.' }
+          if ((Get-ItemProperty $key).DisplayName -ne 'CrankUp') { throw 'Apps does not list CrankUp.' }
+          Uninstall
+          Write-Host 'Upgrades: 2.8.2 replaced in place without its engine library; Copperline 2.2.0 folder and shortcut removed; clean uninstalls.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-rune
+          path: |
+            Copperline/dist/*-Windows-Setup.exe
+            Copperline/dist/rune-screens/*.png
+          if-no-files-found: warn
+
+  # A tag publishes CrankUp 3 (the Rune app) for macOS and Windows, once every job has passed.
   release:
     name: Publish release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos]
+    needs: [windows, macos, rune, rune-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -212,6 +297,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          ls -R artifacts/macos-rune artifacts/windows-rune
           gh release create "$GITHUB_REF_NAME" \
-            artifacts/windows/dist/*.exe artifacts/macos/dist/*.dmg \
+            artifacts/windows-rune/CrankUp-$VERSION-Windows-Setup.exe artifacts/macos-rune/CrankUp-$VERSION-macOS.dmg \
             --title "CrankUp $VERSION" --notes-file .github/release-notes.md

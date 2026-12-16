@@ -1,9 +1,12 @@
-//! CrankUp drawn with Rune. The engine, the CoreAudio host, the catalogue, the preset files and
-//! My Presets are the macOS app's; the interface is new.
+//! CrankUp drawn with Rune, on macOS and Windows. The engine, the catalogue, the preset files and
+//! My Presets are the older apps'; the audio host is CoreAudio on macOS and ASIO on Windows.
 //!
 //! `cargo run` opens the window on the real session and devices. `--data-folder DIR` keeps a
 //! development build's session, settings and presets apart from the installed app's.
 //! Headless: `--snap out.png --scene NAME` (see `--list-scenes`), `--tree tree.json`.
+
+// A window, not a console, when Windows starts it; --selftest still prints to a redirected output.
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
 
 mod audio;
 mod catalog;
@@ -43,10 +46,22 @@ fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     s.poll(now, tx) || first
 }
 
-fn on_key(s: &mut State, ev: &KeyEvent, _: &mut Tx) -> bool {
+fn on_key(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if ev.key == Key::Escape && s.sheet.is_none() && s.live {
         s.live = false;
         return true;
+    }
+    // Off macOS no menu bar holds the shortcuts: the window runs them, after any text field.
+    if !cfg!(target_os = "macos") {
+        for (_, _, keys, action) in COMMANDS {
+            if let Some(k) = keys
+                && let Ok(chord) = k.parse::<rune::Chord>()
+                && chord.matches_tx(ev, tx)
+            {
+                action(s, tx);
+                return true;
+            }
+        }
     }
     false
 }
@@ -56,60 +71,72 @@ fn quit(s: &mut State, _: &mut Tx) {
     s.persist();
 }
 
-/// The menu bar, as the Swift app's: every item runs on the window's state. Keys go to the window
-/// first, so a text field keeps its own ⌘Z and arrows.
+/// A command: its title, the menu it is in on macOS, its keys ("mod" is ⌘ on macOS and Ctrl
+/// elsewhere) and what it does. A blank title is a separator.
+type Command = (&'static str, &'static str, Option<&'static str>, fn(&mut State, &mut Tx));
+
+/// The menu bar's commands, as the Swift app's. On macOS they are the menu bar; on Windows the
+/// window's key handler runs the same keys.
+const COMMANDS: &[Command] = &[
+    ("Settings…", "App", Some("mod+comma"), |s, _| s.sheet = Some(Sheet::Settings(SettingsTab::Audio))),
+    ("Browse Presets…", "File", Some("mod+p"), |s, _| s.open_browser()),
+    ("Open Preset…", "File", Some("mod+o"), |_, tx| State::choose_preset_file(tx)),
+    ("", "File", None, |_, _| {}),
+    ("Save", "File", Some("mod+s"), |s, _| s.save_preset()),
+    ("Save as New Preset…", "File", Some("mod+shift+s"), |s, _| s.ask_name(true)),
+    ("Export Preset File…", "File", Some("mod+e"), |s, tx| s.export_preset(tx)),
+    ("Import into My Presets…", "File", None, |_, tx| State::import_presets(tx)),
+    ("Undo Change", "Edit", Some("mod+z"), |s, _| s.undo()),
+    ("Redo Change", "Edit", Some("mod+shift+z"), |s, _| s.redo()),
+    ("Live Mode", "View", Some("mod+l"), |s, _| s.live ^= true),
+    ("Show or Hide the Looper", "View", Some("mod+shift+l"), |s, _| s.toggle_looper()),
+    ("", "View", None, |_, _| {}),
+    ("Appearance: System", "View", None, |s, _| s.set_appearance(Appearance::System)),
+    ("Appearance: Light", "View", None, |s, _| s.set_appearance(Appearance::Light)),
+    ("Appearance: Dark", "View", None, |s, _| s.set_appearance(Appearance::Dark)),
+    ("Themes…", "View", None, |s, _| s.sheet = Some(Sheet::Settings(SettingsTab::Look))),
+    ("Previous Preset", "Preset", Some("mod+left"), |s, _| s.step(-1)),
+    ("Next Preset", "Preset", Some("mod+right"), |s, _| s.step(1)),
+    ("Add or Remove Favourite", "Preset", Some("mod+d"), |s, _| { let k = s.current_favorite_key(); s.toggle_favorite(&k) }),
+    ("", "Preset", None, |_, _| {}),
+    ("Scene A", "Preset", Some("mod+1"), |s, _| s.select_scene(0)),
+    ("Scene B", "Preset", Some("mod+2"), |s, _| s.select_scene(1)),
+    ("Scene C", "Preset", Some("mod+3"), |s, _| s.select_scene(2)),
+    ("Scene D", "Preset", Some("mod+4"), |s, _| s.select_scene(3)),
+    ("Turn Scenes On or Off", "Preset", None, |s, _| { let on = s.scenes_enabled(); s.set_scenes_enabled(!on) }),
+    ("", "Preset", None, |_, _| {}),
+    ("Tap Tempo", "Preset", Some("mod+j"), |s, _| s.tap()),
+    ("Start or Stop Monitoring", "Monitoring", Some("mod+r"), |s, _| s.toggle_monitor()),
+    ("Bypass", "Monitoring", Some("mod+b"), |s, _| s.toggle_bypass()),
+    ("", "Monitoring", None, |_, _| {}),
+    ("Tuner", "Monitoring", Some("mod+t"), |s, _| s.toggle_tuner()),
+    ("Metronome", "Monitoring", Some("mod+k"), |s, _| s.toggle_metronome()),
+    ("", "Monitoring", None, |_, _| {}),
+    ("Looper: Record / Overdub", "Monitoring", Some("mod+y"), |s, _| { s.show_looper = true; s.audio.loop_command(LoopCommand::Record) }),
+    ("Looper: Play / Stop", "Monitoring", Some("mod+enter"), |s, _| s.audio.loop_command(LoopCommand::PlayStop)),
+    ("Looper: Undo", "Monitoring", None, |s, _| s.audio.loop_command(LoopCommand::Undo)),
+    ("Looper: Clear", "Monitoring", None, |s, _| s.audio.loop_command(LoopCommand::Clear)),
+    ("", "Monitoring", None, |_, _| {}),
+    ("Record to WAV", "Monitoring", Some("mod+shift+r"), |s, _| s.toggle_recording()),
+    ("Keyboard Shortcuts", "Help", Some("mod+slash"), |s, _| s.sheet = Some(Sheet::Shortcuts)),
+    ("What's New in CrankUp 3.0", "Help", None, |s, _| s.sheet = Some(Sheet::WhatsNew)),
+];
+
+/// The menu bar. Keys go to the window first, so a text field keeps its own ⌘Z and arrows.
 fn menus() -> Vec<MenuItem<State>> {
-    let item = |title: &str, menu: &str, keys: Option<&str>, f: fn(&mut State, &mut Tx)| {
-        let mut m = MenuItem::new(title.to_string(), f).id(format!("{menu}:{title}")).menu(menu.to_string()).keys_first();
-        if menu == "App" { m = MenuItem::new(title.to_string(), f).id(format!("app:{title}")).keys_first(); }
-        if let Some(k) = keys { m = m.key_equivalent(k.parse().expect("shortcut")); }
-        m
-    };
-    let sep = |menu: &str| MenuItem::separator().menu(menu.to_string());
-    vec![
-        item("Settings…", "App", Some("cmd+comma"), |s, _| s.sheet = Some(Sheet::Settings(SettingsTab::Audio))),
-        item("Browse Presets…", "File", Some("cmd+p"), |s, _| s.open_browser()),
-        item("Open Preset…", "File", Some("cmd+o"), |_, tx| State::choose_preset_file(tx)),
-        sep("File"),
-        item("Save", "File", Some("cmd+s"), |s, _| s.save_preset()),
-        item("Save as New Preset…", "File", Some("cmd+shift+s"), |s, _| s.ask_name(true)),
-        item("Export Preset File…", "File", Some("cmd+e"), |s, tx| s.export_preset(tx)),
-        item("Import into My Presets…", "File", None, |_, tx| State::import_presets(tx)),
-        item("Undo Change", "Edit", Some("cmd+z"), |s, _| s.undo()),
-        item("Redo Change", "Edit", Some("cmd+shift+z"), |s, _| s.redo()),
-        item("Live Mode", "View", Some("cmd+l"), |s, _| s.live ^= true),
-        item("Show or Hide the Looper", "View", Some("cmd+shift+l"), |s, _| s.toggle_looper()),
-        sep("View"),
-        item("Appearance: System", "View", None, |s, _| s.set_appearance(Appearance::System)),
-        item("Appearance: Light", "View", None, |s, _| s.set_appearance(Appearance::Light)),
-        item("Appearance: Dark", "View", None, |s, _| s.set_appearance(Appearance::Dark)),
-        item("Themes…", "View", None, |s, _| s.sheet = Some(Sheet::Settings(SettingsTab::Look))),
-        item("Previous Preset", "Preset", Some("cmd+left"), |s, _| s.step(-1)),
-        item("Next Preset", "Preset", Some("cmd+right"), |s, _| s.step(1)),
-        item("Add or Remove Favourite", "Preset", Some("cmd+d"), |s, _| { let k = s.current_favorite_key(); s.toggle_favorite(&k) }),
-        sep("Preset"),
-        item("Scene A", "Preset", Some("cmd+1"), |s, _| s.select_scene(0)),
-        item("Scene B", "Preset", Some("cmd+2"), |s, _| s.select_scene(1)),
-        item("Scene C", "Preset", Some("cmd+3"), |s, _| s.select_scene(2)),
-        item("Scene D", "Preset", Some("cmd+4"), |s, _| s.select_scene(3)),
-        item("Turn Scenes On or Off", "Preset", None, |s, _| { let on = s.scenes_enabled(); s.set_scenes_enabled(!on) }),
-        sep("Preset"),
-        item("Tap Tempo", "Preset", Some("cmd+j"), |s, _| s.tap()),
-        item("Start or Stop Monitoring", "Monitoring", Some("cmd+r"), |s, _| s.toggle_monitor()),
-        item("Bypass", "Monitoring", Some("cmd+b"), |s, _| s.toggle_bypass()),
-        sep("Monitoring"),
-        item("Tuner", "Monitoring", Some("cmd+t"), |s, _| s.toggle_tuner()),
-        item("Metronome", "Monitoring", Some("cmd+k"), |s, _| s.toggle_metronome()),
-        sep("Monitoring"),
-        item("Looper: Record / Overdub", "Monitoring", Some("cmd+y"), |s, _| { s.show_looper = true; s.audio.loop_command(LoopCommand::Record) }),
-        item("Looper: Play / Stop", "Monitoring", Some("cmd+enter"), |s, _| s.audio.loop_command(LoopCommand::PlayStop)),
-        item("Looper: Undo", "Monitoring", None, |s, _| s.audio.loop_command(LoopCommand::Undo)),
-        item("Looper: Clear", "Monitoring", None, |s, _| s.audio.loop_command(LoopCommand::Clear)),
-        sep("Monitoring"),
-        item("Record to WAV", "Monitoring", Some("cmd+shift+r"), |s, _| s.toggle_recording()),
-        item("Keyboard Shortcuts", "Help", Some("cmd+slash"), |s, _| s.sheet = Some(Sheet::Shortcuts)),
-        item("What's New in CrankUp 3.0", "Help", None, |s, _| s.sheet = Some(Sheet::WhatsNew)),
-    ]
+    COMMANDS
+        .iter()
+        .map(|&(title, menu, keys, f)| {
+            if title.is_empty() { return MenuItem::separator().menu(menu.to_string()); }
+            let mut m = if menu == "App" {
+                MenuItem::new(title.to_string(), f).id(format!("app:{title}")).keys_first()
+            } else {
+                MenuItem::new(title.to_string(), f).id(format!("{menu}:{title}")).menu(menu.to_string()).keys_first()
+            };
+            if let Some(k) = keys { m = m.key_equivalent(k.parse().expect("shortcut")); }
+            m
+        })
+        .collect()
 }
 
 // MARK: Scenes for headless renders. They start from a fresh state and never touch the user's files.
@@ -263,8 +290,13 @@ fn selftest() -> bool {
     }
     let devices = host::devices();
     println!("devices: {}", devices.iter().map(|d| format!("{} ({} in, {} out)", d.name, d.inputs, d.outputs)).collect::<Vec<_>>().join(", "));
-    let out = host::default_device(false);
-    if out == 0 { println!("no default output: engine not started"); return ok; }
+    // Windows runs the engine on an ASIO driver's clock: the first one with outputs.
+    let out = if cfg!(windows) {
+        devices.iter().find(|d| d.uid.starts_with("asio:") && d.outputs >= 2).map_or(0, |d| d.id)
+    } else {
+        host::default_device(false)
+    };
+    if out == 0 { println!("no {}: engine not started", if cfg!(windows) { "ASIO driver" } else { "default output" }); return ok; }
     let mut audio = audio::Audio::new();
     let rig = Rig::factory(c.playable()[0]);
     audio.publish(&rig, false);
@@ -285,8 +317,12 @@ fn selftest() -> bool {
 /// The interface's text face: Nunito, one variable file for every weight.
 const FONTS: &[&[u8]] = &[include_bytes!("../assets/fonts/Nunito.ttf")];
 
+/// The app's icon for its windows and the taskbar on Windows (macOS takes the bundle's).
+const ICON: &[u8] = include_bytes!("../../brand/crankup-icon-512.png");
+
 fn main() {
     rune_mac::launch();
+    if cfg!(windows) { let _ = rune::set_app_icon(ICON); }
     if std::env::args().any(|a| a == "--selftest") { std::process::exit(if selftest() { 0 } else { 1 }); }
     let extra = rune::tooling::extra_args().to_vec();
     let mut folder: Option<PathBuf> = None;
@@ -304,9 +340,9 @@ fn main() {
     let spec = AppSpec::<State> {
         min_size: Some((1120.0, 740.0)),
         // Text in Nunito (bundled, SIL Open Font License: assets/fonts/Nunito-OFL.txt); numbers
-        // stay in the system's monospaced font (SF Mono) through `Family::SystemMono`.
+        // in the system's monospaced font: Menlo's family (SF Mono) on macOS, Consolas on Windows.
         fonts: FONTS,
-        families: ("Nunito", "Menlo"),
+        families: ("Nunito", if cfg!(windows) { "Consolas" } else { "Menlo" }),
         scenes: SCENES,
         setup: Some(setup),
         poll: Some(poll),
@@ -315,6 +351,9 @@ fn main() {
     };
     let chrome = rune::Chrome { full_size_content: true, traffic_lights: Some((20.0, 24.0)), drag_regions: true };
     let mut app = rune::App::new(spec).chrome(chrome).on_close(quit).on_quit(quit);
+    // Windows: no native title bar. The header is the title bar, and Rune draws the window's
+    // three buttons at its right end (the header leaves them room).
+    if cfg!(windows) { app = app.titlebar(rune::Titlebar::new(ui::HEADER)); }
     if !headless() {
         app = app.init(move || {
             let mut s = State::restore(folder.clone());

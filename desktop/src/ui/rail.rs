@@ -49,7 +49,7 @@ fn scenes(s: &State, p: &Pal, compact: bool) -> El {
         let name = if s.rig.separate { s.rig.sound_name(i) } else if on { "Playing".into() } else if used.contains(&i) { "Stored".into() } else if compact { "Empty".into() } else { "Not set yet".into() };
         let mut pad = col().key(format!("scene-{i}")).grow(1.0).min_w(0.0).h_full().px(if compact { 10.0 } else { 12.0 }).py(9.0).justify_between().g2(8.0).cursor(Cursor::Pointer)
             .role("radio").label(format!("Scene {}", SCENES[i])).checked(on).focusable(true)
-            .help(if s.rig.separate { format!("Scene {}: {} (⌘{})", SCENES[i], s.rig.sound_name(i), i + 1) } else { format!("Scene {} (⌘{})", SCENES[i], i + 1) })
+            .help(keys(&if s.rig.separate { format!("Scene {}: {} (⌘{})", SCENES[i], s.rig.sound_name(i), i + 1) } else { format!("Scene {} (⌘{})", SCENES[i], i + 1) }))
             .child(row().w_full().items_center().gap(9.0)
                 .child(led(on, p).size(10.0, 10.0))
                 .child(text(SCENES[i]).font(mono(19.0, 650.0)).color(if on { p.ink } else { p.ink2 }))
@@ -116,11 +116,11 @@ fn tempo(s: &State, p: &Pal, compact: bool) -> El {
         .on_step(|s: &mut State, dir: i32, _| { let t = s.rig.tempo; s.set_tempo(t + dir as f64) });
     let tap = row().key("tap").h_full().w(if compact { 66.0 } else { 90.0 }).center().g2(8.0).cursor(Cursor::Pointer)
         .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.12))
-        .role("button").label("Tap tempo").focusable(true).help("Tap the tempo (⌘J)")
+        .role("button").label("Tap tempo").focusable(true).help(keys("Tap the tempo (⌘J)"))
         .child(text("TAP").font(mono(15.0, 650.0).tracking(1.8)).color(p.ink))
         .on_press(|s: &mut State| s.tap());
     let click = col().key("metronome").h_full().w(if compact { 52.0 } else { 60.0 }).center().gap(7.0).g2(8.0).cursor(Cursor::Pointer)
-        .role("switch").label("Metronome").checked(metro).focusable(true).help("Metronome on or off (⌘K)")
+        .role("switch").label("Metronome").checked(metro).focusable(true).help(keys("Metronome on or off (⌘K)"))
         .fill(p.raised).border(1.0, if metro { p.on_fill() } else { p.line }).hover(p.ink.alpha(0.05))
         .child(icon(&icons::METRONOME, 20.0).color(if metro { p.ink } else { p.ink2 }))
         .child(led(metro, p).size(9.0, 9.0))
@@ -141,7 +141,7 @@ fn engine(s: &State, p: &Pal, compact: bool) -> El {
         .child(text(if a.running { format!("{:.0}%", a.load * 100.0) } else { "—".into() }).font(mono(13.0, 650.0)).color(if hot { p.clip } else { p.accent }));
     let bypass = s.bypass;
     let by = row().key("bypass").w(w).grow(1.0).gap(10.0).center().g2(8.0).cursor(Cursor::Pointer)
-        .role("switch").label("Bypass").checked(bypass).focusable(true).help("Compare the chain with your dry guitar (⌘B)")
+        .role("switch").label("Bypass").checked(bypass).focusable(true).help(keys("Compare the chain with your dry guitar (⌘B)"))
         .fill(p.raised).border(1.0, if bypass { p.clip } else { p.line }).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
         .child(el().size(10.0, 10.0).g2(2.5).fill(if bypass { p.clip } else { p.well }).border(1.0, if bypass { p.clip } else { p.line }))
         .child(text("BYPASS").font(mono(13.5, 650.0).tracking(1.0)).color(p.ink))

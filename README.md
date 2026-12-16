@@ -20,11 +20,11 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-1C1B19?logo=windows&logoColor=white">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-1C1B19?logo=apple&logoColor=white">
   <img alt="C++17" src="https://img.shields.io/badge/engine-C%2B%2B17-0C7F79">
-  <img alt="SwiftUI, WPF and Rune" src="https://img.shields.io/badge/UI-SwiftUI%20%C2%B7%20WPF%20%C2%B7%20Rune-0C7F79">
+  <img alt="Rust and Rune" src="https://img.shields.io/badge/UI-Rust%20%C2%B7%20Rune-0C7F79">
 </p>
 
 <p align="center">
-  <img src="docs/rune/readme/hero.png" alt="CrankUp Rune in the Paper and Studio themes, with the Tube Amp selected" width="900">
+  <img src="docs/rune/readme/hero.png" alt="CrankUp 3.0 in the Paper and Studio themes, with the Tube Amp selected" width="900">
 </p>
 
 ## Why CrankUp
@@ -41,41 +41,40 @@
 - **Clean distortion.** Fuzz and Distortion run at eight times the sample rate, the Tube Amp at four, all with anti-derivative anti-aliasing.
 - **A second guitar on demand.** The Harmonizer follows single-note lines and adds a third, fifth, sixth or octave in your key and scale, so a twin-guitar lead comes from one guitar. The dry signal is not delayed.
 - **41 numbered themes.** Paper follows light and dark. **Dark** and **Light** hold the classic themes with one accent, then the dual themes that keep two colours apart, one on the knobs and labels and one on everything switched on. Dark: Studio, Session, Tube Amber, Carbon, Deep Ocean, Graphite Amber, Graphite Cyan and Grey Green; dual Teal & Coral, Amber & Sky, Lime & Violet, Gold & Rose, Mint & Orange, Ice & Gold, Magenta & Teal, Orange & Blue, Yellow & Purple, Coral & Mint, Sky & Lime and Red & Cyan. Light: Arctic, Ivory Teal, Ivory Red, Cloud Green, Frost Indigo, Blush Plum, Blush Teal and Spearmint Pink; dual Blue & Orange, Cobalt & Gold, Fuchsia & Teal and Orange & Teal. **Vivid** themes pair two accents in gradients: Aurora, Ember, Glacier and Bubblegum (dark); Peach, Mint Leaf, Coral Reef and Lagoon (light). Each has a number, shown in Settings and in **View → Theme**.
-- **One engine, two native apps.** A shared C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, with a native interface on each: WPF and SwiftUI.
+- **One engine, one app on both systems.** A C++17 DSP core runs over ASIO on Windows and over CoreAudio on macOS, under one interface written in Rust with the [Rune](https://github.com/anomalyco/rune) GPU UI framework. Every feature is on both.
 - **Made for playing.**
   - A signal path you read left to right; drag a tile to reorder it.
   - Undo and redo for every change.
   - 64 tones with playing tips, including a Thrash bank for fast downpicked riffs and a Studio & Stage bank in which every 3.0 effect plays a part.
   - My Presets, favourites, search, and filters that find every preset using the effects you pick.
 
-> [!NOTE]
-> **3.0 on Windows** brings every new effect, the new cabinets and all factory tones. The tuner, looper, metronome, scenes, MIDI, themes and recording are in the macOS app for now.
+## The 3.0 interface
 
-## CrankUp Rune (this branch)
-
-The `pro-rune` branch adds **CrankUp Rune** in [`desktop/`](desktop): CrankUp 3.0 with a completely new interface, written in Rust with the [Rune](https://github.com/anomalyco/rune) GPU UI framework, on the same C++ engine, CoreAudio host, catalogue and presets as the macOS app. It runs on macOS and is not released yet; [desktop/README.md](desktop/README.md) explains how to build it.
+CrankUp 3.0 has a completely new interface, the same on Windows and macOS. It lives in [`desktop/`](desktop); [desktop/README.md](desktop/README.md) explains how it is built.
 
 <p align="center">
-  <img src="docs/rune/main-dark.png" alt="CrankUp Rune: the signal chain on the left, the Tube Amp's clipping curve and dials, the footswitch deck below" width="900">
+  <img src="docs/rune/main-dark.png" alt="CrankUp 3.0: the signal chain on the left, the Tube Amp's clipping curve and dials, the footswitch deck below" width="900">
 </p>
 
 - **A signal-flow chain** from the input jack to the output, with the meters, trim and master at its ends. Each effect is its logo, its name and a lamp.
 - **An effect panel** with a graph of what the effect does, drawn from its settings, over plug-in style dials of one size. Click a dial's value to type one in: `15%`, `+3`, `2k`, `1.2s`, `Crunch`.
 - **A footswitch deck** with scenes A–D, tap tempo and the metronome, the engine's load and the bypass.
 - **A preset browser** with an effect filter of logo chips grouped by category, and cards that show each preset's whole chain as effect logos. Your own presets can carry a description.
-- Text in **Nunito** (bundled, SIL Open Font License), numbers in SF Mono.
-- The same player tools, scenes, MIDI, 41 themes, My Presets and `.crankup` files as the Swift app, plus six themes of its own: Slate Tangerine, Carbon Duo, Graphite Lime, Twilight Brass, Ink Lime and Slate Honey.
+- **Player tools:** a tuner with twenty tunings (Drop D, open tunings, seven-string, bass) or chromatic, a looper with overdub, undo, reverse and half speed, a metronome with tap tempo, WAV recording with a dry track for re-amping, and a Live mode for the stage.
+- **Scenes and MIDI:** four scenes per preset, MIDI Learn for every dial and footswitch action, program changes for your favourites.
+- **47 themes**, among them Paper, the numbered dark, light and vivid themes, and six of 3.0's own: Slate Tangerine, Carbon Duo, Graphite Lime, Twilight Brass, Ink Lime and Slate Honey.
+- Text in **Nunito** (bundled, SIL Open Font License), numbers in SF Mono on macOS and Consolas on Windows.
 
 ## Download
 
 | Windows 10/11 x64 | macOS 14+ (Apple Silicon and Intel) |
 | --- | --- |
-| [`CrankUp-…-Windows-Setup.exe`](https://github.com/masluny/CrankUp/releases/latest)<br>Per-user install, no administrator rights.<br>Needs your interface's ASIO x64 driver. | [`CrankUp-…-macOS.dmg`](https://github.com/masluny/CrankUp/releases/latest)<br>Drag CrankUp into Applications.<br>Not notarised: on first launch, use **System Settings → Privacy & Security → Open Anyway**. |
+| [`CrankUp-…-Windows-Setup.exe`](https://github.com/masluny/CrankUp/releases/latest)<br>Per-user install, no administrator rights.<br>Needs your interface's ASIO x64 driver. The sound can go out through the interface or any Windows output. | [`CrankUp-…-macOS.dmg`](https://github.com/masluny/CrankUp/releases/latest)<br>Drag CrankUp into Applications.<br>Not notarised: on first launch, use **System Settings → Privacy & Security → Open Anyway**. |
 
 Plug in, choose your interface in **Settings**, and press **Start Monitoring**.
 
 > [!NOTE]
-> CrankUp was called **Copperline** up to version 2.2. On Windows the installer replaces Copperline. On both systems, the first launch brings over your last chain, audio devices and appearance.
+> 3.0 replaces CrankUp 2.x on both systems, and on Windows also Copperline (the name up to 2.2). Your last chain and My Presets carry over; on macOS your devices, theme, favourites and MIDI mappings too.
 
 The [user guide](docs/GUIDE.md) covers:
 - setup with a Focusrite Scarlett Solo
@@ -85,7 +84,7 @@ The [user guide](docs/GUIDE.md) covers:
 
 ## Screenshots
 
-Every screenshot here is CrankUp Rune, the interface on this branch.
+Every screenshot is CrankUp 3.0 on macOS. On Windows it looks the same, with the window's buttons at the right end of the header.
 
 | Studio | Session | Gold & Rose |
 | :---: | :---: | :---: |
@@ -117,7 +116,7 @@ Every screenshot here is CrankUp Rune, the interface on this branch.
 
 | Paper · light | Paper · dark |
 | --- | --- |
-| <img src="docs/rune/readme/paper-light.png" alt="CrankUp Rune, Paper light"> | <img src="docs/rune/readme/paper-dark.png" alt="CrankUp Rune, Paper dark"> |
+| <img src="docs/rune/readme/paper-light.png" alt="CrankUp 3.0, Paper light"> | <img src="docs/rune/readme/paper-dark.png" alt="CrankUp 3.0, Paper dark"> |
 
 ## Effects
 
@@ -225,39 +224,28 @@ At a **32-sample buffer**, a Focusrite Scarlett Solo measured **3.061 ms round t
 | Classic Tones | British Crunch, Glass Chorus, Iron Rhythm, Midnight Lead |
 | Studio & Stage | Surf Spring, Twelve-String Jangle, Steel Swells, Rotary Chords, Lo-Fi Sampler, Hot-Rodded Crunch, Modern Chug, Parked Wah Lead, Upper Octave Fuzz, Bowed Horizon |
 
-Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/Presets` on macOS and `%LOCALAPPDATA%\CrankUp\Presets` on Windows), where you can rename, duplicate, export and delete them. Presets are `.crankup` XML files and open on both systems. They have their own icon in Finder and Explorer, and a double-click opens them in CrankUp. Presets saved as `.copper` by earlier versions still open.
+Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/Presets` on macOS and `%LOCALAPPDATA%\CrankUp\Presets` on Windows), where you can rename, duplicate, export and delete them. Presets are `.crankup` XML files and open on both systems. On Windows they have their own icon in Explorer and a double-click opens them in CrankUp; on macOS open them with **Open Preset…** (⌘O) or drop them on the window. Presets saved as `.copper` by earlier versions still open.
 
 ## Build from source
 
-**Windows** needs Visual Studio with C++ x64, the Windows SDK and the .NET Framework 4.8 reference assemblies:
-
-```powershell
-.\windows\build.ps1 -Tests
-```
-
-**macOS** needs Xcode 16 or later:
-
-```bash
-macos/bundle.sh 3.0.0                        # universal app and DMG in dist/
-swift run --package-path macos CrankUp    # run during development
-```
-
-**CrankUp Rune** (this branch) needs Rust and [Rune](https://github.com/anomalyco/rune) cloned beside this repository at the rev in [`desktop/RUNE_REV`](desktop/RUNE_REV):
+CrankUp 3.0 needs Rust and [Rune](https://github.com/anomalyco/rune) cloned beside this repository, at the revision in [`desktop/RUNE_REV`](desktop/RUNE_REV). Windows also needs Visual Studio's C++ tools and the Windows SDK; macOS needs Xcode's command line tools.
 
 ```bash
 cd desktop
 cargo run -- --data-folder /tmp/crankup   # a separate session and settings
-./bundle.sh                               # ../dist/CrankUp Rune.app
+./bundle.sh 3.0.0                         # macOS: ../dist/CrankUp.app and the DMG
 ```
+
+On Windows, `cargo build --release` in `desktop` makes `CrankUp.exe`, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) makes the installer from it: `ISCC windows\installer\crankup.iss`.
+
+The 2.x apps still build: `.\windows\build.ps1 -Tests` (WPF, with the engine and host tests) and `macos/bundle.sh` (SwiftUI).
 
 On every push, [GitHub Actions](.github/workflows/build.yml) runs on Windows and macOS:
 - the DSP quality tests, including the 3.0 effects, looper, metronome and tuner
 - the factory-tone loudness checks
-- a simulated ASIO driver
-- the CoreAudio host check
-- interface tests with light and dark screenshots
-- an install and uninstall of the Windows installer
-- on this branch, CrankUp Rune's tests, self-test and universal DMG (the `macos-rune` artifact)
+- both ASIO hosts on a simulated driver, and the CoreAudio host check
+- the interface tests, a self-test of the app and headless screenshots
+- the universal macOS DMG, and the Windows installer: install, uninstall, and upgrades from CrankUp 2.8.2 and Copperline 2.2.0
 
 Pushing a `v*` tag publishes both installers as a release.
 
@@ -265,10 +253,10 @@ Pushing a `v*` tag publishes both installers as a release.
 | --- | --- |
 | [`engine/`](engine) | Shared C++17 DSP engine and portable quality tests |
 | [`shared/`](shared) | `catalog.xml`, the single source of effects, controls and factory tones |
-| [`windows/`](windows) | ASIO/WASAPI host, WPF app, tests and the Inno Setup installer |
-| [`macos/`](macos) | Swift package: CoreAudio host, SwiftUI app, host check and DMG bundler |
-| [`desktop/`](desktop) | CrankUp Rune: the Rust interface drawn with Rune, on the same engine and CoreAudio host (this branch) |
+| [`desktop/`](desktop) | CrankUp 3.0: the interface in Rust, drawn with Rune, and the macOS bundler |
+| [`windows/`](windows) | The ASIO and WASAPI hosts (3.0's and the 2.x WPF app's), their tests, the WPF app and the Inno Setup installer |
+| [`macos/`](macos) | The CoreAudio host (3.0's too), the 2.x SwiftUI app, the host check and its DMG bundler |
 | [`brand/`](brand) | Logo and app icons |
-| [`docs/`](docs) | [User guide](docs/GUIDE.md) and screenshots (CrankUp Rune's in `docs/rune`) |
+| [`docs/`](docs) | [User guide](docs/GUIDE.md) and screenshots (3.0's in `docs/rune`) |
 
 The [changelog](CHANGELOG.md) lists what changed in each version. Version 1.5, the original Windows-only app released as Copperline, is on the [`copperline-1.5`](https://github.com/masluny/CrankUp/tree/copperline-1.5) branch.

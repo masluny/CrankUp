@@ -36,11 +36,13 @@ pub const BAR: f32 = 38.0;
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let p = Pal::new(s.theme, s.appearance, cx.system_dark());
     let inset = cx.titlebar_inset();
+    // Windows: the window's own buttons sit over the header's right end.
+    let trailing = cx.chrome_insets().trailing;
     // The stage's size from the last frame, so the dials fit it.
     let stage = cx.layout_size("stage").unwrap_or([1000.0, 600.0]);
     let window_w = cx.layout_size("root").map_or(1360.0, |w| w[0]);
     let mut layer: Vec<El> = Vec::new();
-    let body = if s.live { live::view(s, &p) } else { desk(s, &p, inset, stage, window_w) };
+    let body = if s.live { live::view(s, &p, trailing) } else { desk(s, &p, inset, trailing, stage, window_w) };
     // The width the preset cards share: as laid out last frame, else as the window allows.
     let grid_w = cx.layout_size("browser-grid").map_or((window_w - 56.0).min(1180.0) - 236.0 - 40.0, |g| g[0]);
     sheets::build(s, &p, grid_w, &mut layer);
@@ -69,14 +71,14 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
 
 /// The everyday window: header, the three columns, and the looper when it is shown.
 /// The chain down the left, the selected effect over the footswitch deck on the right.
-fn desk(s: &State, p: &Pal, inset: f32, stage: [f32; 2], window_w: f32) -> El {
+fn desk(s: &State, p: &Pal, inset: f32, trailing: f32, stage: [f32; 2], window_w: f32) -> El {
     let right = col().key("work").grow(1.0).min_w(0.0).h_full().gap(12.0)
         .child(stage::view(s, p, stage))
         .child(rail::deck(s, p, stage[0]));
     let columns = row().key("columns").w_full().grow(1.0).min_h(0.0).gap(12.0).px(14.0).pb(14.0)
         .child(chain::view(s, p))
         .child(right);
-    let mut desk = col().key("desk").w_full().h_full().child(header(s, p, inset, window_w)).child(columns);
+    let mut desk = col().key("desk").w_full().h_full().child(header(s, p, inset, trailing, window_w)).child(columns);
     if s.show_looper {
         desk = desk.child(looper::strip(s, p).transition(rune::Transition::move_edge(rune::Edge::Bottom)));
     }
@@ -100,14 +102,14 @@ fn tools(s: &State, p: &Pal, wide: bool) -> El {
     let rec = &s.audio.recorder;
     let looping = matches!(s.audio.looper.state, crate::audio::LoopState::Recording | crate::audio::LoopState::Playing | crate::audio::LoopState::Overdubbing);
     row().key("tools").gap(4.0).items_center()
-        .child(tool("tool-tuner", &icons::TUNER, "Tuner".into(), s.sheet == Some(Sheet::Tuner), false, wide, "Chromatic tuner (⌘T)", p, |s: &mut State, _| s.toggle_tuner()))
-        .child(tool("tool-looper", &icons::LOOP, if looping { "Looping".into() } else { "Looper".into() }, s.show_looper, false, wide, "Show the looper (⇧⌘L)", p, |s: &mut State, _| s.toggle_looper()))
+        .child(tool("tool-tuner", &icons::TUNER, "Tuner".into(), s.sheet == Some(Sheet::Tuner), false, wide, &keys("Tuner (⌘T)"), p, |s: &mut State, _| s.toggle_tuner()))
+        .child(tool("tool-looper", &icons::LOOP, if looping { "Looping".into() } else { "Looper".into() }, s.show_looper, false, wide, &keys("Show the looper (⇧⌘L)"), p, |s: &mut State, _| s.toggle_looper()))
         .child(tool("tool-record", &icons::RECORD, if rec.active { rail::clock(rec.seconds) } else { "Record".into() }, rec.active, true, wide || rec.active,
-            "Record the output, and the dry guitar, to WAV files (⇧⌘R)", p, |s: &mut State, _| s.toggle_recording()))
-        .child(tool("tool-live", &icons::STAGE, "Live".into(), s.live, false, wide, "Live mode: big scenes and presets for the stage (⌘L)", p, |s: &mut State, _| s.live = true))
+            &keys("Record the output, and the dry guitar, to WAV files (⇧⌘R)"), p, |s: &mut State, _| s.toggle_recording()))
+        .child(tool("tool-live", &icons::STAGE, "Live".into(), s.live, false, wide, &keys("Live mode: big scenes and presets for the stage (⌘L)"), p, |s: &mut State, _| s.live = true))
 }
 
-fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
+fn header(s: &State, p: &Pal, inset: f32, trailing: f32, window_w: f32) -> El {
     // Below 1300 points the header drops the wordmark and narrows the preset's name.
     let compact = window_w < 1300.0;
     let mut brand = row().key("brand").gap(10.0).items_center().child(logo(22.0, p));
@@ -123,20 +125,20 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let center = row().key("navigator").items_center().gap(6.0)
         .child(preset_picker(s, p, compact, if compact { 250.0 } else if window_w >= 1500.0 { 380.0 } else { 320.0 }))
         .child(icon_toggle_at("favorite", if fav { &icons::STAR_FILLED } else { &icons::STAR }, fav,
-            if fav { "Remove from favourites (⌘D)" } else { "Add to favourites (⌘D): MIDI program changes pick favourites" }, BAR, p,
+            &keys(if fav { "Remove from favourites (⌘D)" } else { "Add to favourites (⌘D): MIDI program changes pick favourites" }), BAR, p,
             move |s: &mut State, _| { let k = s.current_favorite_key(); s.toggle_favorite(&k) }));
 
     let linked = s.linked_preset().map(|l| l.name.clone());
-    let save_help = match &linked { Some(n) => format!("Save the changes to “{n}” in My Presets (⌘S)"), None => "Save to My Presets (⌘S)".into() };
+    let save_help = keys(&match &linked { Some(n) => format!("Save the changes to “{n}” in My Presets (⌘S)"), None => "Save to My Presets (⌘S)".into() });
     let save = row().key("save-group").items_center()
         .child(button("save", "Save", if dirty { Kind::Accent } else { Kind::Plain }, p, |s: &mut State, _| s.save_preset())
             .help(save_help).h(BAR).px(16.0).corners([8.0, 0.0, 0.0, 8.0]))
         .child(button_icon("save-more", &icons::CHEVRON_DOWN, if dirty { Kind::Accent } else { Kind::Plain }, p, |_: &mut State, tx: &mut Tx| {
             let menu = PopupMenu::new()
-                .item(PopupItem::new("new", "Save as New Preset…").key_equivalent("cmd+shift+s".parse().unwrap()))
-                .item(PopupItem::new("export", "Export to File…").key_equivalent("cmd+e".parse().unwrap()))
+                .item(PopupItem::new("new", "Save as New Preset…").key_equivalent("mod+shift+s".parse().unwrap()))
+                .item(PopupItem::new("export", "Export to File…").key_equivalent("mod+e".parse().unwrap()))
                 .separator()
-                .item(PopupItem::new("open", "Open Preset File…").key_equivalent("cmd+o".parse().unwrap()))
+                .item(PopupItem::new("open", "Open Preset File…").key_equivalent("mod+o".parse().unwrap()))
                 .item(PopupItem::new("import", "Import into My Presets…"));
             tx.popup_menu(menu, "save-more", |s: &mut State, picked, tx| match picked.as_deref() {
                 Some("new") => s.ask_name(true),
@@ -149,12 +151,12 @@ fn header(s: &State, p: &Pal, inset: f32, window_w: f32) -> El {
     let can_undo = s.can_undo();
     let can_redo = s.can_redo();
     let monitor = monitor_button(s, p, compact);
-    let right = row().key("header-right").grow(1.0).items_center().justify_end().gap(if compact { 4.0 } else { 8.0 }).pl(12.0).pr(14.0)
-        .child(icon_button_at("undo", &icons::UNDO, "Undo (⌘Z)", BAR, p, |s: &mut State, _| s.undo()).disabled(!can_undo).opacity(if can_undo { 1.0 } else { 0.35 }))
-        .child(icon_button_at("redo", &icons::REDO, "Redo (⇧⌘Z)", BAR, p, |s: &mut State, _| s.redo()).disabled(!can_redo).opacity(if can_redo { 1.0 } else { 0.35 }))
+    let right = row().key("header-right").grow(1.0).items_center().justify_end().gap(if compact { 4.0 } else { 8.0 }).pl(12.0).pr(14.0 + trailing)
+        .child(icon_button_at("undo", &icons::UNDO, &keys("Undo (⌘Z)"), BAR, p, |s: &mut State, _| s.undo()).disabled(!can_undo).opacity(if can_undo { 1.0 } else { 0.35 }))
+        .child(icon_button_at("redo", &icons::REDO, &keys("Redo (⇧⌘Z)"), BAR, p, |s: &mut State, _| s.redo()).disabled(!can_redo).opacity(if can_redo { 1.0 } else { 0.35 }))
         .child(divider_v(p).h(22.0))
         .child(save)
-        .child(icon_button_at("settings", &icons::GEAR, "Audio, look, MIDI and tools (⌘,)", BAR, p, |s: &mut State, _| s.sheet = Some(Sheet::Settings(crate::studio::SettingsTab::Audio))))
+        .child(icon_button_at("settings", &icons::GEAR, &keys("Audio, look, MIDI and tools (⌘,)"), BAR, p, |s: &mut State, _| s.sheet = Some(Sheet::Settings(crate::studio::SettingsTab::Audio))))
         .child(monitor);
     row().key("header").w_full().h(HEADER).items_center().window_drag()
         .child(left)
@@ -178,7 +180,7 @@ fn preset_picker(s: &State, p: &Pal, compact: bool, width: f32) -> El {
         .fill(p.raised).border(1.0, p.line).cursor(rune::Cursor::Pointer)
         .hover(p.ink.alpha(0.04)).press(p.ink.alpha(0.08))
         .role("button").label(format!("Preset: {name}. Browse presets")).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
-        .help("Browse and load presets (⌘P). Step through them with ⌘← and ⌘→")
+        .help(keys("Browse and load presets (⌘P). Step through them with ⌘← and ⌘→"))
         .child(tile)
         .child(titles)
         .child(opens)
@@ -196,7 +198,7 @@ fn monitor_button(s: &State, p: &Pal, compact: bool) -> El {
     if on && !compact {
         b = b.child(text(format!("{:.1} ms", s.audio.latency_ms)).font(mono(12.5, 500.0)).color(p.ink2));
     }
-    b = b.help(if on { "Stop monitoring (⌘R)" } else { "Start monitoring: play through the chain (⌘R)" })
+    b = b.help(keys(if on { "Stop monitoring (⌘R)" } else { "Start monitoring: play through the chain (⌘R)" }))
         .on_press(|s: &mut State| s.toggle_monitor())
         .motion(rune::tok::motion::SNAPPY);
     b = if on { b.fill(p.on_fill().alpha(0.12)).border(1.0, p.on_fill().alpha(0.6)) } else { b.fill(p.raised).border(1.0, p.line) };

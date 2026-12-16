@@ -46,7 +46,7 @@ pub fn record_button(l: &Looper, size: f32, p: &Pal) -> El {
         _ => "Overdub",
     };
     row().key("loop-rec").size(size, size).radius(size / 2.0).center().cursor(Cursor::Pointer)
-        .role("button").label(label).focusable(true).help(format!("{label} (⌘Y)"))
+        .role("button").label(label).focusable(true).help(keys(&format!("{label} (⌘Y)")))
         .fill(if active { p.clip } else { p.raised }).border(2.0, p.clip)
         .child(el().size(size * 0.34, size * 0.34).radius(size * 0.17).fill(if active { Color::WHITE } else { p.clip }))
         .on_press(|s: &mut State| s.audio.loop_command(LoopCommand::Record))
@@ -70,7 +70,7 @@ pub fn strip(s: &State, p: &Pal) -> El {
             .child(text(format!("{} / {}", clock(l.position), clock(l.length))).font(mono(11.5, 600.0)).color(p.ink2)))
         .child(bar);
     let tools = row().gap(2.0).items_center()
-        .child(transport("loop-play", if playing { &icons::STOP } else { &icons::PLAY }, "Play / stop (⌘↩)", playing, !empty, p, LoopCommand::PlayStop))
+        .child(transport("loop-play", if playing { &icons::STOP } else { &icons::PLAY }, &keys("Play / stop (⌘↩)"), playing, !empty, p, LoopCommand::PlayStop))
         .child(transport("loop-undo", &icons::UNDO, "Undo the last layer", false, l.can_undo, p, LoopCommand::Undo))
         .child(transport("loop-redo", &icons::REDO, "Redo the layer", false, l.can_redo, p, LoopCommand::Redo))
         .child(transport("loop-reverse", &icons::REVERSE, "Reverse", l.reverse, !empty, p, LoopCommand::Reverse))

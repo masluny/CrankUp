@@ -358,3 +358,26 @@ fn the_tuner_reads_against_a_tuning_and_a_picked_string() {
     settle(&mut rt);
     assert!(rt.find("string-0").is_none(), "chromatic shows no strings");
 }
+
+#[test]
+fn shortcuts_read_as_each_system_writes_them_and_every_command_has_working_keys() {
+    use crate::ui::parts::keys_on;
+    use rune::KeyPlatform::{Mac, Windows};
+    assert_eq!(keys_on("Redo (⇧⌘Z)", Mac), "Redo (⇧⌘Z)");
+    assert_eq!(keys_on("Redo (⇧⌘Z)", Windows), "Redo (Ctrl+Shift+Z)");
+    assert_eq!(keys_on("Step with ⌘← and ⌘→", Windows), "Step with Ctrl+← and Ctrl+→");
+    assert_eq!(keys_on("Play / stop (⌘↩)", Windows), "Play / stop (Ctrl+Enter)");
+    assert_eq!(keys_on("Settings (⌘,)", Windows), "Settings (Ctrl+,)");
+    assert_eq!(keys_on("⌘1 … ⌘4", Windows), "Ctrl+1 … Ctrl+4");
+    // Every command's keys are a menu shortcut on macOS and a chord the window matches on Windows,
+    // with no two commands on the same keys.
+    let mut seen = Vec::new();
+    for (title, _, keys, _) in crate::COMMANDS {
+        let Some(k) = keys else { continue };
+        let _: rune::Shortcut = k.parse().unwrap_or_else(|_| panic!("{title}: {k} is not a menu shortcut"));
+        let chord: rune::Chord = k.parse().unwrap_or_else(|_| panic!("{title}: {k} is not a chord"));
+        assert!(!seen.iter().any(|c: &rune::Chord| c.same_keys(&chord, Windows)), "{title}: {k} is taken");
+        seen.push(chord);
+    }
+    assert!(seen.len() >= 25);
+}

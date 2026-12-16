@@ -73,7 +73,7 @@ fn audio(s: &State, p: &Pal) -> El {
     }
     col_ = col_
         .child(section("Input", p))
-        .child(line("Device", "The interface your guitar is plugged into.",
+        .child(line("Device", if cfg!(windows) { "The interface your guitar is plugged into: its ASIO driver." } else { "The interface your guitar is plugged into." },
             picker_button("in-device", input_name, p, |s: &mut State, tx: &mut Tx| {
                 let items: Vec<(String, String)> = s.audio.devices.iter().filter(|d| d.inputs > 0).map(|d| (d.uid.clone(), d.name.clone())).collect();
                 let current = s.audio.choice.input_uid.clone();
@@ -82,6 +82,12 @@ fn audio(s: &State, p: &Pal) -> El {
                     s.audio.choice.input_uid = uid.to_string();
                     let d = s.audio.devices.iter().find(|d| d.uid == uid).cloned();
                     s.audio.choice.input_channel = d.as_ref().map_or(0, |d| if d.inputs > 1 { guitar_channel(d) } else { 0 });
+                    // Windows plays one ASIO driver at a time: another driver's outputs follow the input.
+                    if uid.starts_with("asio:") && s.audio.choice.output_uid.starts_with("asio:") && s.audio.choice.output_uid != uid {
+                        s.audio.choice.output_uid = uid.to_string();
+                        s.audio.choice.output_pair = 0;
+                        s.audio.choice.output_name = d.as_ref().map(|d| d.name.clone());
+                    }
                     s.audio.choice.input_name = d.map(|d| d.name);
                     restart(s);
                 });
@@ -95,7 +101,7 @@ fn audio(s: &State, p: &Pal) -> El {
                 });
             }), p))
         .child(section("Output", p))
-        .child(line("Device", "Headphones or monitors: usually the same interface.",
+        .child(line("Device", if cfg!(windows) { "Headphones or monitors on the same interface, or any Windows output fed from it." } else { "Headphones or monitors: usually the same interface." },
             picker_button("out-device", output_name, p, |s: &mut State, tx: &mut Tx| {
                 let items: Vec<(String, String)> = s.audio.devices.iter().filter(|d| d.outputs > 0).map(|d| (d.uid.clone(), d.name.clone())).collect();
                 let current = s.audio.choice.output_uid.clone();
@@ -116,12 +122,32 @@ fn audio(s: &State, p: &Pal) -> El {
                 });
             }), p))
         .child(section("Latency", p))
-        .child(line("Buffer size", "Smaller is quicker to answer your playing and works the processor harder. 32 frames at 48 kHz is about 0.7 ms each way; the interface adds its own converters and safety buffers, shown on the rail while monitoring.",
+        .child(line("Buffer size", if cfg!(windows) {
+                "Smaller is quicker to answer your playing and works the processor harder. 32 frames at 48 kHz is about 0.7 ms each way. Many ASIO drivers take the size from their own control panel; the rail shows what plays while monitoring."
+            } else {
+                "Smaller is quicker to answer your playing and works the processor harder. 32 frames at 48 kHz is about 0.7 ms each way; the interface adds its own converters and safety buffers, shown on the rail while monitoring."
+            },
             segmented("buffer", &BUFFER_SIZES.map(|b| (b, b.to_string())), &a.choice.frames, p, |s: &mut State, b| { s.audio.choice.frames = b; restart(s); }).w(330.0), p))
-        .child(row().w_full().pt(16.0).gap(10.0)
-            .child(button("refresh", "Refresh Devices", Kind::Plain, p, |s: &mut State, _| s.audio.refresh_devices()))
-            .child(text(format!("{} devices", a.devices.len())).font(SMALL).color(p.ink3).self_center()));
+        .child(device_buttons(s, p));
     col_
+}
+
+/// Refresh, and on Windows the ASIO driver's own control panel.
+fn device_buttons(s: &State, p: &Pal) -> El {
+    let a = &s.audio;
+    #[allow(unused_mut)]
+    let mut buttons = row().w_full().pt(16.0).gap(10.0)
+        .child(button("refresh", "Refresh Devices", Kind::Plain, p, |s: &mut State, _| s.audio.refresh_devices()));
+    #[cfg(windows)]
+    {
+        let r = a.route();
+        if let Some(id) = r.input.as_ref().or(r.output.as_ref()).filter(|d| d.uid.starts_with("asio:")).map(|d| d.id) {
+            buttons = buttons.child(button("asio-panel", "ASIO Control Panel", Kind::Plain, p, move |s: &mut State, _| {
+                if let Err(e) = crate::host::panel(id) { s.notice = Some(e); }
+            }).help("The driver's own settings: buffer size, sample rate, clock"));
+        }
+    }
+    buttons.child(text(format!("{} devices", a.devices.len())).font(SMALL).color(p.ink3).self_center())
 }
 
 fn swatch(t: &'static ThemeInfo, chosen: bool, dark_paper: bool, p: &Pal) -> El {
@@ -231,7 +257,7 @@ fn stepper(key: &str, value: String, p: &Pal, down: impl Fn(&mut State) + 'stati
 fn tools(s: &State, p: &Pal) -> El {
     let a = &s.audio;
     let folder = a.recorder.folder.clone();
-    let shown = folder.to_string_lossy().replace(&std::env::var("HOME").unwrap_or_default(), "~");
+    let shown = if cfg!(windows) { folder.to_string_lossy().into_owned() } else { folder.to_string_lossy().replace(&crate::studio::home().to_string_lossy().into_owned(), "~") };
     col().w_full()
         .child(section("Scenes", p))
         .child(line("Scenes A–D", "Off: one plain preset in the window. Turning scenes off keeps the scene you are on, under the name of the preset it plays.",

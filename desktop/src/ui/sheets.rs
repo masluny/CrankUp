@@ -205,7 +205,7 @@ fn description_field(edit: &TextEdit, p: &Pal, focus: bool) -> El {
 fn name_prompt(s: &State, p: &Pal, save_as_new: bool) -> El {
     let name = s.name_edit.text.trim().to_string();
     let taken = s.library.named(&name).is_some();
-    let note = if name.is_empty() { "Give the preset a name.".to_string() } else if taken { format!("“{name}” is in My Presets already; saving replaces it.") } else { "It goes into My Presets, on this Mac.".to_string() };
+    let note = if name.is_empty() { "Give the preset a name.".to_string() } else if taken { format!("“{name}” is in My Presets already; saving replaces it.") } else { format!("It goes into My Presets, on this {}.", crate::studio::COMPUTER) };
     col().key("name").w_full().padding(26.0).gap(16.0)
         .child(title_bar(if save_as_new { "Save as New Preset" } else { "Save to My Presets" }, p))
         .child(name_field(&s.name_edit, p, |s: &mut State, _| { let n = s.name_edit.text.clone(); if !n.trim().is_empty() { s.store(&n) } }))
@@ -246,12 +246,12 @@ fn describe_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
 fn delete_prompt(s: &State, p: &Pal, path: std::path::PathBuf) -> El {
     let name = s.library.item(Some(&path)).map(|i| i.name.clone()).unwrap_or_default();
     col().key("delete").w_full().padding(26.0).gap(16.0)
-        .child(title_bar(&format!("Move “{name}” to the Trash?"), p))
-        .child(text("You can put it back from the Trash in Finder.").font(BODY).color(p.ink2))
+        .child(title_bar(&format!("Move “{name}” to the {}?", crate::studio::TRASH), p))
+        .child(text(if cfg!(windows) { "You can put it back from the Recycle Bin.".to_string() } else { "You can put it back from the Trash in Finder.".to_string() }).font(BODY).color(p.ink2))
         .child(footer(p)
             .child(el().grow(1.0))
             .child(button("delete-cancel", "Cancel", Kind::Plain, p, |s: &mut State, _| s.open_browser()))
-            .child(button("delete-ok", "Move to Trash", Kind::Danger, p, move |s: &mut State, _| s.delete(&path)).default_button()))
+            .child(button("delete-ok", &format!("Move to {}", crate::studio::TRASH), Kind::Danger, p, move |s: &mut State, _| s.delete(&path)).default_button()))
 }
 
 // MARK: Effect picker
@@ -331,7 +331,7 @@ fn shortcuts(p: &Pal) -> El {
     for (i, (keys, what)) in SHORTCUTS.iter().enumerate() {
         let mut line = row().w_full().h(32.0).px(12.0).items_center().g2(4.0)
             .child(text(what.to_string()).font(BODY).color(p.ink).grow(1.0))
-            .child(text(keys.to_string()).font(mono(12.0, 600.0)).color(p.accent));
+            .child(text(crate::ui::parts::keys(keys)).font(mono(12.0, 600.0)).color(p.accent));
         if i % 2 == 0 { line = line.fill(p.well.alpha(0.6)); }
         list = list.child(line);
     }

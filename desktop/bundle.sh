@@ -1,8 +1,7 @@
 #!/bin/bash
-# Builds "CrankUp Rune.app" (the Rune interface over the same engine) and its installer,
-# CrankUp-Rune-<version>-macOS.dmg, into ../dist.
-# It shares the Swift app's session, device choice and My Presets in
-# ~/Library/Application Support/CrankUp, but has its own bundle id, so both can be installed.
+# Builds CrankUp.app (CrankUp 3, drawn with Rune) and its installer, CrankUp-<version>-macOS.dmg,
+# into ../dist. It replaces the Swift app of 2.x in Applications and keeps its session, device
+# choice and My Presets in ~/Library/Application Support/CrankUp; it has a bundle id of its own.
 # Usage: desktop/bundle.sh [version] [build-number]
 # UNIVERSAL=1 builds for Apple Silicon and Intel in one binary (needs both Rust targets).
 set -euo pipefail
@@ -23,7 +22,7 @@ else
   BIN=target/release/CrankUp
 fi
 
-APP="$DIST/CrankUp Rune.app"
+APP="$DIST/CrankUp.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/CrankUp"
@@ -40,8 +39,8 @@ echo "Built $APP"
 STAGE="$(mktemp -d)"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-DMG="$DIST/CrankUp-Rune-$VERSION-macOS.dmg"
+DMG="$DIST/CrankUp-$VERSION-macOS.dmg"
 rm -f "$DMG"
-hdiutil create -volname "CrankUp Rune $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
+hdiutil create -volname "CrankUp $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
 rm -rf "$STAGE"
 echo "Built $DMG"

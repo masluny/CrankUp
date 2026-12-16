@@ -205,9 +205,9 @@ fn preset_menu(s: &State, path: PathBuf, at: impl Into<PopupAnchor>, tx: &mut Tx
         .item(PopupItem::new("duplicate", "Duplicate"))
         .separator()
         .item(PopupItem::new("export", "Export to File…"))
-        .item(PopupItem::new("reveal", "Show in Finder"))
+        .item(PopupItem::new("reveal", format!("Show in {}", crate::studio::FILE_BROWSER)))
         .separator()
-        .item(PopupItem::new("delete", "Move to Trash…"));
+        .item(PopupItem::new("delete", format!("Move to {}…", crate::studio::TRASH)));
     tx.popup_menu(menu, at, move |s: &mut State, picked, tx| match picked.as_deref() {
         Some("rename") => {
             s.name_edit = rune::TextEdit::new(name.clone());
@@ -306,7 +306,7 @@ pub fn sheet(s: &State, p: &Pal, grid_w: f32) -> El {
         col().w_full().py(60.0).gap(10.0).items_center()
             .child(text(match &s.browser.source {
                 Source::Favorites if !filtering => "No favourites yet. Star a preset to keep it here; MIDI program changes pick favourites in order.",
-                Source::Mine if !filtering => "No presets of your own yet. Save one with ⌘S, or import .crankup files.",
+                Source::Mine if !filtering => if cfg!(target_os = "macos") { "No presets of your own yet. Save one with ⌘S, or import .crankup files." } else { "No presets of your own yet. Save one with Ctrl+S, or import .crankup files." },
                 _ => "No preset matches the filters.",
             }).font(BODY).color(p.ink2).wrap().max_w(420.0))
             .child(if filtering { button("clear-filters", "Clear Filters", Kind::Plain, p, |s: &mut State, _| { s.browser.kinds.clear(); s.browser.query = rune::TextEdit::new(""); }) } else { el() })

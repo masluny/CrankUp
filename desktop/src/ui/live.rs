@@ -14,15 +14,16 @@ use crate::ui::looper::{record_button, state_colour, state_text};
 use crate::ui::parts::*;
 use crate::ui::stage::trim_float;
 
-pub fn view(s: &State, p: &Pal) -> El {
+/// `trailing`: room at the right end of the top bar for Windows' window buttons.
+pub fn view(s: &State, p: &Pal, trailing: f32) -> El {
     // The tuner's reading in the chosen tuning: the string's note and how far from it.
     let tuner = if let Some(r) = s.audio.tuner_reading() {
         text(minus(format!("{}{} {:+.0}¢", r.name, r.octave, r.cents))).font(mono(17.0, 700.0)).color(if r.cents.abs() < 2.0 { p.on_fill() } else { p.ink2 })
     } else {
         el()
     };
-    let top = row().key("live-top").w_full().h(64.0).items_center().px(24.0).gap(14.0).window_drag()
-        .child(el().w(64.0))
+    let top = row().key("live-top").w_full().h(64.0).items_center().pl(24.0).pr(24.0 + trailing).gap(14.0).window_drag()
+        .child(el().w(if cfg!(target_os = "macos") { 64.0 } else { 0.0 }))
         .child(row().px(8.0).h(22.0).gap(6.0).center().g2(4.0).border(1.0, p.clip)
             .child(el().size(7.0, 7.0).radius(3.5).fill(p.clip))
             .child(text("LIVE").font(mono(11.0, 700.0).tracking(1.5)).color(p.ink)))
@@ -30,7 +31,7 @@ pub fn view(s: &State, p: &Pal) -> El {
         .child(el().grow(1.0))
         .child(tuner)
         .child(button_with("live-tuner", &icons::TUNER, "Tuner", Kind::Plain, p, |s: &mut State, _| s.toggle_tuner()))
-        .child(button("live-exit", "Exit Live", Kind::Ink, p, |s: &mut State, _| s.live = false).help("Leave Live mode (Esc, ⌘L)"));
+        .child(button("live-exit", "Exit Live", Kind::Ink, p, |s: &mut State, _| s.live = false).help(keys("Leave Live mode (Esc, ⌘L)")));
 
     let name = col().key("live-name").w_full().items_center().gap(6.0)
         .child(caps(&s.origin(), p.ink3))
@@ -48,7 +49,7 @@ pub fn view(s: &State, p: &Pal) -> El {
             .child(row().w_full().items_center().gap(12.0)
                 .child(el().size(12.0, 12.0).g2(3.0).fill(if on { p.on_fill() } else { p.well }).border(1.0, if on { p.on_fill() } else { p.line }))
                 .child(el().grow(1.0))
-                .child(text(format!("⌘{}", i + 1)).font(mono(12.0, 500.0)).color(p.ink3)))
+                .child(text(keys(&format!("⌘{}", i + 1))).font(mono(12.0, 500.0)).color(p.ink3)))
             .child(text(SCENES[i]).font(mono(64.0, 600.0)).color(if on { p.ink } else { p.ink2 }))
             .child(text(if s.rig.separate { s.rig.sound_name(i) } else if on { "Playing".into() } else { String::new() }).font(TextStyle::new(14.0, 500.0))
                 .color(p.ink3).truncate().w_full())

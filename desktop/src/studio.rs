@@ -131,9 +131,29 @@ pub struct State {
 
 pub const DENIED: &str = "CrankUp has no access to audio input. Allow it in System Settings → Privacy & Security → Microphone.";
 
+/// The user's home folder.
+pub fn home() -> PathBuf {
+    let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    std::env::var_os(var).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."))
+}
+
+/// Where CrankUp keeps the session, settings and My Presets: the Swift app's folder on macOS, the
+/// WPF app's on Windows (%LOCALAPPDATA%\CrankUp), so an upgrade finds them.
 pub fn support() -> PathBuf {
-    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
-    home.join("Library").join("Application Support").join("CrankUp")
+    if cfg!(windows) {
+        let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|| home().join("AppData").join("Local"));
+        return local.join("CrankUp");
+    }
+    home().join("Library").join("Application Support").join("CrankUp")
+}
+
+/// Windows: CrankUp was Copperline until 2.3. With no CrankUp folder yet, the first start takes
+/// the Copperline session from beside it, as CrankUp 2.x for Windows did.
+fn from_copperline(data: &Path) {
+    let Some(parent) = data.parent() else { return };
+    let old = parent.join("Copperline").join("session.copper");
+    if !cfg!(windows) || data.exists() || !old.is_file() { return; }
+    if std::fs::create_dir_all(data).is_ok() { let _ = std::fs::copy(&old, data.join("session.crankup")); }
 }
 
 /// Meter position 0…1 for a level in dB, −60 dB at the bottom.
@@ -216,6 +236,7 @@ impl State {
     pub fn restore(folder: Option<PathBuf>) -> State {
         let custom = folder.is_some();
         let data = folder.unwrap_or_else(support);
+        if !custom { from_copperline(&data); }
         let settings = Settings::load(&data, !custom);
         let mut rig = Rig::read(&data.join("session.crankup")).unwrap_or_else(|_| Rig::factory(0));
         if !settings.scenes_enabled { rig.flatten(); }
@@ -1033,10 +1054,21 @@ impl State {
     }
 }
 
-/// Reveals a file or folder in Finder.
+/// Reveals a file or folder in Finder, or File Explorer on Windows.
 pub fn reveal(path: &Path) {
-    let _ = std::process::Command::new("/usr/bin/open").arg("-R").arg(path).spawn();
+    if cfg!(windows) {
+        let mut select = std::ffi::OsString::from("/select,");
+        select.push(path.as_os_str());
+        let _ = std::process::Command::new("explorer.exe").arg(select).spawn();
+    } else {
+        let _ = std::process::Command::new("/usr/bin/open").arg("-R").arg(path).spawn();
+    }
 }
+
+/// The system's file browser, and its bin, as the interface names them.
+pub const FILE_BROWSER: &str = if cfg!(windows) { "File Explorer" } else { "Finder" };
+pub const TRASH: &str = if cfg!(windows) { "Recycle Bin" } else { "Trash" };
+pub const COMPUTER: &str = if cfg!(windows) { "PC" } else { "Mac" };
 
 pub fn dial_target(kind: usize, index: usize) -> Target { Target::Dial { kind, index } }
 

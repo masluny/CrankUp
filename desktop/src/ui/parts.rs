@@ -31,6 +31,49 @@ impl G2 for El {
 /// A label in spaced capitals.
 pub fn caps(t: &str, c: Color) -> El { text(t.to_uppercase()).font(CAPS).color(c) }
 
+/// `text` with its shortcuts ("⇧⌘Z", "⌘←") as this platform writes them: as they are on macOS,
+/// "Ctrl+Shift+Z" and "Ctrl+←" on Windows.
+pub fn keys(text: &str) -> String { keys_on(text, rune::KeyPlatform::current()) }
+
+pub fn keys_on(text: &str, platform: rune::KeyPlatform) -> String {
+    if platform == rune::KeyPlatform::Mac { return text.to_string(); }
+    const MODS: &str = "⌃⌥⇧⌘";
+    let mut out = String::new();
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if !MODS.contains(c) {
+            out.push(c);
+            continue;
+        }
+        let mut held = vec![c];
+        while let Some(&m) = chars.peek()
+            && MODS.contains(m)
+        {
+            held.push(m);
+            chars.next();
+        }
+        let Some(key) = chars.next() else { break };
+        let name = match key {
+            '↩' => "enter".to_string(),
+            '←' => "left".to_string(),
+            '→' => "right".to_string(),
+            ',' => "comma".to_string(),
+            '/' => "slash".to_string(),
+            k => k.to_lowercase().to_string(),
+        };
+        let mut spec: Vec<&str> = held.iter().map(|m| match m { '⌘' => "mod", '⇧' => "shift", '⌥' => "alt", _ => "ctrl" }).collect();
+        spec.push(&name);
+        match spec.join("+").parse::<rune::Chord>() {
+            Ok(chord) => out.push_str(&chord.label_on(platform)),
+            Err(_) => {
+                out.extend(held);
+                out.push(key);
+            }
+        }
+    }
+    out
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     /// The one main action of a sheet: filled with the accent.

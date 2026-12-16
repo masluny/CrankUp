@@ -4,6 +4,8 @@
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::Arc;
 
+/// Off macOS nothing asks, so only `Authorized` is made there.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub enum Status {
     Authorized,
     NotDetermined,

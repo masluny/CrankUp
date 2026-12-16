@@ -1,6 +1,7 @@
-//! The CoreAudio host and engine (macos/Sources/CrankHost), through its C interface. Every call is
-//! made from the UI thread; audio runs on CoreAudio's I/O thread. Off macOS the calls do nothing,
-//! so the interface still builds and renders headlessly.
+//! The audio host and engine through their C interface (crank_host.h): CoreAudio on macOS
+//! (macos/Sources/CrankHost), ASIO with Windows outputs on Windows (windows/src/rune_host.cpp).
+//! Every call is made from the UI thread; audio runs on the device's I/O thread. Elsewhere the
+//! calls do nothing, so the interface still builds and renders headlessly.
 
 #![allow(dead_code)]
 
@@ -58,7 +59,7 @@ pub struct LooperRaw {
     pub rate: f64,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 unsafe extern "C" {
     fn crank_devices(out: *mut RawDevice, capacity: i32) -> i32;
     fn crank_default_device(input: i32) -> u32;
@@ -78,6 +79,8 @@ unsafe extern "C" {
     fn crank_tuner(clarity: *mut f32) -> f32;
     fn crank_capture(on: i32);
     fn crank_capture_read(dest: *mut f32, max_frames: i32, dropped: *mut i32) -> i32;
+    #[cfg(target_os = "windows")]
+    fn crank_panel(device: u32) -> i32;
 }
 
 /// One audio device as CoreAudio lists it.
@@ -96,7 +99,7 @@ fn string(raw: &[c_char]) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 mod imp {
     use super::*;
 
@@ -154,14 +157,19 @@ mod imp {
     pub fn capture_read(dest: &mut [f32], dropped: &mut i32) -> i32 {
         unsafe { crank_capture_read(dest.as_mut_ptr(), (dest.len() / 3) as i32, dropped) }
     }
+    /// Opens an ASIO driver's own control panel, where most drivers set their buffer size.
+    #[cfg(target_os = "windows")]
+    pub fn panel(device: u32) -> Result<(), String> {
+        if unsafe { crank_panel(device) } == 1 { Ok(()) } else { Err(error()) }
+    }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 mod imp {
     use super::*;
     pub fn devices() -> Vec<Device> { Vec::new() }
     pub fn default_device(_: bool) -> u32 { 0 }
-    pub fn start(_: u32, _: i32, _: u32, _: i32, _: i32) -> Result<(), String> { Err("Audio runs on macOS only in this build.".into()) }
+    pub fn start(_: u32, _: i32, _: u32, _: i32, _: i32) -> Result<(), String> { Err("Audio runs on macOS and Windows only.".into()) }
     pub fn stop() {}
     pub fn graph(_: &[Spec], _: f32, _: f32, _: bool) -> Result<(), String> { Ok(()) }
     pub fn impulse(_: i32, _: Option<(&[f32], i32)>) {}

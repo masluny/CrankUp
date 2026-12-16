@@ -78,6 +78,7 @@ impl Settings {
 
 /// The Swift app's settings, read from `defaults export io.github.masluny.crankup -` (a plist).
 fn swift_defaults() -> Option<Settings> {
+    if !cfg!(target_os = "macos") { return None; }
     let out = std::process::Command::new("/usr/bin/defaults").args(["export", "io.github.masluny.crankup", "-"]).output().ok()?;
     if !out.status.success() { return None; }
     let xml = String::from_utf8(out.stdout).ok()?;
