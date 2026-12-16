@@ -134,7 +134,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <aside id="lab">
   <div class="sec">
     <h1>Design lab</h1>
-    <div class="sub">CrankUp · main screen · 62 themes · 100 typefaces · effect logo styles</div>
+    <div class="sub">CrankUp · main screen · 92 themes · 100 typefaces · effect logo styles</div>
     <div class="sub" id="note" style="margin-top:4px;color:var(--clip)" hidden></div>
   </div>
   <div class="sec">
@@ -299,6 +299,8 @@ const CAPS = (s,col="ink3",size=10,tr=.9) => T(s.toUpperCase(),size,600,col,tr);
 const KINDS = {
   dark:  {name:"Dark",   light:false, bg:.165, panel:.2,  raised:.245, well:.23, line:.285, ink:.94, ink2:.76, ink3:.56, disc:.265, edge:.37, knob:.95, acc:.75, soft:.28, desk:.11},
   dim:   {name:"Medium", light:false, bg:.295, panel:.335,raised:.38,  well:.25, line:.265, ink:.95, ink2:.80, ink3:.63, disc:.36,  edge:.47, knob:.93, acc:.77, soft:.37, desk:.21},
+  slate: {name:"Medium", light:false, bg:.37,  panel:.41, raised:.46,  well:.32, line:.335, ink:.96, ink2:.84, ink3:.69, disc:.44,  edge:.55, knob:.95, acc:.81, soft:.46, desk:.27},
+  pewter:{name:"Medium", light:true,  bg:.70,  panel:.755,raised:.82,  well:.66, line:.615, ink:.16, ink2:.31, ink3:.44, disc:.78,  edge:.60, knob:.93, acc:.42, soft:.74, desk:.60},
   grey:  {name:"Medium", light:true,  bg:.80,  panel:.855,raised:.915, well:.76, line:.715, ink:.2,  ink2:.38, ink3:.52, disc:.87,  edge:.69, knob:.97, acc:.47, soft:.83, desk:.70},
   light: {name:"Light",  light:true,  bg:.935, panel:.97, raised:1,    well:.905,line:.865, ink:.21, ink2:.44, ink3:.63, disc:.97,  edge:.84, knob:1,   acc:.52, soft:.92, desk:.86},
 };
@@ -317,9 +319,21 @@ const NEW_THEMES = [
   ["Dusk Amber","dim",260,.03,70,.15,165,.11], ["Clay Teal","dim",40,.03,190,.11,75,.14], ["Moss Coral","dim",130,.03,30,.15,95,.13],
   ["Slate Rose","dim",250,.02,0,.14,200,.1], ["Plum Sky","dim",320,.035,230,.12,85,.13], ["Graphite Lime","dim",0,0,125,.16,50,.15],
   ["Harbor Gold","dim",215,.035,90,.14,160,.11], ["Umber Mint","dim",60,.025,165,.12,300,.12],
+  ["Twilight Brass","dim",270,.035,80,.14,175,.11], ["Rust Sky","dim",45,.035,225,.12,85,.13], ["Juniper Peach","dim",170,.03,50,.12,300,.12],
+  ["Ink Lime","dim",255,.015,125,.15,60,.14], ["Mulberry Mint","dim",340,.035,165,.12,85,.13], ["Cedar Blue","dim",65,.03,245,.13,150,.12],
+  ["Tide Orange","dim",205,.04,55,.16,180,.1,90,.08], ["Smoky Violet","dim",0,0,295,.14,160,.12],
+  ["Slate Honey","slate",245,.03,85,.14,190,.1], ["Lichen Coral","slate",125,.025,40,.15,230,.12], ["Bluestone Lime","slate",235,.035,130,.15,55,.15],
+  ["Mauve Teal","slate",330,.03,190,.11,85,.13], ["Iron Mint","slate",0,0,165,.12,300,.12], ["Driftwood Sky","slate",60,.025,230,.12,145,.13],
+  ["Storm Lilac","slate",225,.025,300,.13,85,.14,85,.1],
+  ["Pewter Cobalt","pewter",250,.012,260,.16,60,.15], ["Putty Teal","pewter",75,.025,195,.12,300,.14], ["Fern Plum","pewter",125,.025,330,.15,85,.14],
+  ["Wet Sand","pewter",70,.03,245,.15,165,.12], ["Dove Orange","pewter",280,.015,50,.16,190,.11], ["Flint Green","pewter",0,0,150,.14,260,.14],
+  ["Rose Dust","pewter",15,.025,200,.12,135,.14],
   ["Stone Navy","grey",80,.015,255,.15,50,.16], ["Fog Coral","grey",220,.02,45,.15,190,.11], ["Sage Plum","grey",140,.03,330,.14,85,.14],
   ["Clay Blue","grey",50,.03,245,.14,165,.11], ["Pewter Lime","grey",0,0,135,.16,300,.14], ["Dune Teal","grey",85,.035,195,.11,60,.15],
   ["Mist Orange","grey",250,.02,50,.16,145,.13], ["Heather Gold","grey",300,.025,75,.14,200,.1],
+  ["Silt Indigo","grey",95,.02,275,.16,165,.11], ["Rain Amber","grey",230,.025,70,.15,300,.13], ["Mushroom Teal","grey",55,.025,190,.11,85,.14],
+  ["Celadon Rust","grey",155,.03,40,.15,255,.14], ["Overcast Magenta","grey",240,.012,345,.16,165,.12], ["Gravel Blue","grey",0,0,245,.15,125,.15],
+  ["Thistle Green","grey",310,.025,150,.13,75,.14], ["Harbor Fog","grey",210,.03,50,.15,230,.13,230,.1],
   ["Cream Navy","light",85,.03,260,.15,40,.16], ["Sky Coral","light",235,.025,40,.15,185,.11], ["Blush Teal","light",15,.025,195,.11,335,.15],
   ["Mint Plum","light",160,.025,330,.15,75,.15], ["Lavender Amber","light",295,.025,65,.15,260,.15], ["Sand Blue","light",75,.035,250,.15,165,.12],
   ["Ice Red","light",220,.02,25,.18,230,.14,230,.1], ["Paper Forest","light",95,.02,150,.12,40,.15], ["Peach Indigo","light",50,.03,275,.16,165,.11],
@@ -369,10 +383,10 @@ function applyTheme(t){
   st.setProperty("--glyph-mix", t.light?"45%":"0%"); st.setProperty("--edge-mix", t.light?"35%":"0%");
   st.setProperty("--shadow", t.light?"0 30px 80px rgba(28,27,25,.18),0 2px 8px rgba(28,27,25,.08)":"0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)");
 }
-const kindName = t => t.own ? (t.name==="Paper"?"the app's light":"the app's dark") : KINDS[t.kind].name.toLowerCase()+(t.kind==="dim"?" · dark":t.kind==="grey"?" · light":"");
+const kindName = t => t.own ? (t.name==="Paper"?"the app's light":"the app's dark") : KINDS[t.kind].name.toLowerCase()+(t.kind==="dim"||t.kind==="slate"?" · dark":t.kind==="grey"||t.kind==="pewter"?" · light":"");
 function themeGrid(){
   const groups=[["App",THEMES.filter(t=>t.own)],["Dark",THEMES.filter(t=>!t.own&&t.kind==="dark")],
-    ["Medium",THEMES.filter(t=>!t.own&&(t.kind==="dim"||t.kind==="grey"))],["Light",THEMES.filter(t=>!t.own&&t.kind==="light")]];
+    ["Medium",THEMES.filter(t=>!t.own&&["dim","slate","pewter","grey"].includes(t.kind))],["Light",THEMES.filter(t=>!t.own&&t.kind==="light")]];
   $("themes").innerHTML=groups.map(([g,ts])=>`<div class="tgrp"><span class="lbl">${g} ${g==="App"?"":ts.length}</span><div class="sw">${ts.map(t=>
     `<button class="swb g2 ${t.id===S.theme?"on":""} ${S.kept.includes(t.id)?"kept":""}" data-t="${t.id}" title="${t.name}" style="background:${t.panel}">
       <b style="background:${t.ink}"></b><i style="background:linear-gradient(90deg,${t.accent} 50%,${t.accent2} 50%)"></i></button>`).join("")}</div></div>`).join("");
