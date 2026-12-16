@@ -381,3 +381,12 @@ fn shortcuts_read_as_each_system_writes_them_and_every_command_has_working_keys(
     }
     assert!(seen.len() >= 25);
 }
+
+#[test]
+fn a_preset_opened_from_explorer_arrives_as_a_file_link() {
+    use std::path::PathBuf;
+    assert_eq!(crate::preset_link("file:///C:\\Users\\kc\\My Presets\\Lead Tone.crankup"), Some(PathBuf::from("C:\\Users\\kc\\My Presets\\Lead Tone.crankup")));
+    assert_eq!(crate::preset_link("file:///D:\\old\\x.COPPER"), Some(PathBuf::from("D:\\old\\x.COPPER")));
+    assert_eq!(crate::preset_link("file:///C:\\notes.txt"), None);
+    assert_eq!(crate::preset_link("https://example.com/x.crankup"), None);
+}

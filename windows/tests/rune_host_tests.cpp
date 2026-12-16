@@ -78,9 +78,12 @@ int main() {
         check(std::abs(hz - 110) < 2 && clarity > .7f, "the tuner reads 110 Hz, got " + std::to_string(hz));
 
         // Mute, the looper and recording.
+        // Mute fades out over a few milliseconds, then holds silence.
         crank_mute(1);
+        for (int b = 0; b < 40; ++b) block(b % 2, .2f, true);
         check(block(0, .2f, true) && block(1, .2f, true), "muted while tuning");
         crank_mute(0);
+        for (int b = 0; b < 40; ++b) block(b % 2, 0);
         crank_looper(1);
         for (int b = 0; b < 40; ++b) block(b % 2, .1f);
         CrankLooper loop{};

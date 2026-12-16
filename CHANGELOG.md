@@ -2,9 +2,18 @@
 
 Versions up to 2.2.0 were released as Copperline.
 
-## CrankUp Rune (branch `pro-rune`)
+## 3.0.0
 
-3.0 with a completely new interface, drawn with Rune (Rust, GPU), in `desktop/`. Same engine, CoreAudio host, catalogue, presets and My Presets as the macOS app; every feature of 3.0 is there.
+One app on Windows and macOS. CrankUp 3.0 has a completely new interface, written in Rust with Rune (a GPU UI framework), in `desktop/`, over the same engine, catalogue, presets and My Presets as before. It replaces the WPF app on Windows and the SwiftUI app on macOS, which stay in the repository but are no longer released.
+
+**Windows**
+- Everything the macOS app had now runs on Windows: scenes, undo and redo, tempo with tap and metronome, the tuner, the looper, WAV recording, Live mode, MIDI Learn and the themes.
+- A new ASIO host (`windows/src/rune_host.cpp`) runs the engine in the ASIO callback, as before. Every installed ASIO driver is listed; drivers are opened on a thread of their own, so any driver works. The output can be the interface or any Windows output (through WASAPI). **ASIO Control Panel** in Settings opens the driver's own settings.
+- Shortcuts use Ctrl and read as Windows writes them; the window draws its title bar in the header, with the window buttons at its right end.
+- The installer replaces CrankUp 2.x and Copperline in place. A preset opened from Explorer while CrankUp runs loads into the open window.
+- The session and My Presets stay in `%LOCALAPPDATA%\CrankUp`; a Copperline session is brought over on the first start.
+
+**The new interface**
 - The **signal chain** is one line from the input jack through every effect to the output, as a signal-flow diagram, with the meters, trim and master at its ends; drag effects along it.
 - The selected effect is a **device panel**: its logo and name, a graph of what it does drawn from its settings (transfer curve for gates, compressors and drives, response for EQs and filters, echoes, reverb decay, LFO, scale and voices for pitch effects), and its plug-in style dials at one size, with no description text.
 - Effect logos are line glyphs in their category's colour with nothing behind them, grey while bypassed.
@@ -24,11 +33,9 @@ Versions up to 2.2.0 were released as Copperline.
 - Sheets have a plain title, with no coloured label over it, and the settings' groups are headed in plain text.
 - `--selftest`, headless scenes of every screen, and interface tests that press and drag on the real view.
 
-## 3.0.0
+The effects and tools of 3.0, first made for the 2.x apps, the biggest update since 2.0:
 
-The biggest update since 2.0. New effects come to both apps; the player tools, scenes, MIDI and themes are in the macOS app.
-
-**New effects (Windows and macOS)**
+**New effects**
 - **Tube Amp** with seven voicings: Clean, Chime, Crunch, Drive, Lead, Modern and Metal. Up to three oversampled triode stages with anti-aliased clipping, a bass, middle, treble and presence stack and a power stage that sags. Every voicing is level matched across its Gain range.
 - **Cabinet:** five built-in speakers and three microphones, all at the same loudness. Old presets keep the 2.x cabinet.
 - **Parametric EQ**, **Graphic EQ** and **Studio Compressor** (soft knee, attack, release, parallel mix).
@@ -38,7 +45,7 @@ The biggest update since 2.0. New effects come to both apps; the player tools, s
 - Effects can have up to eight controls (two rows of knobs; sliders for the Graphic EQ).
 - **Ten new factory tones** in a **Studio & Stage** bank, so every new effect is in at least one preset: Surf Spring, Twelve-String Jangle, Steel Swells, Rotary Chords, Lo-Fi Sampler, Hot-Rodded Crunch, Modern Chug, Parked Wah Lead, Upper Octave Fuzz, Bowed Horizon. Each was level matched and compared, band by band, with the factory tones of its style.
 
-**macOS**
+**Player tools, scenes, MIDI and themes** (now on Windows too)
 - **41 numbered themes:** Paper (light or dark); Dark and Light, each with classic one-accent themes and then dual themes that keep two colours apart (Session follows the grey-and-orange look of a popular DAW); and four dark and four light vivid themes with gradients on the knobs, switches and signal chain. Dark: Studio, Session, Tube Amber, Carbon, Deep Ocean, Graphite Amber, Graphite Cyan and Grey Green; dual Teal & Coral, Amber & Sky, Lime & Violet, Gold & Rose, Mint & Orange, Ice & Gold, Magenta & Teal, Orange & Blue, Yellow & Purple, Coral & Mint, Sky & Lime and Red & Cyan. Light: Arctic, Ivory Teal, Ivory Red, Cloud Green, Frost Indigo, Blush Plum, Blush Teal and Spearmint Pink; dual Blue & Orange, Cobalt & Gold, Fuchsia & Teal and Orange & Teal. Vivid: Aurora, Ember, Glacier and Bubblegum (dark); Peach, Mint Leaf, Coral Reef and Lagoon (light). The number of each theme shows in Settings and in View → Theme.
 - **Scenes A to D** in every preset, switched with ⌘1 to ⌘4: versions of one preset that switch without a gap, or, chosen per preset, a preset of its own in each scene. Loading a preset then fills only the current scene. Scenes can be turned off; the window then holds one plain preset, named after what it plays.
 - **Undo and redo** for every change.

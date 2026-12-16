@@ -217,7 +217,7 @@ jobs:
           $classes = 'HKCU:\Software\Classes'
           foreach ($ext in '.crankup','.copper') { if ((Get-Item "$classes\$ext").GetValue('') -ne 'CrankUp.Preset') { throw "$ext is not registered" } }
           $open = (Get-Item "$classes\CrankUp.Preset\shell\open\command").GetValue('')
-          if ($open -ne "`"$dir\CrankUp.exe`" `"%1`"") { throw "Unexpected open command: $open" }
+          if ($open -ne "`"$dir\CrankUp.exe`" `"file:///%1`"") { throw "Unexpected open command: $open" }
           if ((Get-Item "$classes\CrankUp.Preset\DefaultIcon").GetValue('') -ne (Join-Path $dir 'Preset.ico')) { throw 'The preset icon is not registered.' }
           # The installed program runs on its own: no runtime to install, catalogue and presets intact.
           $run = Start-Process (Join-Path $dir 'CrankUp.exe') -ArgumentList '--selftest' -Wait -PassThru -NoNewWindow -RedirectStandardOutput "$env:RUNNER_TEMP\installed.txt"

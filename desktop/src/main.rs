@@ -66,6 +66,18 @@ fn on_key(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
     false
 }
 
+/// Windows opens a preset from Explorer as `CrankUp.exe "file:///C:\…\x.crankup"` (the
+/// installer's command), a link, so a launch while CrankUp runs hands it to this window instead
+/// of starting a second copy that would want the ASIO driver too.
+fn open_link(s: &mut State, link: &str, _: &mut Tx) {
+    if let Some(path) = preset_link(link) { s.open_whole(&path); }
+}
+
+fn preset_link(link: &str) -> Option<PathBuf> {
+    let path = PathBuf::from(link.strip_prefix("file:///")?);
+    path.extension().is_some_and(|e| e.eq_ignore_ascii_case("crankup") || e.eq_ignore_ascii_case("copper")).then_some(path)
+}
+
 fn quit(s: &mut State, _: &mut Tx) {
     s.audio.stop();
     s.persist();
@@ -334,9 +346,12 @@ fn main() {
             i += 2;
             continue;
         }
-        if extra[i].ends_with(".crankup") || extra[i].ends_with(".copper") { file = Some(PathBuf::from(&extra[i])); }
+        // A plain path; a file:/// link comes through `open_link`.
+        if !extra[i].starts_with("file:///") && (extra[i].ends_with(".crankup") || extra[i].ends_with(".copper")) { file = Some(PathBuf::from(&extra[i])); }
         i += 1;
     }
+    // One CrankUp at a time on Windows: a second launch brings this one forward, with its preset.
+    if !headless() && !rune::single_instance("io.github.masluny.crankup") { return; }
     let spec = AppSpec::<State> {
         min_size: Some((1120.0, 740.0)),
         // Text in Nunito (bundled, SIL Open Font License: assets/fonts/Nunito-OFL.txt); numbers
@@ -350,7 +365,7 @@ fn main() {
         ..AppSpec::new("CrankUp", if headless() { (1360.0, 860.0) } else { rune_mac::saved_size("CrankUp").unwrap_or((1360.0, 860.0)) }, State::fresh, ui::view)
     };
     let chrome = rune::Chrome { full_size_content: true, traffic_lights: Some((20.0, 24.0)), drag_regions: true };
-    let mut app = rune::App::new(spec).chrome(chrome).on_close(quit).on_quit(quit);
+    let mut app = rune::App::new(spec).chrome(chrome).on_close(quit).on_quit(quit).on_open_url(open_link);
     // Windows: no native title bar. The header is the title bar, and Rune draws the window's
     // three buttons at its right end (the header leaves them room).
     if cfg!(windows) { app = app.titlebar(rune::Titlebar::new(ui::HEADER)); }

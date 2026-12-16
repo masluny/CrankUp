@@ -1,16 +1,16 @@
-# CrankUp Rune
+# CrankUp 3.0
 
-CrankUp 3.0 with a new interface drawn with [Rune](https://github.com/anomalyco/rune), the GPU
-UI framework in Rust. The sound is the macOS app's: the same C++ engine (`../engine`), the
-same CoreAudio host (`../macos/Sources/CrankHost`, built by `build.rs`), the same catalogue
-(`../shared/catalog.xml`, compiled in) and the same `.crankup` preset format. Only the
-interface is new. It runs on macOS and is not released yet: build it from this branch, or
-take the installer GitHub Actions builds on every push to it (below). Text is set in
-[Nunito](https://github.com/googlefonts/nunito), bundled under the SIL Open Font License
-(`assets/fonts`); numbers in the system's monospaced font, SF Mono.
+CrankUp for Windows and macOS, with its interface drawn with [Rune](https://github.com/anomalyco/rune),
+the GPU UI framework in Rust. The sound is the 2.x apps': the same C++ engine (`../engine`),
+the same catalogue (`../shared/catalog.xml`, compiled in) and the same `.crankup` preset
+format. `build.rs` builds the audio host: on macOS the CoreAudio host of the Swift app
+(`../macos/Sources/CrankHost`), on Windows an ASIO host with Windows outputs through WASAPI
+(`../windows/src/rune_host.cpp`). Text is set in [Nunito](https://github.com/googlefonts/nunito),
+bundled under the SIL Open Font License (`assets/fonts`); numbers in the system's monospaced
+font, SF Mono on macOS and Consolas on Windows.
 
 <p align="center">
-  <img src="../docs/rune/main-dark.png" alt="CrankUp Rune, dark: the chain on the left, the Tube Amp's clipping curve and dials, the footswitch deck below" width="860">
+  <img src="../docs/rune/main-dark.png" alt="CrankUp 3.0, dark: the chain on the left, the Tube Amp's clipping curve and dials, the footswitch deck below" width="860">
 </p>
 
 ## The window
@@ -90,7 +90,7 @@ when dropped on the window; a WAV dropped on the window loads as the selected ca
 impulse.
 
 <p align="center">
-  <img src="../docs/rune/hall-light.png" alt="CrankUp Rune, light: the Hall Reverb's decay graph and its eight dials" width="860">
+  <img src="../docs/rune/hall-light.png" alt="CrankUp 3.0, light: the Hall Reverb's decay graph and its eight dials" width="860">
 </p>
 
 ## Build and run
@@ -104,24 +104,49 @@ cargo run                                  # the window, on your session and dev
 cargo run -- --data-folder /tmp/crankup    # a separate session, settings and presets
 cargo test                                 # the model, the parser, the analyser and the interface, headless
 target/debug/CrankUp --selftest            # catalogue, presets and a silent engine start
-./bundle.sh                                # ../dist/CrankUp Rune.app
+./bundle.sh                                # macOS: ../dist/CrankUp.app
 ```
 
 `UNIVERSAL=1 ./bundle.sh` builds one binary for Apple Silicon and Intel (add the
 `x86_64-apple-darwin` and `aarch64-apple-darwin` Rust targets first). Both write
-`../dist/CrankUp-Rune-3.0.0-macOS.dmg` beside the app.
+`../dist/CrankUp-3.0.0-macOS.dmg` beside the app.
 
-On every push, the **macOS (CrankUp Rune)** job in [`build.yml`](../.github/workflows/build.yml)
-fetches Rune at `RUNE_REV`, runs the tests and the self-test, and builds the universal app and
-its DMG, kept as the run's `macos-rune` artifact with a few headless screens. The app is signed
-ad hoc, as the Swift app: on first launch, use **System Settings → Privacy & Security → Open
-Anyway**.
+On Windows, `cargo build --release` needs Visual Studio's C++ tools and the Windows SDK; the
+C runtime is linked in (`.cargo/config.toml`), so `CrankUp.exe` runs on its own. Inno Setup
+makes the installer from it: `ISCC ..\windows\installer\crankup.iss`. To type-check the
+Windows build from a Mac: `rustup target add x86_64-pc-windows-msvc`, then
+`CARGO_FEATURE_PURE=1 cargo check --target x86_64-pc-windows-msvc` (the audio host itself
+compiles on Windows only).
 
-The app keeps its session (`session.crankup`), device choice (`audio.json`) and My Presets in
-`~/Library/Application Support/CrankUp`, the same files the Swift app uses, and its own
-settings in `settings.json` there. On its first launch it copies the Swift app's theme,
-favourites, MIDI mappings and tool options from that app's defaults. Use `--data-folder` to
-try a build without touching any of them.
+On every push, the **macOS (CrankUp)** and **Windows (CrankUp)** jobs in
+[`build.yml`](../.github/workflows/build.yml) fetch Rune at `RUNE_REV`, run the tests and the
+self-test, and build the universal DMG (`macos-rune` artifact) and the Windows installer
+(`windows-rune`), which is then installed, uninstalled and tried over CrankUp 2.8.2 and
+Copperline 2.2.0. The ASIO host's own tests run on a simulated driver in the **Windows engine
+and hosts** job. A `v*` tag publishes both installers. The macOS app is signed ad hoc: on
+first launch, use **System Settings → Privacy & Security → Open Anyway**.
+
+The app keeps its session (`session.crankup`), device choice (`audio.json`), settings
+(`settings.json`) and My Presets in `~/Library/Application Support/CrankUp` on macOS and
+`%LOCALAPPDATA%\CrankUp` on Windows, where the 2.x apps kept theirs. On macOS its first
+launch copies the Swift app's theme, favourites, MIDI mappings and tool options from that
+app's defaults. Use `--data-folder` to try a build without touching any of them.
+
+### Windows
+
+- **Devices:** every installed ASIO driver (from `HKLM\SOFTWARE\ASIO`, opened once to read its
+  channels, with wrappers such as ASIO4ALL listed last), then every active Windows output. The
+  guitar comes in through a driver, which also clocks the engine; the sound goes out on that
+  driver's outputs or on a Windows output fed from the callback. One driver runs at a time.
+- **Driver thread:** every call into a driver runs on one thread of its own, a COM apartment
+  with a message loop and a hidden window as the driver's parent, so drivers that make windows
+  or post messages work whichever thread calls in.
+- **Keys:** native menus are macOS's, so the window runs the menu bar's commands (`COMMANDS` in
+  `main.rs`) on Ctrl; labels such as "⇧⌘Z" read "Ctrl+Shift+Z" (`parts::keys`).
+- **Window:** Rune draws the title bar's buttons over the header's right end, and the header
+  leaves them room (`Cx::chrome_insets`).
+- **One copy:** a second launch hands its preset to the running app (`rune::single_instance`);
+  Explorer opens a preset as a `file:///` link for that reason.
 
 ## Headless renders
 

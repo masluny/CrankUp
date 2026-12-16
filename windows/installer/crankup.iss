@@ -60,7 +60,8 @@ Name: "{autodesktop}\CrankUp"; Filename: "{app}\CrankUp.exe"; IconFilename: "{ap
 ; Presets: .crankup files, and .copper files from Copperline, show the preset icon and open in CrankUp.
 Root: HKA; Subkey: "Software\Classes\CrankUp.Preset"; ValueType: string; ValueName: ""; ValueData: "CrankUp Preset"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\CrankUp.Preset\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Preset.ico"
-Root: HKA; Subkey: "Software\Classes\CrankUp.Preset\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\CrankUp.exe"" ""%1"""
+; The file comes as a file:/// link, which a running CrankUp takes over instead of a second copy.
+Root: HKA; Subkey: "Software\Classes\CrankUp.Preset\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\CrankUp.exe"" ""file:///%1"""
 Root: HKA; Subkey: "Software\Classes\.crankup"; ValueType: string; ValueName: ""; ValueData: "CrankUp.Preset"; Flags: uninsdeletevalue uninsdeletekeyifempty
 Root: HKA; Subkey: "Software\Classes\.crankup\OpenWithProgids"; ValueType: string; ValueName: "CrankUp.Preset"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty
 Root: HKA; Subkey: "Software\Classes\.copper"; ValueType: string; ValueName: ""; ValueData: "CrankUp.Preset"; Flags: uninsdeletevalue uninsdeletekeyifempty

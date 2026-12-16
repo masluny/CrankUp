@@ -189,7 +189,8 @@ struct Host {
     playback::WindowsOutput windows;
     // Read by the UI thread once a start has returned.
     std::atomic<bool> running{false};
-    double rate = 48000, latencyMs = 0;
+    double rate = 48000;
+    std::atomic<double> latencyMs{0};
     int frames = 0;
     std::vector<float> input, left, right;
     crankup::Engine dsp;
@@ -280,8 +281,7 @@ struct Host {
     void readLatency() {
         long in = 0, out = 0;
         if (!driver || driver->latencies(&in, &out) != 0) return;
-        latencyMs = double((hasInput ? in : 0) + out) * 1000.0 / rate;
-        if (external) latencyMs += windows.quantumMs * 1.5;
+        latencyMs = double((hasInput ? in : 0) + out) * 1000.0 / rate + (external ? windows.quantumMs * 1.5 : 0.0);
     }
 
     void callback(long index) noexcept;
@@ -495,11 +495,12 @@ int crank_impulse(int id, const float* samples, int count, int rate) {
 }
 void crank_metrics(CrankMetrics* out) {
     if (!out) return;
-    if (host.latencyChanged.exchange(0)) host.thread.run([] { host.readLatency(); });
+    // Read again on the driver thread, without waiting: a driver's panel may hold it.
+    if (host.latencyChanged.exchange(0)) host.thread.post([] { host.readLatency(); });
     out->inputPeak = host.inputPeak.exchange(0); out->outputPeak = host.outputPeak.exchange(0); out->load = host.load.exchange(0);
     out->overruns = host.overruns.load(); out->overloads = host.overloads.load(); out->blocks = host.blocks.load();
     out->running = host.running.load(); out->lost = host.lost.load();
-    out->rate = host.rate; out->frames = host.frames; out->latencyMs = host.latencyMs;
+    out->rate = host.rate; out->frames = host.frames; out->latencyMs = host.latencyMs.load();
 }
 const char* crank_error(void) { return host.error.c_str(); }
 
