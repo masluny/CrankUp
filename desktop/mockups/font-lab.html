@@ -10,7 +10,7 @@
 /* ---------- Theme tokens: Paper until the script applies the chosen theme on <body> ---------- */
 body{
   --bg:#ECE8E0;--panel:#F8F6F1;--raised:#FFFFFF;--well:#E4DFD5;--line:#D6D0C4;
-  --ink:#1C1B19;--ink2:#5F5B53;--ink3:#9C968A;--accent:#0C7F79;--accent-soft:#D4ECE9;
+  --ink:#1C1B19;--ink2:#5F5B53;--ink3:#9C968A;--accent:#0C7F79;--accent2:#0C7F79;--accent-soft:#D4ECE9;
   --clip:#D3301F;--disc:#F8F6F1;--disc-edge:#CFC8BB;--knob:#FFFFFF;--meter:#1C1B19;--on:#FFFFFF;
   --tile-a:16%;--tile-b:50%;--glyph-mix:45%;--edge-mix:35%;--desk:#D9D4CA;--shadow:0 30px 80px rgba(28,27,25,.18),0 2px 8px rgba(28,27,25,.08);
 }
@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .vsep{width:1px;background:var(--line);align-self:stretch}
 .panel{background:var(--panel);border:1px solid var(--line);--r:12}
 .raisedbtn{background:var(--raised);border:1px solid var(--line)}
-.led{width:10px;height:10px;border-radius:2px;background:var(--accent);flex:none}
+.led{width:10px;height:10px;border-radius:2px;background:var(--accent2);flex:none}
 .led.off{background:transparent;border:1px solid var(--line)}
 .tile{display:flex;align-items:center;justify-content:center;flex:none;
   background:color-mix(in srgb,var(--c) var(--tile-a),transparent);
@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tgrp{display:grid;grid-template-columns:52px 1fr;gap:6px 8px;align-items:start;margin-top:8px}
 .tgrp .lbl{padding-top:5px}
 .sw{display:flex;flex-wrap:wrap;gap:5px}
-.swb{width:26px;height:22px;--r:6;position:relative;overflow:hidden;border:1px solid rgba(127,127,127,.35);cursor:pointer}
+.swb{width:26px;height:22px;--r:6;background-clip:padding-box;position:relative;overflow:hidden;border:1px solid rgba(127,127,127,.35);cursor:pointer}
 .swb i{position:absolute;left:0;right:0;bottom:0;height:6px}
 .swb b{position:absolute;left:4px;top:4px;width:9px;height:3px;border-radius:2px;opacity:.9}
 .swb.on{outline:2px solid var(--accent);outline-offset:2px}
@@ -302,29 +302,31 @@ const KINDS = {
   grey:  {name:"Medium", light:true,  bg:.80,  panel:.855,raised:.915, well:.76, line:.715, ink:.2,  ink2:.38, ink3:.52, disc:.87,  edge:.69, knob:.97, acc:.47, soft:.83, desk:.70},
   light: {name:"Light",  light:true,  bg:.935, panel:.97, raised:1,    well:.905,line:.865, ink:.21, ink2:.44, ink3:.63, disc:.97,  edge:.84, knob:1,   acc:.52, soft:.92, desk:.86},
 };
-// [name, kind, neutral hue, neutral chroma, accent hue, accent chroma]
+// [name, kind, surface hue, surface chroma, accent hue, accent chroma, on hue, on chroma, meter hue, meter chroma]
+// The accent marks values (dials, graphs, readouts); "on" is everything switched on (lamps, the chain
+// line, faders, the scene playing, Live, Load); the meter is ink unless a hue is given.
 const NEW_THEMES = [
-  ["Midnight Amber","dark",260,.015,70,.15], ["Graphite Teal","dark",220,.006,185,.11], ["Basalt Lime","dark",140,.006,125,.17],
-  ["Ink Coral","dark",270,.02,30,.14], ["Charcoal Blue","dark",250,.004,255,.14], ["Slate Violet","dark",265,.022,295,.14],
-  ["Espresso Gold","dark",55,.018,85,.13], ["Pine Mint","dark",165,.02,160,.12], ["Navy Cyan","dark",240,.035,210,.12],
-  ["Obsidian Orange","dark",0,0,50,.17], ["Oxblood Rose","dark",20,.02,10,.13], ["Moss Amber","dark",120,.02,75,.14],
-  ["Iron Red","dark",250,.005,25,.19], ["Deep Sea Coral","dark",215,.03,35,.14], ["Plum Gold","dark",320,.025,85,.13],
-  ["Carbon Mint","dark",0,0,165,.13], ["Tobacco","dark",60,.016,75,.09], ["Steel Sky","dark",235,.012,235,.1],
-  ["Forest Lime","dark",150,.025,130,.16], ["Mono Night","dark",0,0,0,0], ["Aubergine Peach","dark",330,.03,45,.11],
-  ["Indigo Lime","dark",275,.035,125,.17], ["Bronze","dark",60,.012,65,.12], ["Teal Night","dark",200,.03,170,.11],
-  ["Dusk Slate","dim",250,.012,215,.11], ["Studio Grey","dim",0,0,60,.15], ["Smoke Teal","dim",200,.008,180,.1],
-  ["Mauve Dim","dim",320,.018,350,.12], ["Olive Dim","dim",110,.02,85,.13], ["Harbor","dim",230,.025,40,.13],
-  ["Cocoa","dim",50,.02,150,.1], ["Lilac Dim","dim",280,.025,290,.12],
-  ["Concrete","grey",0,0,250,.15], ["Fog Teal","grey",200,.01,190,.11], ["Stone Amber","grey",70,.012,60,.14],
-  ["Sage","grey",140,.02,150,.1], ["Pewter Red","grey",250,.006,25,.17], ["Clay","grey",45,.02,35,.14],
-  ["Haze Violet","grey",285,.015,290,.15], ["Ash Green","grey",0,0,145,.14],
-  ["Linen Teal","light",80,.012,190,.1], ["Snow Blue","light",250,.006,255,.16], ["Chalk Red","light",0,0,25,.18],
-  ["Cream Olive","light",95,.02,115,.11], ["Porcelain Indigo","light",270,.008,275,.17], ["Sand Coral","light",70,.022,30,.15],
-  ["Mint Paper","light",165,.015,165,.11], ["Rose Paper","light",10,.012,350,.15], ["Cloud Violet","light",285,.01,300,.15],
-  ["Bone Amber","light",85,.018,60,.14], ["Ice Cyan","light",220,.012,215,.12], ["Paper Green","light",100,.01,145,.13],
-  ["Oat Brown","light",70,.02,50,.09], ["Mono Day","light",0,0,0,0], ["Lavender","light",290,.02,280,.14],
-  ["Peach","light",50,.025,40,.16], ["Sky Orange","light",230,.015,55,.16], ["Birch Teal","light",90,.01,185,.1],
-  ["Pearl Magenta","light",330,.008,345,.17], ["Glacier Blue","light",230,.02,240,.13],
+  ["Navy Brass","dark",255,.045,75,.15,165,.12,90,.04], ["Forest Copper","dark",155,.04,45,.14,90,.13], ["Wine Teal","dark",15,.045,190,.11,85,.13],
+  ["Plum Lime","dark",320,.045,125,.16,300,.14], ["Slate Tangerine","dark",250,.02,50,.17,210,.12,210,.08], ["Teal Coral","dark",200,.04,40,.14,180,.11],
+  ["Chocolate Mint","dark",55,.03,165,.12,300,.12], ["Olive Violet","dark",110,.035,295,.15,75,.14], ["Carbon Duo","dark",0,0,210,.13,125,.16],
+  ["Indigo Gold","dark",275,.05,90,.14,165,.12], ["Pine Rose","dark",165,.035,0,.13,125,.15], ["Oxide Sky","dark",40,.035,230,.12,55,.15],
+  ["Midnight Peach","dark",265,.035,50,.11,185,.1], ["Moss Blue","dark",125,.03,250,.14,95,.14], ["Aubergine Mint","dark",330,.04,160,.12,85,.13],
+  ["Ink Red","dark",260,.012,25,.18,90,.03], ["Deep Teal Amber","dark",210,.05,70,.15,145,.14], ["Cocoa Cyan","dark",50,.025,205,.12,130,.15],
+  ["Raven Orchid","dark",0,0,320,.15,185,.11], ["Storm Sun","dark",230,.025,95,.15,230,.12,230,.1], ["Garnet Gold","dark",10,.04,85,.13,160,.11],
+  ["Spruce Lilac","dark",175,.04,300,.12,50,.12], ["Night Market","dark",60,.01,25,.17,145,.15,95,.12], ["Nordic","dark",240,.03,215,.09,150,.13,300,.08],
+  ["Dusk Amber","dim",260,.03,70,.15,165,.11], ["Clay Teal","dim",40,.03,190,.11,75,.14], ["Moss Coral","dim",130,.03,30,.15,95,.13],
+  ["Slate Rose","dim",250,.02,0,.14,200,.1], ["Plum Sky","dim",320,.035,230,.12,85,.13], ["Graphite Lime","dim",0,0,125,.16,50,.15],
+  ["Harbor Gold","dim",215,.035,90,.14,160,.11], ["Umber Mint","dim",60,.025,165,.12,300,.12],
+  ["Stone Navy","grey",80,.015,255,.15,50,.16], ["Fog Coral","grey",220,.02,45,.15,190,.11], ["Sage Plum","grey",140,.03,330,.14,85,.14],
+  ["Clay Blue","grey",50,.03,245,.14,165,.11], ["Pewter Lime","grey",0,0,135,.16,300,.14], ["Dune Teal","grey",85,.035,195,.11,60,.15],
+  ["Mist Orange","grey",250,.02,50,.16,145,.13], ["Heather Gold","grey",300,.025,75,.14,200,.1],
+  ["Cream Navy","light",85,.03,260,.15,40,.16], ["Sky Coral","light",235,.025,40,.15,185,.11], ["Blush Teal","light",15,.025,195,.11,335,.15],
+  ["Mint Plum","light",160,.025,330,.15,75,.15], ["Lavender Amber","light",295,.025,65,.15,260,.15], ["Sand Blue","light",75,.035,250,.15,165,.12],
+  ["Ice Red","light",220,.02,25,.18,230,.14,230,.1], ["Paper Forest","light",95,.02,150,.12,40,.15], ["Peach Indigo","light",50,.03,275,.16,165,.11],
+  ["Linen Magenta","light",80,.015,345,.17,195,.11], ["Pistachio Rust","light",125,.03,40,.15,255,.14], ["Rose Sage","light",5,.02,150,.11,330,.14],
+  ["Porcelain Orange","light",250,.012,50,.17,165,.12,165,.08], ["Butter Teal","light",95,.04,190,.11,300,.14], ["Lilac Lime","light",300,.02,135,.15,300,.15],
+  ["Oat Cobalt","light",70,.025,260,.17,85,.14], ["Seafoam Coral","light",180,.025,40,.15,230,.14], ["Chalk Duo","light",0,0,250,.16,55,.16],
+  ["Apricot Teal","light",60,.035,195,.12,260,.14], ["Cloud Berry","light",245,.015,350,.16,145,.13,145,.1],
 ];
 function lin(L,C,h){ const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180);
   const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, q=(L-.0894841775*a-1.291485548*b)**3;
@@ -333,26 +335,28 @@ function lin(L,C,h){ const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/1
 function ok(L,C,h){ let c=C, v=lin(L,c,h); while(c>0 && v.some(x=>x<-1e-4||x>1+1e-4)){ c-=.004; v=lin(L,Math.max(c,0),h); }
   const g=x=>{ x=Math.min(1,Math.max(0,x)); return x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055; };
   return "#"+v.map(x=>Math.round(g(x)*255).toString(16).padStart(2,"0")).join("").toUpperCase(); }
-function tokens([name,kind,nh,nc,ah,ac]){
-  const k=KINDS[kind], N=(L,f=1)=>ok(L,nc*f,nh), mono=ac===0;
-  const accL = mono ? (k.light ? .3 : .9) : k.acc;
+function tokens([name,kind,sh,sc,ah,ac,bh,bc,mh,mc]){
+  const k=KINDS[kind], N=(L,f=1)=>ok(L,sc*f,sh);
+  const onL = k.light ? k.acc+.04 : k.acc-.03;
+  const accent2 = ok(onL,bc,bh);
   return {name, kind, light:k.light,
-    bg:N(k.bg), panel:N(k.panel), raised:N(k.raised,.8), well:N(k.well), line:N(k.line),
-    ink:N(k.ink,.5), ink2:N(k.ink2,.7), ink3:N(k.ink3,.8),
-    accent:ok(accL,ac,ah), "accent-soft": mono ? N(k.soft) : ok(k.soft,.045,ah),
+    bg:N(k.bg), panel:N(k.panel,.75), raised:N(k.raised,.55), well:N(k.well,1.05), line:N(k.line),
+    ink:N(k.ink,.3), ink2:N(k.ink2,.5), ink3:N(k.ink3,.7),
+    accent:ok(k.acc,ac,ah), accent2, "accent-soft":ok(k.soft,.045,bh),
     clip: k.light ? ok(.55,.2,27) : ok(.67,.19,27),
-    disc:N(k.disc), "disc-edge":N(k.edge), knob:N(k.knob,.3), meter:N(k.ink,.5),
-    on: accL>.6 ? N(.17) : "#FFFFFF", desk:N(k.desk)};
+    disc:N(k.disc,.7), "disc-edge":N(k.edge,.8), knob:N(k.knob,.2),
+    meter: mh===undefined ? N(k.ink,.3) : ok(k.light ? .5 : .8, mc, mh),
+    on: onL>.6 ? N(.17) : "#FFFFFF", desk:N(k.desk,.8)};
 }
 const THEMES = [
   {name:"Paper", kind:"light", light:true, own:true, bg:"#ECE8E0",panel:"#F8F6F1",raised:"#FFFFFF",well:"#E4DFD5",line:"#D6D0C4",ink:"#1C1B19",ink2:"#5F5B53",ink3:"#9C968A",
-   accent:"#0C7F79","accent-soft":"#D4ECE9",clip:"#D3301F",disc:"#F8F6F1","disc-edge":"#CFC8BB",knob:"#FFFFFF",meter:"#1C1B19",on:"#FFFFFF",desk:"#D9D4CA"},
+   accent:"#0C7F79",accent2:"#0C7F79","accent-soft":"#D4ECE9",clip:"#D3301F",disc:"#F8F6F1","disc-edge":"#CFC8BB",knob:"#FFFFFF",meter:"#1C1B19",on:"#FFFFFF",desk:"#D9D4CA"},
   {name:"Studio", kind:"dark", light:false, own:true, bg:"#15171A",panel:"#1C1F23",raised:"#262A30",well:"#2A2E34",line:"#33383F",ink:"#ECEEF1",ink2:"#A3A9B2",ink3:"#6C737D",
-   accent:"#FF8A3D","accent-soft":"#3A2618",clip:"#FF4D4D",disc:"#2B3037","disc-edge":"#454C55",knob:"#F3F4F6",meter:"#ECEEF1",on:"#1A1006",desk:"#0B0C0E"},
+   accent:"#FF8A3D",accent2:"#FF8A3D","accent-soft":"#3A2618",clip:"#FF4D4D",disc:"#2B3037","disc-edge":"#454C55",knob:"#F3F4F6",meter:"#ECEEF1",on:"#1A1006",desk:"#0B0C0E"},
   ...NEW_THEMES.map(tokens),
 ].map(t=>({...t, id:t.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}));
 const TH = Object.fromEntries(THEMES.map(t=>[t.id,t]));
-const ROLES = ["bg","panel","raised","well","line","ink","ink2","ink3","accent","accent-soft","clip","disc","disc-edge","knob","meter","on","desk"];
+const ROLES = ["bg","panel","raised","well","line","ink","ink2","ink3","accent","accent2","accent-soft","clip","disc","disc-edge","knob","meter","on","desk"];
 function themeVars(t){
   return ROLES.map(r=>`--${r}:${t[r]}`).join(";")+`;--tile-a:${t.light?"16%":"12%"};--tile-b:${t.light?"50%":"32%"};--glyph-mix:${t.light?"45%":"0%"};--edge-mix:${t.light?"35%":"0%"}`;
 }
@@ -371,7 +375,7 @@ function themeGrid(){
     ["Medium",THEMES.filter(t=>!t.own&&(t.kind==="dim"||t.kind==="grey"))],["Light",THEMES.filter(t=>!t.own&&t.kind==="light")]];
   $("themes").innerHTML=groups.map(([g,ts])=>`<div class="tgrp"><span class="lbl">${g} ${g==="App"?"":ts.length}</span><div class="sw">${ts.map(t=>
     `<button class="swb g2 ${t.id===S.theme?"on":""} ${S.kept.includes(t.id)?"kept":""}" data-t="${t.id}" title="${t.name}" style="background:${t.panel}">
-      <b style="background:${t.ink}"></b><i style="background:${t.accent}"></i></button>`).join("")}</div></div>`).join("");
+      <b style="background:${t.ink}"></b><i style="background:linear-gradient(90deg,${t.accent} 50%,${t.accent2} 50%)"></i></button>`).join("")}</div></div>`).join("");
 }
 const stepTheme = d => { const i=THEMES.findIndex(t=>t.id===S.theme); S.theme=THEMES[(i+d+THEMES.length)%THEMES.length].id; render(); };
 
@@ -422,12 +426,12 @@ const meter = (lit) => `<div style="height:6px;width:100%;background:repeating-l
 const fader = (lbl,v) => `<div class="row" style="gap:8px;height:20px">${`<span style="width:52px">${CAPS(lbl)}</span>`}
   <div class="grow" style="position:relative;height:20px;margin-right:8px">
     <div style="position:absolute;left:0;right:0;top:8px;height:4px;border-radius:2px;background:var(--well)"></div>
-    <div style="position:absolute;left:0;width:${v*100}%;top:8px;height:4px;border-radius:2px;background:var(--accent)"></div>
+    <div style="position:absolute;left:0;width:${v*100}%;top:8px;height:4px;border-radius:2px;background:var(--accent2)"></div>
     <div class="g2" style="--r:3;position:absolute;left:calc(${v*100}% - 6px);top:0;width:12px;height:20px;background:var(--knob);border:1px solid var(--disc-edge);box-shadow:0 1px 2px rgba(0,0,0,.12)"></div>
   </div></div>`;
 
 function io(top,jack,title,reading,device,lit,fl,fv){
-  return `<div class="abs g2" style="left:9px;top:${top+3}px;width:30px;height:22px;border:1.5px solid var(--accent);background:var(--panel);display:flex;align-items:center;justify-content:center;--r:5">${M(jack,10,700)}</div>
+  return `<div class="abs g2" style="left:9px;top:${top+3}px;width:30px;height:22px;border:1.5px solid var(--accent2);background:var(--panel);display:flex;align-items:center;justify-content:center;--r:5">${M(jack,10,700)}</div>
   <div class="abs col" style="left:49px;right:14px;top:${top}px">
     <div class="row" style="height:24px">${T(title,14,600)}<span class="grow"></span>${M(reading,12,600,"accent")}</div>
     <div style="margin-top:2px;height:18px">${T(device,12,450,"ink3",0,"ellipsis")}</div>
@@ -464,13 +468,13 @@ function screen(){
       <div class="row g2" style="--r:8;height:38px;width:33px;justify-content:center;background:var(--raised);border:1px solid var(--line);border-left:0;border-top-left-radius:0;border-bottom-left-radius:0;color:var(--ink2)">${svg(I.CHEV,13)}</div>
     </div>
     <button class="ib g2" style="margin-left:4px">${svg(I.GEAR,20)}</button>
-    <div class="row g2" style="--r:10;margin-left:4px;height:46px;width:148px;padding:0 14px;gap:10px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)">
+    <div class="row g2" style="--r:10;margin-left:4px;height:46px;width:148px;padding:0 14px;gap:10px;background:color-mix(in srgb,var(--accent2) 15%,var(--panel));border:1px solid color-mix(in srgb,var(--accent2) 60%,transparent)">
       <span class="led"></span>${M("LIVE",14,650,"ink",.6)}<span class="grow"></span>${M("4.9 ms",12.5,500,"ink2")}</div>
   </div>`;
 
   const rows = CHAIN.map((f,k)=>{const top=163+56*k;return `
     <div class="abs row g2" style="--r:8;left:7px;right:8px;top:${top}px;height:56px;${f.sel?"background:var(--raised);border:1px solid var(--line);":"border:1px solid transparent;"}">
-      <div class="g2" style="--r:2.5;position:absolute;left:${24-7-5.5-1}px;top:21.5px;width:11px;height:11px;background:var(--accent)"></div>
+      <div class="g2" style="--r:2.5;position:absolute;left:${24-7-5.5-1}px;top:21.5px;width:11px;height:11px;background:var(--accent2)"></div>
       <div style="margin-left:${66-15-7-1}px">${tile(f,36)}</div>
       <div class="grow" style="margin-left:10px">${T(f.name,14.5,f.sel?600:500)}</div>
       <span class="led" style="margin-right:13px"></span>
@@ -478,7 +482,7 @@ function screen(){
 
   const chain = `<div class="abs panel g2" style="left:15px;top:62px;width:314px;height:823px;overflow:hidden">
     <div class="row" style="height:52px;padding:0 6px 0 17px;border-bottom:1px solid var(--line);gap:10px">${CAPS("Chain","ink2")}${M("6/24",11,500,"ink3")}<span class="grow"></span><button class="ib g2">${svg(I.PLUS,20)}</button></div>
-    <div class="abs" style="left:23px;top:94px;width:2px;height:${561-94}px;background:var(--accent)"></div>
+    <div class="abs" style="left:23px;top:94px;width:2px;height:${561-94}px;background:var(--accent2)"></div>
     ${io(66,"IN","Input","+0.0 dB","Scarlett Solo USB · In 2",.76,"Trim",.5)}
     ${rows}
     <div class="abs row" style="left:7px;right:8px;top:${163+56*6}px;height:44px">
@@ -510,7 +514,7 @@ function screen(){
     <div class="abs row" style="left:0;right:0;top:540px;justify-content:center;gap:14px">${knobs}</div>
   </div>`;
 
-  const pad = (L,name,on) => `<div class="col g2" style="--r:8;flex:1;height:77px;padding:9px 11px;justify-content:space-between;${on?"background:var(--raised);border:1.5px solid var(--accent)":"background:var(--well);border:1px solid var(--line)"}">
+  const pad = (L,name,on) => `<div class="col g2" style="--r:8;flex:1;height:77px;padding:9px 11px;justify-content:space-between;${on?"background:var(--raised);border:1.5px solid var(--accent2)":"background:var(--well);border:1px solid var(--line)"}">
     <div class="row" style="gap:9px"><span class="led ${on?"":"off"}"></span>${M(L,19,650,on?"ink":"ink2")}</div>
     ${T(name,12.5,450,on?"ink2":"ink3")}</div>`;
   const rail = `<div class="abs panel g2 row" style="left:343px;top:753px;width:1082px;height:132px;padding:10px 16px 11px;align-items:stretch;gap:14px">
@@ -530,7 +534,7 @@ function screen(){
     <div class="vsep"></div>
     <div class="col grow">
       <div class="row" style="height:22px">${CAPS("DSP")}<span class="grow"></span>${M("21%",13,650,"accent")}</div>
-      <div style="height:6px;border-radius:3px;background:var(--well);margin-top:9px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:21%;border-radius:3px;background:var(--accent)"></div></div>
+      <div style="height:6px;border-radius:3px;background:var(--well);margin-top:9px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:21%;border-radius:3px;background:var(--accent2)"></div></div>
       <div style="margin-top:8px">${M("4.9 ms · 32 · 48k",11.5,500,"ink2")}</div>
       <div class="row g2" style="--r:8;margin-top:auto;height:41px;justify-content:center;gap:10px;background:var(--raised);border:1px solid var(--line)"><span class="led off"></span>${M("BYPASS",13.5,650,"ink",1)}</div>
     </div>
