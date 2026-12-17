@@ -59,7 +59,7 @@ fn cable(y0: f32, y1: f32, lit: bool, p: &Pal) -> El {
 /// A labelled jack at the chain's ends.
 fn jack(label: &str, lit: bool, p: &Pal) -> El {
     row().size(30.0, 22.0).g2(5.0).center().fill(p.raised).border(1.0, if lit { p.on_fill() } else { p.line })
-        .child(text(label.to_string()).font(mono(10.0, 700.0)).color(if lit { p.ink } else { p.ink2 }))
+        .child(text(label.to_string()).font(TextStyle::new(10.0, 800.0).tracking(0.6)).color(if lit { p.ink } else { p.ink2 }))
 }
 
 /// A level meter in fine segments; the lit length follows a live value, so it moves without

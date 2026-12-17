@@ -196,7 +196,7 @@ fn monitor_button(s: &State, p: &Pal, compact: bool) -> El {
         .g2(9.0).cursor(rune::Cursor::Pointer)
         .role("switch").label("Monitoring").checked(on).focusable(true).focus_ring(2.0, 2.0, p.accent.alpha(0.6))
         .child(led(on, p).size(10.0, 10.0))
-        .child(text(if on { "LIVE" } else { "MONITOR" }).font(mono(14.0, 650.0)).color(p.ink));
+        .child(text(if on { "LIVE" } else { "MONITOR" }).font(rune::TextStyle::new(14.0, 800.0).tracking(1.0)).color(p.ink));
     if on && !compact {
         b = b.child(text(format!("{:.1} ms", s.audio.latency_ms)).font(mono(12.5, 500.0)).color(p.ink2));
     }

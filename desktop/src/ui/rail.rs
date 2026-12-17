@@ -52,7 +52,7 @@ fn scenes(s: &State, p: &Pal, compact: bool) -> El {
             .help(keys(&if s.rig.separate { format!("Scene {}: {} (⌘{})", SCENES[i], s.rig.sound_name(i), i + 1) } else { format!("Scene {} (⌘{})", SCENES[i], i + 1) }))
             .child(row().w_full().items_center().gap(9.0)
                 .child(led(on, p).size(10.0, 10.0))
-                .child(text(SCENES[i]).font(mono(19.0, 650.0)).color(if on { p.ink } else { p.ink2 }))
+                .child(text(SCENES[i]).font(TextStyle::new(19.0, 800.0)).color(if on { p.ink } else { p.ink2 }))
                 .child(el().grow(1.0))
                 .child(if used.contains(&i) && !on { el().size(5.0, 5.0).radius(2.5).fill(p.ink3).help("This scene has settings of its own") } else { el() }))
             .child(text(name).font(TextStyle::new(12.5, 450.0)).color(if on { p.ink2 } else { p.ink3 }).truncate().w_full())
@@ -117,7 +117,7 @@ fn tempo(s: &State, p: &Pal, compact: bool) -> El {
     let tap = row().key("tap").h_full().w(if compact { 66.0 } else { 90.0 }).center().g2(8.0).cursor(Cursor::Pointer)
         .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.12))
         .role("button").label("Tap tempo").focusable(true).help(keys("Tap the tempo (⌘J)"))
-        .child(text("TAP").font(mono(15.0, 650.0).tracking(1.8)).color(p.ink))
+        .child(text("TAP").font(TextStyle::new(15.0, 800.0).tracking(1.8)).color(p.ink))
         .on_press(|s: &mut State| s.tap());
     let click = col().key("metronome").h_full().w(if compact { 52.0 } else { 60.0 }).center().gap(7.0).g2(8.0).cursor(Cursor::Pointer)
         .role("switch").label("Metronome").checked(metro).focusable(true).help(keys("Metronome on or off (⌘K)"))
@@ -144,7 +144,7 @@ fn engine(s: &State, p: &Pal, compact: bool) -> El {
         .role("switch").label("Bypass").checked(bypass).focusable(true).help(keys("Compare the chain with your dry guitar (⌘B)"))
         .fill(p.raised).border(1.0, if bypass { p.clip } else { p.line }).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
         .child(el().size(10.0, 10.0).g2(2.5).fill(if bypass { p.clip } else { p.well }).border(1.0, if bypass { p.clip } else { p.line }))
-        .child(text("BYPASS").font(mono(13.5, 650.0).tracking(1.0)).color(p.ink))
+        .child(text("BYPASS").font(TextStyle::new(13.5, 800.0).tracking(1.2)).color(p.ink))
         .on_press(|s: &mut State| s.toggle_bypass());
     section("engine", head, col().w(w).gap(8.0)
         .child(bar)
