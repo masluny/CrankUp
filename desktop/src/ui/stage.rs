@@ -45,7 +45,7 @@ fn effect(s: &State, p: &Pal, i: usize, pedal: &Pedal, [width, height]: [f32; 2]
         .role("switch").label("Effect on").checked(on).focusable(true)
         .fill(p.raised).border(1.0, p.line).hover(p.ink.alpha(0.05)).press(p.ink.alpha(0.1))
         .child(led(on, p))
-        .child(text(if on { "ON" } else { "BYPASS" }).font(TextStyle::new(11.0, 800.0).tracking(0.8)).color(if on { p.ink } else { p.ink2 }))
+        .child(text(if on { "ON" } else { "BYPASS" }).font(TextStyle::new(11.0, 650.0).tracking(0.8)).color(if on { p.ink } else { p.ink2 }))
         .help(if on { "Bypass this effect" } else { "Turn this effect on" })
         .on_press(move |s: &mut State| s.toggle(i));
     let head = row().key("stage-head").w_full().h(HEAD).px(16.0).gap(12.0).items_center()
