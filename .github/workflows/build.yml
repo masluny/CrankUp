@@ -45,6 +45,11 @@ jobs:
           clang++ -std=c++17 -O2 engine/tests/effect_tests.cpp -o effect_tests && ./effect_tests
           clang++ -std=c++17 -O2 engine/tests/pro_tests.cpp -o pro_tests && ./pro_tests
           clang++ -std=c++17 -O2 engine/tests/tone_probe.cpp -o tone_probe
+      - name: Preset skill (tool, examples and effect reference)
+        run: |
+          TOOL=skills/crankup-presets/scripts/crankup_preset.py
+          for f in skills/crankup-presets/examples/*.crankup; do python3 "$TOOL" check "$f" --no-compare; done
+          python3 "$TOOL" effects --markdown | diff -u skills/crankup-presets/reference/effects.md -
       - name: App, model and audio host checks
         working-directory: macos
         run: |

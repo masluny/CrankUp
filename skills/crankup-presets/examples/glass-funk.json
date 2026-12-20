@@ -1,0 +1,66 @@
+{
+  "name": "Glass Funk",
+  "description": "Sixteenth-note funk on the neck or middle pickup. The compressor evens every stroke so the envelope filter opens the same each time; dig in for more quack. Scene B drops the filter for clean chord stabs with a touch of chorus.",
+  "master": -1,
+  "tempo": 104,
+  "chain": [
+    {
+      "effect": "Compressor",
+      "Threshold": -26,
+      "Ratio": 4,
+      "Makeup": 3
+    },
+    {
+      "effect": "Auto-Wah",
+      "Sensitivity": 22,
+      "Frequency": 300,
+      "Resonance": 62,
+      "Voice": 20
+    },
+    {
+      "effect": "Tube Amp",
+      "Model": "Clean",
+      "Gain": 3,
+      "Bass": 4.5,
+      "Middle": 5,
+      "Treble": 5.5,
+      "Presence": 4.5,
+      "Master": 2
+    },
+    {
+      "effect": "Cabinet",
+      "Low Cut": 90,
+      "High Cut": 9000,
+      "Level": 0,
+      "Speaker": "2x12 Open",
+      "Mic": "Condenser"
+    },
+    {
+      "effect": "Stereo Chorus",
+      "on": false,
+      "Rate": 0.5,
+      "Depth": 2.5,
+      "Mix": 20
+    },
+    {
+      "effect": "Room Reverb",
+      "Decay": 0.9,
+      "Damping": 55,
+      "Mix": 8
+    }
+  ],
+  "scenes": {
+    "B": {
+      "Auto-Wah": {
+        "on": false
+      },
+      "Stereo Chorus": {
+        "on": true
+      },
+      "Tube Amp": {
+        "Treble": 4.5,
+        "Master": 4.5
+      }
+    }
+  }
+}

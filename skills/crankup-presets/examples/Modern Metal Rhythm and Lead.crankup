@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crankup version="1" name="Modern Metal Rhythm and Lead" master="-1" tempo="140" description="Scene A: tight palm-muted riffs on the bridge pickup, gated so the stops are silent. Scene B: the solo, with more gain, a mid lift, a dotted-eighth echo that follows the tempo and a hall. Set the tempo to the song.">
+    <pedal kind="0" on="true">
+        <value>-50</value>
+        <value>60</value>
+        <value>-70</value>
+        <scene index="1" on="true" values="-55 140 -50"/>
+    </pedal>
+    <pedal kind="29" on="true">
+        <value>5</value>
+        <value>-8</value>
+        <value>0</value>
+        <scene index="1" on="true" values="5 -8 0"/>
+    </pedal>
+    <pedal kind="18" on="true">
+        <value>5</value>
+        <value>3.5</value>
+        <value>5.5</value>
+        <value>5.5</value>
+        <value>4.5</value>
+        <value>4</value>
+        <value>3</value>
+        <scene index="1" on="true" values="4 5.5 5.5 6.5 4.5 4 3"/>
+    </pedal>
+    <pedal kind="4" on="true">
+        <value>90</value>
+        <value>7000</value>
+        <value>0</value>
+        <value>1</value>
+        <value>2</value>
+        <scene index="1" on="true" values="90 7000 0 1 2"/>
+    </pedal>
+    <pedal kind="20" on="true">
+        <value>1.5</value>
+        <value>0</value>
+        <value>-1.5</value>
+        <value>0</value>
+        <value>0.5</value>
+        <value>-2.5</value>
+        <value>-2</value>
+        <value>0</value>
+        <scene index="1" on="true" values="1.5 0 -1.5 2 2.5 -2.5 -2 0"/>
+    </pedal>
+    <pedal kind="22" on="false">
+        <value>320</value>
+        <value>5</value>
+        <value>28</value>
+        <value>18</value>
+        <value>1</value>
+        <value>4000</value>
+        <value>15</value>
+        <value>40</value>
+        <scene index="1" on="true" values="320 5 28 18 1 4000 15 40"/>
+    </pedal>
+    <pedal kind="23" on="false">
+        <value>2.4</value>
+        <value>60</value>
+        <value>30</value>
+        <value>50</value>
+        <value>200</value>
+        <value>25</value>
+        <value>0</value>
+        <value>14</value>
+        <scene index="1" on="true" values="2.4 60 30 50 200 25 0 14"/>
+    </pedal>
+</crankup>

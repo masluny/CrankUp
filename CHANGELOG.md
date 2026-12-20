@@ -2,6 +2,11 @@
 
 Versions up to 2.2.0 were released as Copperline.
 
+## Unreleased
+
+- **Presets made by AI models:** `skills/crankup-presets` teaches Claude, Codex and other agents to make presets: the `.crankup` format, every effect's controls and sweet spots, chain order, gain staging and recipes by style. Its tool builds presets from readable specs, checks them as CrankUp reads them and measures every scene on the real engine (`engine/tests/preset_probe.cpp`) against the factory tones. Four example presets come with it; CI checks them.
+- Words on buttons and pads (MONITOR, LIVE, TAP, BYPASS, ON, IN/OUT, the scene letters) use the interface's typeface, Nunito; numbers stay monospaced.
+
 ## 3.0.0
 
 One app on Windows and macOS. CrankUp 3.0 has a completely new interface, written in Rust with Rune (a GPU UI framework), in `desktop/`, over the same engine, catalogue, presets and My Presets as before. It replaces the WPF app on Windows and the SwiftUI app on macOS, which stay in the repository but are no longer released.

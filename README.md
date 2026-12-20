@@ -226,6 +226,10 @@ At a **32-sample buffer**, a Focusrite Scarlett Solo measured **3.061 ms round t
 
 Your own sounds go to **My Presets** (in `~/Library/Application Support/CrankUp/Presets` on macOS and `%LOCALAPPDATA%\CrankUp\Presets` on Windows), where you can rename, duplicate, export and delete them. Presets are `.crankup` XML files and open on both systems. On Windows they have their own icon in Explorer and a double-click opens them in CrankUp; on macOS open them with **Open Preset…** (⌘O) or drop them on the window. Presets saved as `.copper` by earlier versions still open.
 
+### Presets made by AI models
+
+[`skills/crankup-presets`](skills/crankup-presets) teaches an AI model (Claude, Codex, Gemini or any agent that reads `SKILL.md` skills) to make CrankUp presets properly: the `.crankup` format, what every effect does in this engine, chain order and gain staging, and a tool that checks a preset as CrankUp reads it and measures it on the real engine (loudness, headroom, touch, tail, noise and tone against the factory tones) until it is levelled. In this repository Claude Code finds it on its own; elsewhere, point your agent at [`SKILL.md`](skills/crankup-presets/SKILL.md).
+
 ## Build from source
 
 CrankUp 3.0 needs Rust and [Rune](https://github.com/anomalyco/rune) cloned beside this repository, at the revision in [`desktop/RUNE_REV`](desktop/RUNE_REV). Windows also needs Visual Studio's C++ tools and the Windows SDK; macOS needs Xcode's command line tools.
@@ -242,7 +246,7 @@ The 2.x apps still build: `.\windows\build.ps1 -Tests` (WPF, with the engine and
 
 On every push, [GitHub Actions](.github/workflows/build.yml) runs on Windows and macOS:
 - the DSP quality tests, including the 3.0 effects, looper, metronome and tuner
-- the factory-tone loudness checks
+- the factory-tone loudness checks, and the preset skill's tool on its example presets
 - both ASIO hosts on a simulated driver, and the CoreAudio host check
 - the interface tests, a self-test of the app and headless screenshots
 - the universal macOS DMG, and the Windows installer: install, uninstall, and upgrades from CrankUp 2.8.2 and Copperline 2.2.0
@@ -256,6 +260,7 @@ Pushing a `v*` tag publishes both installers as a release.
 | [`desktop/`](desktop) | CrankUp 3.0: the interface in Rust, drawn with Rune, and the macOS bundler |
 | [`windows/`](windows) | The ASIO and WASAPI hosts (3.0's and the 2.x WPF app's), their tests, the WPF app and the Inno Setup installer |
 | [`macos/`](macos) | The CoreAudio host (3.0's too), the 2.x SwiftUI app, the host check and its DMG bundler |
+| [`skills/`](skills) | [`crankup-presets`](skills/crankup-presets/SKILL.md): how AI models make, check and level presets |
 | [`brand/`](brand) | Logo and app icons |
 | [`docs/`](docs) | [User guide](docs/GUIDE.md) and screenshots (3.0's in `docs/rune`) |
 

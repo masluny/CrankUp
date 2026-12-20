@@ -482,6 +482,25 @@ mod tests {
         assert!(!back.pedals[0].enabled);
     }
 
+    /// The presets that show other models how to write presets (skills/crankup-presets) open as
+    /// written: CrankUp clamps, fills in or drops nothing, and saving gives the same file back,
+    /// so the skill's tool writes this format exactly.
+    #[test]
+    fn the_preset_skill_examples_open_exactly_as_written() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../skills/crankup-presets/examples");
+        let mut count = 0;
+        for entry in std::fs::read_dir(&dir).expect("the skill's examples") {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|e| e.to_str()) != Some("crankup") { continue; }
+            // Git may check the files out with Windows line ends.
+            let text = std::fs::read_to_string(&path).unwrap().replace("\r\n", "\n");
+            let rig = Rig::parse(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+            assert_eq!(rig.to_xml(), text, "{} changes when CrankUp saves it", path.display());
+            count += 1;
+        }
+        assert!(count >= 4, "the examples are there");
+    }
+
     #[test]
     fn a_description_survives_a_save_and_factory_tones_have_none() {
         let mut rig = Rig::factory(0);

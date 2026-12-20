@@ -1,0 +1,139 @@
+{
+  "name": "Three-Part Song",
+  "description": "A: clean arpeggios for the verse. B: a gated high-gain chorus for big chords and riffs. C: a slow ambient bridge, pick firmly and let each note swell into the echoes. Each scene is a whole preset of its own.",
+  "tempo": 96,
+  "separate": true,
+  "sounds": {
+    "A": {
+      "name": "Clean Verse",
+      "master": -1,
+      "chain": [
+        {
+          "effect": "Studio Compressor",
+          "Threshold": -28,
+          "Ratio": 4,
+          "Attack": 12,
+          "Release": 180,
+          "Knee": 6,
+          "Makeup": 6,
+          "Mix": 100
+        },
+        {
+          "effect": "Tube Amp",
+          "Model": "Clean",
+          "Gain": 3,
+          "Bass": 4.5,
+          "Middle": 5,
+          "Treble": 4.5,
+          "Presence": 4.5,
+          "Master": 3.5
+        },
+        {
+          "effect": "Cabinet",
+          "Low Cut": 90,
+          "High Cut": 8000,
+          "Level": 0,
+          "Speaker": "2x12 Open",
+          "Mic": "Dynamic"
+        },
+        {
+          "effect": "Stereo Chorus",
+          "Rate": 0.5,
+          "Depth": 2.5,
+          "Mix": 22
+        },
+        {
+          "effect": "Room Reverb",
+          "Decay": 1.4,
+          "Damping": 55,
+          "Mix": 12
+        }
+      ]
+    },
+    "B": {
+      "name": "Heavy Chorus",
+      "master": -1,
+      "chain": [
+        {
+          "effect": "Noise Gate",
+          "Threshold": -50,
+          "Release": 80,
+          "Range": -70
+        },
+        {
+          "effect": "Clean Boost",
+          "Boost": 4,
+          "Bass": -6,
+          "Treble": 0
+        },
+        {
+          "effect": "Tube Amp",
+          "Model": "Drive",
+          "Gain": 5,
+          "Bass": 5,
+          "Middle": 6,
+          "Treble": 4.5,
+          "Presence": 4,
+          "Master": 3
+        },
+        {
+          "effect": "Cabinet",
+          "Low Cut": 85,
+          "High Cut": 7000,
+          "Level": 0,
+          "Speaker": "4x12 Classic",
+          "Mic": "Dynamic"
+        },
+        {
+          "effect": "Room Reverb",
+          "Decay": 1.2,
+          "Damping": 60,
+          "Mix": 8
+        }
+      ]
+    },
+    "C": {
+      "name": "Ambient Bridge",
+      "master": -3.5,
+      "chain": [
+        {
+          "effect": "Studio Compressor",
+          "Threshold": -30,
+          "Ratio": 4,
+          "Attack": 10,
+          "Release": 200,
+          "Knee": 6,
+          "Makeup": 10,
+          "Mix": 100
+        },
+        {
+          "effect": "Auto Swell",
+          "Attack": 700,
+          "Threshold": -45
+        },
+        {
+          "effect": "Digital Delay",
+          "Time": 625,
+          "Sync": "1/4.",
+          "Feedback": 40,
+          "Mix": 30,
+          "Mode": "Ping-Pong",
+          "Tone": 4500,
+          "Mod": 30,
+          "Spread": 80
+        },
+        {
+          "effect": "Hall Reverb",
+          "Decay": 7,
+          "Size": 90,
+          "Pre-delay": 40,
+          "Damping": 45,
+          "Low Cut": 180,
+          "Mod": 45,
+          "Shimmer": 30,
+          "Mix": 38
+        }
+      ]
+    }
+  }
+}
